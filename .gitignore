@@ -1,0 +1,29 @@
+# Hệ điều hành
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# File tạm khi chỉnh sửa/preview
+_look*.html
+_dialog.html
+_home.html
+_feat.html
+_glass.html
+_rows.html
+_carousel.html
+_newimg*.html
+_neednew.html
+_top.html
+_cap*.html
+_multi*.html
+_rot.html
+_full.html
+_video.html
+_check.html
+
+# Video/ảnh nháp
+*.mp4
+*.mov
+
+# Thư mục phụ thuộc
+node_modules/
