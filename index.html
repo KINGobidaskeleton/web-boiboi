@@ -164,27 +164,6 @@ const PRODUCTS = [
   },
   {
     id: "wig-05",
-    name: "Đêm Mềm",
-    gender: "male",
-    genderLabel: "Nam",
-    labels: ["Nam"],
-    tags: ["male", "short"],
-    description: "Tóc nam ngắn, gọn và sạch nếp.",
-    price: 1590000,
-    length: "Ngắn",
-    lengthId: "short",
-    texture: "Thẳng",
-    textureId: "straight",
-    material: "Tóc thật, sợi mỏng nhẹ, đế lưới thoáng khí.",
-    colors: ["black", "brownDark"],
-    cardColors: ["black", "brownDark"],
-    accessories: ["Lược đuôi nhọn"],
-    image: IMAGE_CONFIG.menu.wig05,
-    imageCount: 4,
-    imageAspect: "1 / 1"
-  },
-  {
-    id: "wig-06",
     name: "Mưa Nhỏ",
     gender: "male",
     genderLabel: "Nam",
@@ -197,10 +176,12 @@ const PRODUCTS = [
     texture: "Xoăn nhẹ",
     textureId: "wavy",
     material: "Sợi mềm, lớp lót thoáng, dây điều chỉnh êm.",
-    colors: ["brownDark", "black", "silver"],
-    cardColors: ["brownDark", "black", "silver"],
+    colors: ["black", "brownDark"],
+    cardColors: ["black", "brownDark"],
     accessories: ["Kẹp tóc ngọc trai", "Khăn turban mềm"],
-    image: IMAGE_CONFIG.menu.wig06,
+    image: IMAGE_CONFIG.menu.wig05,
+    imageCount: 4,
+    imageAspect: "1 / 1"
   },
   {
     id: "wig-07",
@@ -8873,7 +8854,7 @@ function getDesignerPhotoProduct(cfg) {
   } else if (cfg.length === "thin") {
     productId = "wig-05";
   } else {
-    productId = "wig-06";
+    productId = "wig-05";
   }
   return PRODUCTS.find((product) => product.id === productId) || null;
 }
