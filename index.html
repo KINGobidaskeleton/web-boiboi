@@ -261,46 +261,6 @@ const PRODUCTS = [
     image: IMAGE_CONFIG.menu.wig10
   },
   {
-    id: "wig-kid-01",
-    name: "Bé Mây",
-    gender: "female",
-    genderLabel: "Trẻ em",
-    labels: ["Trẻ em"],
-    tags: ["children", "female", "short"],
-    description: "Tóc bob gọn nhẹ, lớp lót mềm; có thể chỉnh theo vòng đầu của bé.",
-    price: 1290000,
-    length: "Ngắn",
-    lengthId: "short",
-    texture: "Thẳng",
-    textureId: "straight",
-    material: "Sợi tóc mềm nhẹ, lớp lót êm; cần đo vòng đầu trước khi đặt.",
-    colors: ["black", "brownDark", "silver"],
-    cardColors: ["black", "brownDark", "silver"],
-    accessories: ["Kẹp tóc hoa nhỏ"],
-    image: IMAGE_CONFIG.menu.wig03,
-    suitable: "Trẻ em — cần đo vòng đầu theo bé"
-  },
-  {
-    id: "wig-kid-02",
-    name: "Sóng Nhỏ",
-    gender: "female",
-    genderLabel: "Trẻ em",
-    labels: ["Trẻ em"],
-    tags: ["children", "female", "medium"],
-    description: "Tóc ngang vai uốn nhẹ, mềm và dễ chải; có thể chỉnh theo vòng đầu của bé.",
-    price: 1490000,
-    length: "Trung bình",
-    lengthId: "medium",
-    texture: "Xoăn nhẹ",
-    textureId: "wavy",
-    material: "Sợi tóc mềm, lớp lót thoáng; cần đo vòng đầu trước khi đặt.",
-    colors: ["brownDark", "chestnut", "black"],
-    cardColors: ["brownDark", "chestnut", "black"],
-    accessories: ["Kẹp tóc ngọc trai", "Băng đô lụa"],
-    image: IMAGE_CONFIG.menu.wig02,
-    suitable: "Trẻ em — cần đo vòng đầu theo bé"
-  },
-  {
     id: "care-shampoo-01",
     type: "care",
     name: "Gội Dịu",
@@ -6974,7 +6934,6 @@ body { overflow-x: visible; }
 
     <div class="chat-panel__quick" id="chatQuickActions" aria-label="Câu hỏi gợi ý">
       <button class="chat-quick" type="button" data-chat-question="Tư vấn chọn tóc">Chọn kiểu tóc</button>
-      <button class="chat-quick" type="button" data-chat-question="Tóc cho trẻ em">Tóc cho bé</button>
       <button class="chat-quick" type="button" data-chat-question="Giao hàng">Giao hàng</button>
       <button class="chat-quick" type="button" data-chat-question="Màu tóc">Đổi màu tóc</button>
     </div>
@@ -7720,7 +7679,6 @@ body { overflow-x: visible; }
         <button class="filter-btn" type="button" data-filter="male" aria-pressed="false">Nam</button>
         <button class="filter-btn" type="button" data-filter="short" aria-pressed="false">Tóc ngắn</button>
         <button class="filter-btn" type="button" data-filter="long" aria-pressed="false">Tóc dài</button>
-        <button class="filter-btn" type="button" data-filter="children" aria-pressed="false">Trẻ em</button>
         <button class="filter-btn" type="button" data-filter="care" aria-pressed="false">Chăm sóc tóc</button>
       </div>
 
@@ -11030,7 +10988,7 @@ function chatBotReply(message) {
     .replace(/\p{Diacritic}/gu, "");
 
   if (/tre em|be may|song nho|cho be|con toi|con em/.test(text)) {
-    return "Menu tóc có hai mẫu Trẻ em: Bé Mây (bob ngắn) và Sóng Nhỏ (ngang vai uốn nhẹ). Cần đo vòng đầu theo bé trước khi đặt để tụi mình chỉnh độ ôm phù hợp.";
+    return "Hiện tại Tóc Mây chưa bán các mẫu tóc cho trẻ em. Bạn có thể xem các mẫu người lớn trong Menu tóc, hoặc mở mục Thông tin để liên hệ tiệm.";
   }
   if (/mau toc|doi mau|mau sac|mau nao/.test(text)) {
     return "Mở một bộ tóc trong Menu tóc rồi bấm các nút ở mục Màu có sẵn. Ảnh chính và ảnh phụ sẽ đổi theo màu nếu bộ ảnh màu đó đã có.";
@@ -11042,7 +11000,7 @@ function chatBotReply(message) {
     return "Bộ có sẵn được đổi trong 3 ngày nếu chưa sử dụng và còn nguyên bao bì. Bộ thiết kế riêng không áp dụng đổi trả, nhưng tụi mình hỗ trợ nếu cần chỉnh độ vừa.";
   }
   if (/vong dau|kich thuoc|size|do dau|do vong/.test(text)) {
-    return "Để chọn độ ôm vừa, bạn có thể gửi số đo vòng đầu khi đặt hoặc liên hệ với tụi mình. Với mẫu Trẻ em, nhớ đo theo vòng đầu của bé.";
+    return "Để chọn độ ôm vừa, bạn có thể gửi số đo vòng đầu khi đặt hoặc liên hệ với tụi mình để chỉnh độ ôm phù hợp.";
   }
   if (/gia|bao nhieu|chi phi|phi ship/.test(text)) {
     return "Giá tạm tính hiển thị trên từng bộ tóc trong Menu tóc. Phí giao hàng chưa gồm trong giá; tụi mình sẽ xác nhận chi phí trước khi gửi.";
@@ -11050,7 +11008,7 @@ function chatBotReply(message) {
   if (/lien he|dien thoai|email|nguoi that|tu van vien/.test(text)) {
     return "Bạn có thể mở mục Thông tin để xem số điện thoại, email và các kênh liên hệ của tiệm.";
   }
-  return "Mình có thể giúp bạn tìm hiểu kiểu tóc, màu tóc, cỡ cho bé, giao hàng hoặc đổi trả. Chọn một gợi ý bên dưới, hoặc mở mục Thông tin để liên hệ tiệm.";
+  return "Mình có thể giúp bạn tìm hiểu kiểu tóc, màu tóc, giao hàng hoặc đổi trả. Chọn một gợi ý bên dưới, hoặc mở mục Thông tin để liên hệ tiệm.";
 }
 
 function initChatWidget() {
@@ -11080,7 +11038,7 @@ function initChatWidget() {
   };
 
   if (!messages.children.length) {
-    addMessage("Chào bạn, mình là trợ lý Tóc Mây. Bạn muốn hỏi về kiểu tóc, màu tóc, giao hàng hay tóc cho bé?", "bot");
+    addMessage("Chào bạn, mình là trợ lý Tóc Mây. Bạn muốn hỏi về kiểu tóc, màu tóc hay giao hàng?", "bot");
   }
 
   const setOpen = (open) => {
@@ -11342,8 +11300,6 @@ const TRYON_PRODUCT_PROMPTS = {
   "wig-08": "ultra-light thin short women's hair cap wig with very soft sparse natural wisps covering the scalp gently and modestly",
   "wig-09": "very short thin lightweight men's cropped hair wig covering the scalp naturally with soft fine strands",
   "wig-10": "shoulder-length medium curly women's hairstyle with defined bouncy soft ringlets, layered curls and gentle face-framing bangs",
-  "wig-kid-01": "neat lightweight short straight bob hairstyle around chin length with soft smooth ends and gentle wispy bangs",
-  "wig-kid-02": "medium shoulder-length softly wavy hairstyle with light feathery layers and gentle natural waves"
 };
 
 const TRYON_COLOR_PROMPTS = {
