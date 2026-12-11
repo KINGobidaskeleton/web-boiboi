@@ -6057,6 +6057,708 @@ body { overflow-x: visible; }
   .needs-note { width: 100%; padding: 15px 16px 14px; }
   .needs-tab { width: 36px; height: 36px; }
 }
+
+/* ============================================================
+   PHÒNG THỬ TÓC AI (ROUTE: #/thu-toc-ai)
+   ============================================================ */
+.tryon-status {
+  margin-top: 18px;
+  padding: 13px 18px;
+  border-radius: 16px;
+  background: var(--accent-wash);
+  border: 1px solid rgba(197, 125, 78, 0.28);
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tryon-status[hidden] { display: none; }
+.tryon-status--warn {
+  background: #FFF4E5;
+  border-color: rgba(197, 125, 78, 0.42);
+}
+.tryon-status__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--accent-deep);
+}
+.tryon-studio {
+  display: grid;
+  grid-template-columns: minmax(290px, 0.92fr) minmax(0, 1.38fr);
+  gap: clamp(20px, 3vw, 34px);
+  align-items: start;
+  margin-top: 28px;
+}
+.tryon-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(20px, 2.8vw, 30px);
+  box-shadow: var(--shadow-soft);
+}
+.tryon-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.tryon-step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  background: var(--accent-wash);
+  border: 1px solid rgba(197, 125, 78, 0.2);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.tryon-panel__title {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.tryon-panel__hint {
+  margin: 0 0 16px;
+  font-size: 0.86rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* Khung tải ảnh chân dung */
+.tryon-dropzone {
+  position: relative;
+  border: 1.8px dashed rgba(197, 125, 78, 0.45);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #FFFBF6 0%, var(--surface-2) 100%);
+  min-height: 360px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 26px 20px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.25s var(--ease), background 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.tryon-dropzone:hover,
+.tryon-dropzone.is-dragover {
+  border-color: var(--accent-deep);
+  background: var(--accent-wash);
+}
+.tryon-dropzone.has-photo {
+  padding: 0;
+  border-style: solid;
+  border-color: var(--line);
+  background: #F4EAE0;
+}
+.tryon-dropzone__input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.tryon-dropzone.has-photo .tryon-dropzone__input {
+  pointer-events: none;
+}
+.tryon-dropzone__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 290px;
+}
+.tryon-dropzone__icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid rgba(197, 125, 78, 0.25);
+  display: grid;
+  place-items: center;
+  color: var(--accent-deep);
+  box-shadow: 0 10px 24px rgba(96, 61, 40, 0.08);
+}
+.tryon-dropzone__title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.tryon-dropzone__sub {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.tryon-preview-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  display: grid;
+  place-items: center;
+}
+.tryon-preview-wrap[hidden] { display: none; }
+.tryon-preview-img {
+  width: 100%;
+  max-height: 460px;
+  object-fit: contain;
+  display: block;
+}
+.tryon-photo-actions {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tryon-photo-actions[hidden] { display: none; }
+.tryon-photo-meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.tryon-tips {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* Tab giới tính Nam / Nữ */
+.tryon-gender-tabs {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  margin-bottom: 18px;
+  width: min(300px, 100%);
+}
+.tryon-gender-tab {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.tryon-gender-tab:hover { color: var(--text); }
+.tryon-gender-tab.is-active {
+  background: var(--surface);
+  color: var(--accent-ink);
+  box-shadow: 0 6px 16px rgba(96, 61, 40, 0.1);
+}
+
+/* Lưới mẫu tóc trong shop */
+.tryon-products {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.tryon-wig-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+  transition: transform 0.22s var(--ease), border-color 0.22s var(--ease), box-shadow 0.22s var(--ease), background 0.22s var(--ease);
+}
+.tryon-wig-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(197, 125, 78, 0.48);
+  box-shadow: 0 10px 24px rgba(96, 61, 40, 0.08);
+}
+.tryon-wig-card.is-selected {
+  border-color: var(--accent-deep);
+  background: var(--accent-wash);
+  box-shadow: 0 12px 26px rgba(197, 125, 78, 0.16);
+}
+.tryon-wig-card__check {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-deep);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.tryon-wig-card.is-selected .tryon-wig-card__check {
+  opacity: 1;
+  transform: scale(1);
+}
+.tryon-wig-card__media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-2);
+  margin: 0 0 10px;
+  border: 1px solid rgba(74, 59, 53, 0.07);
+}
+.tryon-wig-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tryon-wig-card__media.is-missing img {
+  display: none;
+}
+.tryon-wig-card__placeholder {
+  display: none;
+  position: absolute;
+  inset: 0;
+  padding: 12px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  background: linear-gradient(145deg, #FBF1E8 0%, #F4E4D5 100%);
+}
+.tryon-wig-card__media.is-missing .tryon-wig-card__placeholder {
+  display: flex;
+}
+.tryon-wig-card__name {
+  margin: 0 0 3px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.tryon-wig-card__meta {
+  margin: 0 0 6px;
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.tryon-wig-card__price {
+  margin-top: auto;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+
+/* Chọn màu tóc theo sản phẩm */
+.tryon-color-box {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.tryon-color-box__label {
+  margin: 0 0 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.tryon-color-box__label span {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.tryon-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tryon-color-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.tryon-color-btn:hover {
+  border-color: var(--accent-deep);
+  transform: translateY(-1px);
+}
+.tryon-color-btn.is-selected {
+  border-color: var(--accent-deep);
+  background: var(--accent-wash);
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+.tryon-color-btn__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--sw, #55382E);
+  border: 1.5px solid rgba(74, 59, 53, 0.22);
+  flex: none;
+}
+
+.tryon-submit-bar {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.tryon-submit-summary {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.tryon-submit-summary strong {
+  color: var(--text);
+}
+
+/* Khu vực chờ & kết quả */
+.tryon-stage {
+  margin-top: 30px;
+}
+.tryon-stage[hidden] { display: none; }
+
+.tryon-loading {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(28px, 4vw, 44px);
+  box-shadow: var(--shadow-soft);
+  text-align: center;
+}
+.tryon-loading[hidden] { display: none; }
+.tryon-spinner {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  margin: 0 auto 18px;
+  border: 3px solid var(--accent-soft);
+  border-top-color: var(--accent-deep);
+  animation: tryonSpin 0.9s linear infinite;
+}
+@keyframes tryonSpin {
+  to { transform: rotate(360deg); }
+}
+.tryon-loading__title {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.tryon-loading__step {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+.tryon-loading__note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tryon-error {
+  background: #FFF4F0;
+  border: 1px solid rgba(180, 74, 52, 0.3);
+  border-radius: 22px;
+  padding: 24px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.tryon-error[hidden] { display: none; }
+.tryon-error__text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #7D2D1E;
+  line-height: 1.55;
+  flex: 1 1 320px;
+}
+
+/* Kết quả + Thanh kéo Trước / Sau */
+.tryon-result-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 1.15fr) minmax(280px, 0.85fr);
+  gap: clamp(20px, 3vw, 34px);
+  align-items: stretch;
+}
+.tryon-result-grid[hidden] { display: none; }
+
+.tryon-compare-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(16px, 2.2vw, 24px);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tryon-compare-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center;
+}
+.tryon-facelock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.tryon-facelock-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.tryon-facelock-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-deep);
+  cursor: pointer;
+}
+.tryon-facelock-badge {
+  font-size: 0.75rem;
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+.tryon-compare {
+  --split: 50%;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 560px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #EFE4D8;
+  user-select: none;
+  touch-action: pan-y;
+}
+.tryon-compare__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.tryon-compare__before {
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+.tryon-compare__divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 2px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 14px rgba(58, 36, 23, 0.35);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.tryon-compare__handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #FFFCF8;
+  color: var(--accent-ink);
+  border: 2px solid var(--accent-deep);
+  box-shadow: 0 10px 24px rgba(58, 36, 23, 0.25);
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.tryon-compare__tag {
+  position: absolute;
+  top: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(45, 31, 24, 0.68);
+  color: #FFF8F0;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.tryon-compare__tag--before { left: 14px; }
+.tryon-compare__tag--after { right: 14px; background: rgba(197, 125, 78, 0.88); }
+.tryon-compare__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 3;
+}
+
+.tryon-result-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(22px, 3vw, 32px);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+.tryon-result-kicker {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.tryon-result-name {
+  margin: 0 0 8px;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.2;
+}
+.tryon-result-desc {
+  margin: 0 0 18px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.tryon-result-specs {
+  display: grid;
+  gap: 10px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.tryon-result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.88rem;
+}
+.tryon-result-row span:first-child { color: var(--muted); }
+.tryon-result-row strong {
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.tryon-result-price {
+  margin-top: 16px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tryon-result-price span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.tryon-result-price strong {
+  font-size: 1.48rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+.tryon-model-note {
+  margin: 10px 0 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.tryon-result-actions {
+  display: grid;
+  gap: 10px;
+}
+.tryon-result-actions__sub {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.tryon-shop-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  text-decoration: none;
+  text-align: center;
+}
+
+@media (max-width: 980px) {
+  .tryon-studio,
+  .tryon-result-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .tryon-products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tryon-result-actions__sub {
+    grid-template-columns: 1fr;
+  }
+  .tryon-compare {
+    aspect-ratio: 3 / 4;
+  }
+}
 </style>
 </head>
 
@@ -6331,6 +7033,7 @@ body { overflow-x: visible; }
           <a class="nav-link" href="#/ve-tui-minh" data-route="about">Trang chủ</a>
           <a class="nav-link" href="#/menu-toc" data-route="menu">Menu tóc</a>
           <a class="nav-link" href="#/tu-thiet-ke" data-route="design">Tự thiết kế</a>
+          <a class="nav-link" href="#/thu-toc-ai" data-route="tryon">Thử tóc AI</a>
           <a class="nav-link" href="#/thong-tin" data-route="info">Thông tin</a>
           <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
         </div>
@@ -7139,6 +7842,169 @@ body { overflow-x: visible; }
       </section>
     </div>
   </section>
+
+  <!-- ==========================================================
+       ROUTE: THỬ TÓC AI
+       ========================================================== -->
+  <section class="route page-route" data-route="tryon" id="route-tryon" aria-labelledby="tryonTitle">
+    <div class="shell">
+      <header class="page-head">
+        <p class="page-kicker">Phòng thử tóc AI</p>
+        <h1 class="page-title" id="tryonTitle">Ướm thử kiểu tóc <em>lên ảnh của bạn</em></h1>
+        <p class="page-lead">
+          Tải ảnh chân dung, chọn giới tính, mẫu tóc và màu sắc có sẵn trong tiệm — AI sẽ giữ nguyên khuôn mặt bạn và ghép mái tóc tự nhiên.
+        </p>
+      </header>
+
+      <div class="tryon-status tryon-status--warn" id="tryonStatusBanner" hidden role="status">
+        <span class="tryon-status__dot" aria-hidden="true"></span>
+        <span id="tryonStatusText"></span>
+      </div>
+
+      <div class="tryon-studio" id="tryonStudio">
+        <!-- Cột trái: Tải ảnh người dùng -->
+        <div class="tryon-panel tryon-panel--photo">
+          <div class="tryon-panel__head">
+            <span class="tryon-step-badge">Bước 1 · Ảnh của bạn</span>
+          </div>
+          <h2 class="tryon-panel__title">Tải ảnh chân dung</h2>
+          <p class="tryon-panel__hint">Chọn ảnh nhìn rõ khuôn mặt để AI ghép đường chân tóc chuẩn nhất.</p>
+
+          <div class="tryon-dropzone" id="tryonDropzone">
+            <input class="tryon-dropzone__input" id="tryonFileInput" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Tải ảnh chân dung để thử tóc AI">
+            <div class="tryon-dropzone__empty" id="tryonDropEmpty">
+              <div class="tryon-dropzone__icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <p class="tryon-dropzone__title">Nhấn để chọn ảnh hoặc kéo thả vào đây</p>
+              <p class="tryon-dropzone__sub">Hỗ trợ JPG, PNG, WebP · Tự động tối ưu kích thước trước khi gửi AI</p>
+            </div>
+            <div class="tryon-preview-wrap" id="tryonPreviewWrap" hidden>
+              <img class="tryon-preview-img" id="tryonPreviewImg" alt="Ảnh chân dung bạn đã tải lên">
+            </div>
+          </div>
+
+          <div class="tryon-photo-actions" id="tryonPhotoActions" hidden>
+            <span class="tryon-photo-meta" id="tryonPhotoMeta">Đã sẵn sàng</span>
+            <button class="btn btn--ghost" id="tryonChangePhotoBtn" type="button">Đổi ảnh khác</button>
+          </div>
+
+          <p class="tryon-tips">
+            Gợi ý: Ảnh chụp chính diện, đủ sáng, không đội mũ hoặc che trán sẽ cho kết quả tự nhiên nhất. Ảnh chỉ được xử lý tạm thời và không lưu trữ.
+          </p>
+        </div>
+
+        <!-- Cột phải: Chọn giới tính, mẫu tóc & màu -->
+        <div class="tryon-panel tryon-panel--catalog" id="tryonCatalogPanel">
+          <div class="tryon-panel__head">
+            <span class="tryon-step-badge">Bước 2 · Mẫu tóc trong shop</span>
+          </div>
+          <h2 class="tryon-panel__title">Chọn giới tính & kiểu tóc muốn thử</h2>
+          <p class="tryon-panel__hint">Chuyển tab Nam / Nữ để xem các mẫu tóc có sẵn tại Tóc Mây, sau đó chọn màu sắc bạn thích.</p>
+
+          <div class="tryon-gender-tabs" role="tablist" aria-label="Chọn giới tính mẫu tóc">
+            <button class="tryon-gender-tab is-active" type="button" role="tab" aria-selected="true" data-tryon-gender="female">Nữ</button>
+            <button class="tryon-gender-tab" type="button" role="tab" aria-selected="false" data-tryon-gender="male">Nam</button>
+          </div>
+
+          <div class="tryon-products" id="tryonProductGrid" role="radiogroup" aria-label="Danh sách mẫu tóc để thử"></div>
+
+          <div class="tryon-color-box" id="tryonColorBox">
+            <p class="tryon-color-box__label">Màu tóc của mẫu này: <span id="tryonSelectedColorName">—</span></p>
+            <div class="tryon-colors" id="tryonColorList" role="radiogroup" aria-label="Chọn màu tóc"></div>
+          </div>
+
+          <div class="tryon-submit-bar">
+            <div class="tryon-submit-summary" id="tryonSummary">Chọn ảnh và một mẫu tóc để bắt đầu.</div>
+            <button class="btn btn--primary" id="tryonGenerateBtn" type="button" disabled>
+              Thử kiểu tóc này bằng AI
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khu vực hiển thị trạng thái chờ & kết quả AI -->
+      <div class="tryon-stage" id="tryonStage" hidden>
+        <div class="tryon-loading" id="tryonLoading" hidden aria-live="polite">
+          <div class="tryon-spinner" aria-hidden="true"></div>
+          <h3 class="tryon-loading__title">AI đang ghép kiểu tóc lên ảnh của bạn…</h3>
+          <p class="tryon-loading__step" id="tryonLoadingStep">Đang gửi ảnh lên máy chủ AI…</p>
+          <p class="tryon-loading__note" id="tryonLoadingTimer">Thời gian dự kiến 15–35 giây (tự động chuyển máy chủ dự phòng nếu cần).</p>
+        </div>
+
+        <div class="tryon-error" id="tryonError" hidden role="alert">
+          <p class="tryon-error__text" id="tryonErrorText"></p>
+          <button class="btn btn--primary" id="tryonErrorRetryBtn" type="button">Thử lại</button>
+        </div>
+
+        <div class="tryon-result-grid" id="tryonResultGrid" hidden>
+          <div class="tryon-compare-panel">
+            <div class="tryon-compare" id="tryonCompare" style="--split: 50%">
+              <img class="tryon-compare__img tryon-compare__after" id="tryonAfterImg" alt="Ảnh sau khi AI ghép kiểu tóc">
+              <img class="tryon-compare__img tryon-compare__before" id="tryonBeforeImg" alt="Ảnh chân dung gốc của bạn">
+              <span class="tryon-compare__tag tryon-compare__tag--before">Trước</span>
+              <span class="tryon-compare__tag tryon-compare__tag--after">Sau (AI)</span>
+              <div class="tryon-compare__divider" aria-hidden="true">
+                <div class="tryon-compare__handle">↔</div>
+              </div>
+              <input class="tryon-compare__range" id="tryonCompareRange" type="range" min="0" max="100" value="50" aria-label="Kéo để so sánh ảnh trước và sau khi ghép tóc">
+            </div>
+            <p class="tryon-compare-hint">Kéo thanh trượt trái / phải để so sánh trước và sau khi ghép tóc</p>
+            <div class="tryon-facelock-bar">
+              <label class="tryon-facelock-toggle">
+                <input type="checkbox" id="tryonFaceLockToggle" checked>
+                <span>Khóa khuôn mặt gốc (giữ 100% nét mặt thật)</span>
+              </label>
+              <span class="tryon-facelock-badge" id="tryonFaceLockStatus">Đang bật</span>
+            </div>
+          </div>
+
+          <div class="tryon-result-card">
+            <div>
+              <p class="tryon-result-kicker">Kết quả thử tóc AI</p>
+              <h3 class="tryon-result-name" id="tryonResultName">—</h3>
+              <p class="tryon-result-desc" id="tryonResultDesc">—</p>
+
+              <div class="tryon-result-specs">
+                <div class="tryon-result-row">
+                  <span>Màu tóc đã chọn</span>
+                  <strong id="tryonResultColor">—</strong>
+                </div>
+                <div class="tryon-result-row">
+                  <span>Độ dài · Kiểu tóc</span>
+                  <strong id="tryonResultMeta">—</strong>
+                </div>
+                <div class="tryon-result-row">
+                  <span>Chất liệu</span>
+                  <strong id="tryonResultMaterial">—</strong>
+                </div>
+              </div>
+
+              <div class="tryon-result-price">
+                <span>Giá mẫu trong shop</span>
+                <strong id="tryonResultPrice">—</strong>
+              </div>
+              <p class="tryon-model-note" id="tryonModelNote"></p>
+            </div>
+
+            <div class="tryon-result-actions">
+              <a class="btn btn--primary tryon-shop-link" id="tryonShopLink" href="#/menu-toc">
+                Xem sản phẩm này trong shop →
+              </a>
+              <div class="tryon-result-actions__sub">
+                <button class="btn btn--ghost" id="tryonRegenerateBtn" type="button">Tạo lại</button>
+                <button class="btn btn--ghost" id="tryonPickOtherBtn" type="button">Chọn kiểu tóc khác</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <!-- Hộp thoại chi tiết sản phẩm -->
@@ -7224,6 +8090,7 @@ body { overflow-x: visible; }
     <nav class="footer-links" aria-label="Liên kết chân trang">
       <a href="#/menu-toc">Menu tóc</a>
       <a href="#/tu-thiet-ke">Tự thiết kế</a>
+      <a href="#/thu-toc-ai">Thử tóc AI</a>
       <a href="#/thong-tin">Thông tin</a>
     </nav>
   </div>
@@ -8454,6 +9321,7 @@ const ROUTE_HASHES = {
   about: "#/ve-tui-minh",
   menu: "#/menu-toc",
   design: "#/tu-thiet-ke",
+  tryon: "#/thu-toc-ai",
   info: "#/thong-tin"
 };
 const HASH_ROUTES = Object.fromEntries(Object.entries(ROUTE_HASHES).map(([key, value]) => [value, key]));
@@ -8461,6 +9329,7 @@ const ROUTE_TITLES = {
   about: "Tóc Mây — Chọn một mái tóc cho riêng bạn",
   menu: "Menu tóc — Tóc Mây",
   design: "Tự thiết kế — Tóc Mây",
+  tryon: "Thử tóc AI — Tóc Mây",
   info: "Thông tin — Tóc Mây"
 };
 let currentRoute = "about";
@@ -8522,6 +9391,7 @@ function applyRoute(route, options = {}) {
   }
 
   if (nextRoute === "info") populateContactInfo();
+  if (nextRoute === "tryon") checkTryOnBackendStatus();
   initConfiguredImages();
 
   /* Hiện các phần đang nằm trong khung nhìn sau khi đổi route. */
@@ -10464,6 +11334,976 @@ function initEvents() {
   });
 }
 
+/* ============================================================
+   PHÒNG THỬ TÓC AI — HUGGING FACE SPACES (CÁCH A: TỰ ĐỘNG DỰ PHÒNG)
+   ============================================================ */
+const TRYON_PRODUCT_PROMPTS = {
+  "wig-01": "long voluminous flowing S-wave wavy women's hairstyle cascading past the chest, with airy wispy see-through full bangs across the forehead skimming the eyebrows, soft bouncy waves framing both shoulders",
+  "wig-02": "long sleek chest-length layered women's hairstyle with feathered inward C-curl ends curving softly across the chest and shoulders, plus airy wispy straight see-through full bangs skimming the eyebrows",
+  "wig-03": "extra-long pin-straight silky glossy women's hairstyle falling smoothly past the chest, with neat wispy straight see-through full bangs skimming the eyebrows",
+  "wig-04": "short collarbone-length layered bob women's hairstyle with lightly flipped-out feathered C-curl ends brushing the shoulders, plus soft wispy see-through bangs across the forehead",
+  "wig-05": "neat tied-back updo bun hairstyle with airy wispy see-through bangs across the forehead and delicate thin face-framing side strands curving gently past the cheeks",
+  "wig-06": "medium-length softly wavy men's hairstyle, lightly brushed back with natural airy volume and soft layered Korean-inspired texture",
+  "wig-07": "short wavy textured men's hairstyle with soft loose curls and light youthful volume across the top and forehead",
+  "wig-08": "ultra-light thin short women's hair cap wig with very soft sparse natural wisps covering the scalp gently and modestly",
+  "wig-09": "very short thin lightweight men's cropped hair wig covering the scalp naturally with soft fine strands",
+  "wig-10": "shoulder-length medium curly women's hairstyle with defined bouncy soft ringlets, layered curls and gentle face-framing bangs",
+  "wig-kid-01": "neat lightweight short straight bob hairstyle around chin length with soft smooth ends and gentle wispy bangs",
+  "wig-kid-02": "medium shoulder-length softly wavy hairstyle with light feathery layers and gentle natural waves"
+};
+
+const TRYON_COLOR_PROMPTS = {
+  black: "deep natural jet black",
+  brownDark: "rich dark espresso chocolate brown",
+  chestnut: "medium warm chestnut caramel-brown",
+  honey: "bright warm golden honey-blonde light brown",
+  silver: "cool smoky silver-ash grey",
+  wine: "vivid deep burgundy wine-red",
+  roseAsh: "soft muted dusty rose-ash pink",
+  plumBrown: "distinct muted dusty plum-violet brown with cool mauve undertones"
+};
+
+const TRYON_VARIATION_HINTS = [
+  "",
+  "Style the parting and soft face-framing strands slightly differently for a fresh natural look.",
+  "Add subtle airy volume at the crown and slightly softer natural stray hairs around the hairline.",
+  "Make the hair flow naturally over the shoulders with realistic studio-soft lighting reflections."
+];
+
+const tryonState = {
+  gender: "female",
+  productId: null,
+  colorId: null,
+  userImageDataUrl: null,
+  userImageWidth: 768,
+  userImageHeight: 768,
+  userImageInfo: "",
+  isGenerating: false,
+  variation: 0,
+  lastResult: null,
+  rawAiImageUrl: null,
+  faceLockedImageUrl: null,
+  faceLockEnabled: true,
+  faceLockApplied: false,
+  timerInterval: null,
+  stepInterval: null
+};
+
+let tryonFaceLandmarkerPromise = null;
+
+async function getTryOnFaceLandmarker() {
+  if (!tryonFaceLandmarkerPromise) {
+    tryonFaceLandmarkerPromise = (async () => {
+      const visionMod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10/vision_bundle.mjs");
+      const fileset = await visionMod.FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10/wasm"
+      );
+      const modelUrl = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+      try {
+        return await visionMod.FaceLandmarker.createFromOptions(fileset, {
+          baseOptions: { modelAssetPath: modelUrl, delegate: "GPU" },
+          runningMode: "IMAGE",
+          numFaces: 1
+        });
+      } catch (gpuErr) {
+        return await visionMod.FaceLandmarker.createFromOptions(fileset, {
+          baseOptions: { modelAssetPath: modelUrl, delegate: "CPU" },
+          runningMode: "IMAGE",
+          numFaces: 1
+        });
+      }
+    })();
+  }
+  return tryonFaceLandmarkerPromise;
+}
+
+function loadHtmlImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Không tải được ảnh để xử lý khóa khuôn mặt."));
+    img.src = src;
+  });
+}
+
+function solveSimilarityTransform(srcPts, dstPts) {
+  const n = srcPts.length;
+  let sx = 0, sy = 0, dx = 0, dy = 0;
+  for (let i = 0; i < n; i++) {
+    sx += srcPts[i].x; sy += srcPts[i].y;
+    dx += dstPts[i].x; dy += dstPts[i].y;
+  }
+  sx /= n; sy /= n; dx /= n; dy /= n;
+
+  let numA = 0, numB = 0, den = 0;
+  for (let i = 0; i < n; i++) {
+    const ux = srcPts[i].x - sx;
+    const uy = srcPts[i].y - sy;
+    const vx = dstPts[i].x - dx;
+    const vy = dstPts[i].y - dy;
+    numA += ux * vx + uy * vy;
+    numB += ux * vy - uy * vx;
+    den += ux * ux + uy * uy;
+  }
+  if (den < 1e-6) return { a: 1, b: 0, tx: dx - sx, ty: dy - sy };
+  const a = numA / den;
+  const b = numB / den;
+  return {
+    a,
+    b,
+    tx: dx - (a * sx - b * sy),
+    ty: dy - (b * sx + a * sy)
+  };
+}
+
+function cropLeftHalfIfSplit(aiImg, origImg, usedDiptych) {
+  const aw = aiImg.naturalWidth || aiImg.width;
+  const ah = aiImg.naturalHeight || aiImg.height;
+  const ow = origImg.naturalWidth || origImg.width;
+  const oh = origImg.naturalHeight || origImg.height;
+
+  // Nếu gửi ảnh ghép đôi (2:1) và AI trả về ảnh ghép đôi (rộng hơn nhiều so với ảnh gốc), cắt sạch nửa bên trái
+  if (usedDiptych && (aw / ah) > 1.38 && (ow / oh) < 1.35) {
+    const cropW = Math.floor(aw * 0.495);
+    const c = document.createElement("canvas");
+    c.width = cropW;
+    c.height = ah;
+    c.getContext("2d").drawImage(aiImg, 0, 0, cropW, ah, 0, 0, cropW, ah);
+    return c;
+  }
+  const c = document.createElement("canvas");
+  c.width = aw;
+  c.height = ah;
+  c.getContext("2d").drawImage(aiImg, 0, 0, aw, ah);
+  return c;
+}
+
+async function applyFaceLockComposite(origDataUrl, aiDataUrl, { usedDiptych = false } = {}) {
+  const [landmarker, origImg, rawAiImg] = await Promise.all([
+    getTryOnFaceLandmarker(),
+    loadHtmlImage(origDataUrl),
+    loadHtmlImage(aiDataUrl)
+  ]);
+
+  // Cắt nửa trái nếu AI giữ nguyên bố cục diptych 2 nửa
+  const croppedAiCanvas = cropLeftHalfIfSplit(rawAiImg, origImg, usedDiptych);
+  const croppedAiUrl = croppedAiCanvas.toDataURL("image/jpeg", 0.94);
+  const aiImg = await loadHtmlImage(croppedAiUrl);
+
+  const origRes = landmarker.detect(origImg);
+  const aiRes = landmarker.detect(aiImg);
+  const origLm = origRes?.faceLandmarks?.[0];
+  const aiLm = aiRes?.faceLandmarks?.[0];
+  if (!origLm || !aiLm) {
+    return { applied: false, dataUrl: croppedAiUrl, rawCroppedUrl: croppedAiUrl, reason: "Không phát hiện đủ mốc khuôn mặt." };
+  }
+
+  const ow = origImg.naturalWidth || origImg.width;
+  const oh = origImg.naturalHeight || origImg.height;
+  const aw = aiImg.naturalWidth || aiImg.width;
+  const ah = aiImg.naturalHeight || aiImg.height;
+
+  const pt = (lm, idx, w, h) => ({ x: lm[idx].x * w, y: lm[idx].y * h });
+
+  // Căn chỉnh ảnh AI khớp 100% khung hình & vị trí mặt của ảnh gốc (để thanh kéo Trước/Sau không bị giật lệch dù 1 pixel!)
+  const anchorIds = [33, 133, 362, 263, 1, 61, 291, 152];
+  const srcAiAnchors = anchorIds.map((id) => pt(aiLm, id, aw, ah));
+  const dstOrigAnchors = anchorIds.map((id) => pt(origLm, id, ow, oh));
+  const trAiToOrig = solveSimilarityTransform(srcAiAnchors, dstOrigAnchors);
+
+  // Nền gốc + lớp tóc AI đã căn chỉnh về đúng tọa độ ảnh gốc
+  const aiAlignedCanvas = document.createElement("canvas");
+  aiAlignedCanvas.width = ow;
+  aiAlignedCanvas.height = oh;
+  const aiAlignedCtx = aiAlignedCanvas.getContext("2d");
+  aiAlignedCtx.drawImage(origImg, 0, 0, ow, oh);
+  aiAlignedCtx.setTransform(trAiToOrig.a, trAiToOrig.b, -trAiToOrig.b, trAiToOrig.a, trAiToOrig.tx, trAiToOrig.ty);
+  aiAlignedCtx.drawImage(aiImg, 0, 0, aw, ah);
+  aiAlignedCtx.setTransform(1, 0, 0, 1, 0, 0);
+
+  const rawAlignedUrl = aiAlignedCanvas.toDataURL("image/jpeg", 0.94);
+
+  // Vẽ ảnh gốc chuẩn bị hòa trộn mặt
+  const origCanvas = document.createElement("canvas");
+  origCanvas.width = ow;
+  origCanvas.height = oh;
+  const origCtx = origCanvas.getContext("2d");
+  origCtx.drawImage(origImg, 0, 0, ow, oh);
+
+  // Đa giác khuôn mặt bên trong theo tọa độ ảnh gốc (Bangs-Safe: viền trên dừng sát chân mày để KHÔNG che tóc mái thưa của AI)
+  const center = pt(origLm, 1, ow, oh);
+  const leftCheek = pt(origLm, 234, ow, oh);
+  const rightCheek = pt(origLm, 454, ow, oh);
+  const browMid = pt(origLm, 9, ow, oh);
+  const chin = pt(origLm, 152, ow, oh);
+  const faceWidth = Math.hypot(rightCheek.x - leftCheek.x, rightCheek.y - leftCheek.y);
+  const faceHeight = Math.hypot(chin.x - browMid.x, chin.y - browMid.y);
+
+  const browIds = [70, 63, 105, 66, 107, 9, 336, 296, 334, 293, 300];
+  const rightIds = [389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152];
+  const leftIds = [148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162];
+
+  const poly = [];
+  browIds.forEach((id) => {
+    const p = pt(origLm, id, ow, oh);
+    poly.push({
+      x: p.x + (center.x - p.x) * 0.03,
+      y: p.y + faceHeight * 0.008
+    });
+  });
+  rightIds.forEach((id, idx) => {
+    const p = pt(origLm, id, ow, oh);
+    const t = idx / (rightIds.length - 1);
+    const inset = 0.105 * (1 - t * 0.55);
+    poly.push({
+      x: p.x + (center.x - p.x) * inset,
+      y: p.y + (center.y - p.y) * (inset * 0.42)
+    });
+  });
+  leftIds.forEach((id, idx) => {
+    const p = pt(origLm, id, ow, oh);
+    const t = idx / (leftIds.length - 1);
+    const inset = 0.045 + t * 0.06;
+    poly.push({
+      x: p.x + (center.x - p.x) * inset,
+      y: p.y + (center.y - p.y) * (inset * 0.42)
+    });
+  });
+
+  // Cân bằng sáng nhẹ (22%) vùng mặt gốc theo ánh sáng ảnh AI
+  const sampleR = Math.max(12, Math.round(faceWidth * 0.24));
+  const sx0 = Math.max(0, Math.round(center.x - sampleR));
+  const sy0 = Math.max(0, Math.round(center.y - sampleR));
+  const sw = Math.min(ow - sx0, sampleR * 2);
+  const sh = Math.min(oh - sy0, sampleR * 2);
+
+  if (sw > 4 && sh > 4) {
+    const origPatch = origCtx.getImageData(sx0, sy0, sw, sh).data;
+    const aiPatch = aiAlignedCtx.getImageData(sx0, sy0, sw, sh).data;
+    let or = 0, og = 0, ob = 0, ar = 0, ag = 0, ab = 0;
+    const pxCount = origPatch.length / 4;
+    for (let i = 0; i < origPatch.length; i += 4) {
+      or += origPatch[i]; og += origPatch[i + 1]; ob += origPatch[i + 2];
+      ar += aiPatch[i]; ag += aiPatch[i + 1]; ab += aiPatch[i + 2];
+    }
+    const gR = 1 + 0.22 * (((ar / pxCount) / Math.max(1, or / pxCount)) - 1);
+    const gG = 1 + 0.22 * (((ag / pxCount) / Math.max(1, og / pxCount)) - 1);
+    const gB = 1 + 0.22 * (((ab / pxCount) / Math.max(1, ob / pxCount)) - 1);
+    const fullImg = origCtx.getImageData(0, 0, ow, oh);
+    const d = fullImg.data;
+    for (let i = 0; i < d.length; i += 4) {
+      d[i] = Math.min(255, Math.max(0, d[i] * gR));
+      d[i + 1] = Math.min(255, Math.max(0, d[i + 1] * gG));
+      d[i + 2] = Math.min(255, Math.max(0, d[i + 2] * gB));
+    }
+    origCtx.putImageData(fullImg, 0, 0);
+  }
+
+  // Mặt nạ mềm (feathered mask) hòa trộn mượt
+  const blurPx = Math.max(6, Math.min(20, Math.round(faceWidth * 0.044)));
+  const maskCanvas = document.createElement("canvas");
+  maskCanvas.width = ow;
+  maskCanvas.height = oh;
+  const maskCtx = maskCanvas.getContext("2d");
+  maskCtx.filter = `blur(${blurPx}px)`;
+  maskCtx.fillStyle = "#ffffff";
+  maskCtx.beginPath();
+  poly.forEach((p, idx) => {
+    if (idx === 0) maskCtx.moveTo(p.x, p.y);
+    else maskCtx.lineTo(p.x, p.y);
+  });
+  maskCtx.closePath();
+  maskCtx.fill();
+
+  const faceLayer = document.createElement("canvas");
+  faceLayer.width = ow;
+  faceLayer.height = oh;
+  const faceCtx = faceLayer.getContext("2d");
+  faceCtx.drawImage(origCanvas, 0, 0);
+  faceCtx.globalCompositeOperation = "destination-in";
+  faceCtx.drawImage(maskCanvas, 0, 0);
+
+  aiAlignedCtx.drawImage(faceLayer, 0, 0);
+  return {
+    applied: true,
+    dataUrl: aiAlignedCanvas.toDataURL("image/jpeg", 0.94),
+    rawCroppedUrl: rawAlignedUrl
+  };
+}
+
+function updateFaceLockDisplay() {
+  const afterImg = $("#tryonAfterImg");
+  const statusEl = $("#tryonFaceLockStatus");
+  const toggle = $("#tryonFaceLockToggle");
+  if (toggle) toggle.checked = tryonState.faceLockEnabled;
+
+  if (tryonState.faceLockEnabled && tryonState.faceLockedImageUrl) {
+    if (afterImg) afterImg.src = tryonState.faceLockedImageUrl;
+    if (statusEl) statusEl.textContent = tryonState.faceLockApplied ? "Đã khóa 100% mặt gốc" : "Không nhận diện được mặt";
+  } else if (tryonState.rawAiImageUrl) {
+    if (afterImg) afterImg.src = tryonState.rawAiImageUrl;
+    if (statusEl) statusEl.textContent = "Đang xem ảnh AI gốc";
+  }
+}
+
+function getTryOnProductsByGender(gender) {
+  return PRODUCTS.filter((product) => product.type !== "care" && product.gender === gender);
+}
+
+function getSelectedTryOnProduct() {
+  return PRODUCTS.find((item) => item.id === tryonState.productId) || null;
+}
+
+function getSelectedTryOnColor() {
+  return COLORS.find((item) => item.id === tryonState.colorId) || COLORS[0];
+}
+
+async function tryLoadProductReferenceImage(product, colorId) {
+  const candidates = [];
+  const colorPath = getProductColorImagePath(product, colorId, 0);
+  const hasDedicatedColorVariant = Boolean(colorPath && colorPath !== product.image);
+
+  const pushWithExtFallbacks = (src, isColorMatch) => {
+    if (!src) return;
+    const list = [src];
+    if (/\.jpe?g$/i.test(src)) list.push(src.replace(/\.jpe?g$/i, ".png"));
+    else if (/\.png$/i.test(src)) list.push(src.replace(/\.png$/i, ".jpg"));
+    list.forEach((url) => {
+      if (!candidates.some((c) => c.url === url)) {
+        candidates.push({ url, isColorMatch });
+      }
+    });
+  };
+
+  if (hasDedicatedColorVariant) pushWithExtFallbacks(colorPath, true);
+  const isDefaultColor = !colorId || colorId === product.colors?.[0];
+  pushWithExtFallbacks(product.image, isDefaultColor);
+
+  for (const item of candidates) {
+    try {
+      const img = await loadHtmlImage(item.url);
+      if ((img.naturalWidth || img.width) > 0) {
+        return { img, url: item.url, isColorMatch: item.isColorMatch };
+      }
+    } catch (e) {
+      /* thử đường dẫn tiếp theo */
+    }
+  }
+  return null;
+}
+
+async function buildTryOnDiptych(userImageDataUrl, refImg) {
+  const userImg = await loadHtmlImage(userImageDataUrl);
+  const panelSize = 512;
+  const gap = 8;
+  const canvas = document.createElement("canvas");
+  canvas.width = panelSize * 2 + gap;
+  canvas.height = panelSize;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const drawCover = (img, dx, dy, dw, dh, alignX = 0.5, alignY = 0.25) => {
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    const scale = Math.max(dw / iw, dh / ih);
+    const sw = dw / scale;
+    const sh = dh / scale;
+    const sx = Math.max(0, Math.min(iw - sw, (iw - sw) * alignX));
+    const sy = Math.max(0, Math.min(ih - sh, (ih - sh) * alignY));
+    ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+  };
+
+  // Nửa trái: ảnh chân dung người dùng
+  drawCover(userImg, 0, 0, panelSize, panelSize, 0.5, 0.25);
+  // Nửa phải: ảnh mẫu tóc thật trong shop (ưu tiên vùng đầu/tóc bên trái-trên để né khung phụ góc phải dưới)
+  drawCover(refImg, panelSize + gap, 0, panelSize, panelSize, 0.35, 0.14);
+
+  return {
+    dataUrl: canvas.toDataURL("image/jpeg", 0.92),
+    width: canvas.width,
+    height: canvas.height
+  };
+}
+
+function buildTryOnPrompt(product, color, variation = 0, refMeta = null) {
+  const styleDesc = TRYON_PRODUCT_PROMPTS[product.id]
+    || `${product.gender === "male" ? "men's" : "women's"} ${product.length || ""} ${product.texture || ""} natural hairstyle`;
+  const colorDesc = TRYON_COLOR_PROMPTS[color?.id] || "natural dark brown";
+  const extra = TRYON_VARIATION_HINTS[variation % TRYON_VARIATION_HINTS.length];
+
+  if (refMeta?.usedRef) {
+    const colorDirective = refMeta.isColorMatch
+      ? `Match BOTH the exact hairstyle shape AND the exact ${colorDesc} hair color from the right reference photo.`
+      : `Copy ONLY the hairstyle cut, bangs, length, layers, and wave pattern from the right reference photo, and dye the entire hair to a vivid, clearly visible ${colorDesc} color (do not keep the hair color from the right photo).`;
+    return [
+      `This split image shows the target person on the LEFT and a reference hairstyle on the RIGHT.`,
+      `Edit ONLY the LEFT panel of the split image so the person on the LEFT is wearing the EXACT hairstyle from the RIGHT panel: ${styleDesc}.`,
+      colorDirective,
+      `Keep the exact same face, eyes, eyebrows, nose, lips, skin tone, expression, pose, clothing, lighting, and background of the person on the LEFT completely unchanged.`,
+      `Do NOT merge the two people; keep the exact portrait framing on the LEFT side.`,
+      extra
+    ].filter(Boolean).join(" ");
+  }
+
+  return [
+    `Edit ONLY the hair of the person in the photo to a ${styleDesc}, dyed in a clearly visible ${colorDesc} hair color.`,
+    `Do NOT alter, beautify, smooth, retouch, or change the person's face, eyes, eyelids, eyebrows, nose, lips, jawline, cheeks, skin texture, skin tone, facial expression, neck, clothing, lighting, camera angle, or background.`,
+    `Preserve the exact original facial identity and facial pixels unchanged; only replace the hair region with realistic natural strands and matching ambient lighting.`,
+    extra
+  ].filter(Boolean).join(" ");
+}
+
+function compressPortraitFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Không đọc được tệp ảnh."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Tệp không phải ảnh hợp lệ."));
+      img.onload = () => {
+        const maxSide = 1024;
+        let width = img.naturalWidth || img.width;
+        let height = img.naturalHeight || img.height;
+        if (width > maxSide || height > maxSide) {
+          if (width >= height) {
+            height = Math.round((height * maxSide) / width);
+            width = maxSide;
+          } else {
+            width = Math.round((width * maxSide) / height);
+            height = maxSide;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+        resolve({ dataUrl, width, height });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function checkTryOnBackendStatus() {
+  const banner = $("#tryonStatusBanner");
+  const text = $("#tryonStatusText");
+  if (!banner || !text) return;
+
+  if (location.protocol === "file:") {
+    banner.hidden = false;
+    text.textContent = "Bạn đang mở trực tiếp file HTML. Hãy chạy server.ps1 (hoặc chay-web.bat) rồi mở http://localhost:8080/#/thu-toc-ai để dùng tính năng AI.";
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/try-on/status", { cache: "no-store" });
+    if (!res.ok) throw new Error("status_unavailable");
+    const data = await res.json();
+    if (!data.hasToken) {
+      banner.hidden = false;
+      text.textContent = "Chưa phát hiện HF_TOKEN trong file .env — bạn hãy dán Hugging Face Read Token vào file .env (lưu lại là dùng ngay, không cần khởi động lại server) để chạy ổn định nhất.";
+    } else {
+      banner.hidden = true;
+    }
+  } catch (error) {
+    banner.hidden = false;
+    text.textContent = "Không kết nối được backend AI cục bộ (/api/try-on). Hãy chạy file server.ps1 hoặc chay-web.bat để kích hoạt AI thử tóc.";
+  }
+}
+
+function renderTryOnProducts() {
+  const grid = $("#tryonProductGrid");
+  if (!grid) return;
+
+  const list = getTryOnProductsByGender(tryonState.gender);
+  if (!list.some((item) => item.id === tryonState.productId)) {
+    tryonState.productId = list[0]?.id || null;
+    tryonState.colorId = list[0]?.colors?.[0] || "black";
+  }
+
+  grid.innerHTML = list.map((product) => {
+    const selected = product.id === tryonState.productId;
+    const activeColor = selected ? tryonState.colorId : (product.colors?.[0] || "");
+    const imgSrc = getProductColorImagePath(product, activeColor, 0) || product.image || "";
+    const metaLabel = [product.length, product.texture].filter(Boolean).join(" · ");
+    return `
+      <button class="tryon-wig-card${selected ? " is-selected" : ""}" type="button" role="radio" aria-checked="${selected}" data-tryon-product="${product.id}">
+        <span class="tryon-wig-card__check" aria-hidden="true">✓</span>
+        <figure class="media tryon-wig-card__media" data-file="${escapeHTML(imgSrc)}">
+          <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(product.name)}" loading="lazy" data-img-fallback data-image-fallback-original="${escapeHTML(product.image || "")}">
+          <div class="tryon-wig-card__placeholder" aria-hidden="true">
+            <strong>${escapeHTML(product.name)}</strong>
+            <span>${escapeHTML(metaLabel)}</span>
+          </div>
+        </figure>
+        <p class="tryon-wig-card__name">${escapeHTML(product.name)}</p>
+        <p class="tryon-wig-card__meta">${escapeHTML(metaLabel)}</p>
+        <span class="tryon-wig-card__price">${formatMoney(product.price)}</span>
+      </button>
+    `;
+  }).join("");
+
+  $$("img[data-img-fallback]", grid).forEach((img) => {
+    resetImageSourceFallback(img, img.getAttribute("src") || "");
+  });
+
+  renderTryOnColors();
+  updateTryOnControls();
+}
+
+function renderTryOnColors() {
+  const box = $("#tryonColorBox");
+  const listEl = $("#tryonColorList");
+  const nameEl = $("#tryonSelectedColorName");
+  const product = getSelectedTryOnProduct();
+  if (!box || !listEl || !product) return;
+
+  const available = (product.colors || []).map((id) => COLORS.find((c) => c.id === id)).filter(Boolean);
+  if (!available.length) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+
+  if (!available.some((c) => c.id === tryonState.colorId)) {
+    tryonState.colorId = available[0].id;
+  }
+
+  const activeColor = available.find((c) => c.id === tryonState.colorId) || available[0];
+  if (nameEl) nameEl.textContent = activeColor.name;
+
+  listEl.innerHTML = available.map((color) => {
+    const selected = color.id === tryonState.colorId;
+    return `
+      <button class="tryon-color-btn${selected ? " is-selected" : ""}" type="button" role="radio" aria-checked="${selected}" data-tryon-color="${color.id}">
+        <span class="tryon-color-btn__dot" style="--sw:${color.hex}" aria-hidden="true"></span>
+        ${escapeHTML(color.name)}
+      </button>
+    `;
+  }).join("");
+}
+
+function updateTryOnControls() {
+  const btn = $("#tryonGenerateBtn");
+  const summary = $("#tryonSummary");
+  const product = getSelectedTryOnProduct();
+  const color = getSelectedTryOnColor();
+  const ready = Boolean(tryonState.userImageDataUrl && product && !tryonState.isGenerating);
+
+  if (btn) btn.disabled = !ready;
+  if (summary) {
+    if (!tryonState.userImageDataUrl) {
+      summary.innerHTML = "Hãy tải <strong>ảnh chân dung</strong> ở Bước 1 để bắt đầu thử tóc.";
+    } else if (product) {
+      summary.innerHTML = `Đã chọn: <strong>${escapeHTML(product.name)}</strong> (${escapeHTML(color?.name || "")}) · <strong>${formatMoney(product.price)}</strong>`;
+    }
+  }
+}
+
+function setTryOnCompareSplit(percent) {
+  const clamped = Math.max(0, Math.min(100, Number(percent) || 50));
+  const compare = $("#tryonCompare");
+  const range = $("#tryonCompareRange");
+  if (compare) compare.style.setProperty("--split", `${clamped}%`);
+  if (range && Number(range.value) !== clamped) range.value = String(clamped);
+}
+
+function stopTryOnLoadingTimers() {
+  if (tryonState.timerInterval) {
+    window.clearInterval(tryonState.timerInterval);
+    tryonState.timerInterval = null;
+  }
+  if (tryonState.stepInterval) {
+    window.clearInterval(tryonState.stepInterval);
+    tryonState.stepInterval = null;
+  }
+}
+
+function showTryOnLoading(isRegenerate = false) {
+  const stage = $("#tryonStage");
+  const loading = $("#tryonLoading");
+  const errBox = $("#tryonError");
+  const resultGrid = $("#tryonResultGrid");
+  const stepEl = $("#tryonLoadingStep");
+  const timerEl = $("#tryonLoadingTimer");
+
+  if (stage) stage.hidden = false;
+  if (loading) loading.hidden = false;
+  if (errBox) errBox.hidden = true;
+  if (resultGrid) resultGrid.hidden = true;
+
+  const steps = isRegenerate
+    ? [
+        "Đang tạo phiên bản kiểu tóc mới với seed ngẫu nhiên…",
+        "Đang căn chỉnh đường chân tóc và giữ nguyên khuôn mặt…",
+        "Đang hoàn thiện ánh sáng và chi tiết sợi tóc…"
+      ]
+    : [
+        "Đang gửi ảnh lên máy chủ AI (ưu tiên Local GPU → dự phòng Cloud)…",
+        "Đang phân tích khuôn mặt & ghép kiểu tóc bạn chọn…",
+        "Đang hòa trộn ánh sáng & hoàn thiện ảnh kết quả…"
+      ];
+
+  let stepIndex = 0;
+  let seconds = 0;
+  if (stepEl) stepEl.textContent = steps[0];
+  if (timerEl) timerEl.textContent = "Đã chờ 0 giây · Dự kiến 15–35 giây (tự động chuyển dự phòng nếu cần).";
+
+  stopTryOnLoadingTimers();
+  tryonState.stepInterval = window.setInterval(() => {
+    stepIndex = Math.min(steps.length - 1, stepIndex + 1);
+    if (stepEl) stepEl.textContent = steps[stepIndex];
+  }, 6500);
+
+  tryonState.timerInterval = window.setInterval(() => {
+    seconds += 1;
+    if (timerEl) {
+      timerEl.textContent = `Đã chờ ${seconds} giây · Dự kiến 15–35 giây (tự động chuyển dự phòng nếu cần).`;
+    }
+  }, 1000);
+
+  stage?.scrollIntoView({ behavior: canAnimate() ? "smooth" : "auto", block: "start" });
+}
+
+function extractRefProductId(url, fallbackId) {
+  if (!url) return fallbackId || "";
+  const clean = String(url).split(/[?#]/)[0];
+  const file = clean.substring(clean.lastIndexOf("/") + 1);
+  return file.replace(/\.[^.]+$/, "") || fallbackId || "";
+}
+
+function imageElementToDataUrl(img, maxSide = 1024) {
+  let w = img.naturalWidth || img.width;
+  let h = img.naturalHeight || img.height;
+  if (w > maxSide || h > maxSide) {
+    if (w >= h) {
+      h = Math.round((h * maxSide) / w);
+      w = maxSide;
+    } else {
+      w = Math.round((w * maxSide) / h);
+      h = maxSide;
+    }
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  return canvas.toDataURL("image/jpeg", 0.92);
+}
+
+async function renderTryOnResult(resultData, product, color, { usedDiptych = false } = {}) {
+  const stage = $("#tryonStage");
+  const loading = $("#tryonLoading");
+  const errBox = $("#tryonError");
+  const resultGrid = $("#tryonResultGrid");
+
+  const isLocalParsed = resultData.mode === "dual_image_parsed";
+  tryonState.rawAiImageUrl = resultData.imageDataUrl;
+  tryonState.faceLockedImageUrl = resultData.imageDataUrl;
+  tryonState.faceLockApplied = Boolean(resultData.metrics?.faceLocked);
+
+  // Chỉ chạy MediaPipe Face-Lock trên trình duyệt khi fallback sang HF ZeroGPU / legacy mode.
+  // Khi chạy Local AI (dual_image_parsed), server đã chạy SegFormer Bangs-Safe Face Lock + paste_back chuẩn pixel.
+  if (!isLocalParsed) {
+    const stepEl = $("#tryonLoadingStep");
+    if (stepEl) stepEl.textContent = "Đang căn chỉnh & khóa lại 100% khuôn mặt gốc của bạn…";
+
+    try {
+      const locked = await applyFaceLockComposite(tryonState.userImageDataUrl, resultData.imageDataUrl, { usedDiptych });
+      tryonState.rawAiImageUrl = locked.rawCroppedUrl || resultData.imageDataUrl;
+      tryonState.faceLockedImageUrl = locked.dataUrl;
+      tryonState.faceLockApplied = locked.applied;
+    } catch (lockErr) {
+      console.warn("Face-Lock skipped:", lockErr);
+    }
+  }
+
+  stopTryOnLoadingTimers();
+  if (stage) stage.hidden = false;
+  if (loading) loading.hidden = true;
+  if (errBox) errBox.hidden = true;
+  if (resultGrid) resultGrid.hidden = false;
+
+  $("#tryonBeforeImg").src = tryonState.userImageDataUrl;
+  updateFaceLockDisplay();
+  if (isLocalParsed) {
+    const statusEl = $("#tryonFaceLockStatus");
+    const arc = resultData.metrics?.arcfaceSimilarity;
+    if (statusEl) {
+      statusEl.textContent = tryonState.faceLockApplied
+        ? `Bangs-Safe Face Lock (Local${arc != null ? ` · ArcFace ${arc}` : ""})`
+        : "Đã tắt Face Lock";
+    }
+  }
+  setTryOnCompareSplit(50);
+
+  $("#tryonResultName").textContent = product.name;
+  $("#tryonResultDesc").textContent = product.description || "";
+  $("#tryonResultColor").innerHTML = `<span class="tryon-color-btn__dot" style="--sw:${color.hex}" aria-hidden="true"></span>${escapeHTML(color.name)}`;
+  $("#tryonResultMeta").textContent = [product.length, product.texture].filter(Boolean).join(" · ");
+  $("#tryonResultMaterial").textContent = product.material || "Sợi tóc mềm tự nhiên";
+  $("#tryonResultPrice").textContent = formatMoney(product.price);
+
+  const sec = resultData.elapsedMs ? (resultData.elapsedMs / 1000).toFixed(1) : "—";
+  const fallbackTag = resultData.usedFallback ? " · tự động chuyển dự phòng" : "";
+  const refTag = usedDiptych ? " + Reference mẫu shop" : "";
+  const arcTag = resultData.metrics?.arcfaceSimilarity != null ? ` · ArcFace ${resultData.metrics.arcfaceSimilarity}` : "";
+  const faceLockTag = isLocalParsed
+    ? (tryonState.faceLockApplied ? " + Bangs-Safe Lock" : "")
+    : (tryonState.faceLockApplied ? " + Face-Lock" : "");
+  $("#tryonModelNote").textContent = `Tạo bởi ${resultData.modelUsed || "AI"}${fallbackTag}${refTag}${faceLockTag}${arcTag} (${sec}s)`;
+
+  const shopLink = $("#tryonShopLink");
+  if (shopLink) {
+    shopLink.textContent = `Xem “${product.name}” trong shop →`;
+    shopLink.dataset.productId = product.id;
+    shopLink.dataset.colorId = color.id;
+  }
+
+  tryonState.lastResult = { productId: product.id, colorId: color.id };
+  resultGrid?.scrollIntoView({ behavior: canAnimate() ? "smooth" : "auto", block: "nearest" });
+}
+
+function showTryOnError(message) {
+  stopTryOnLoadingTimers();
+  const stage = $("#tryonStage");
+  const loading = $("#tryonLoading");
+  const errBox = $("#tryonError");
+  const resultGrid = $("#tryonResultGrid");
+  if (stage) stage.hidden = false;
+  if (loading) loading.hidden = true;
+  if (resultGrid) resultGrid.hidden = true;
+  if (errBox) errBox.hidden = false;
+  $("#tryonErrorText").textContent = message;
+}
+
+async function runTryOn({ regenerate = false } = {}) {
+  const product = getSelectedTryOnProduct();
+  const color = getSelectedTryOnColor();
+  if (!tryonState.userImageDataUrl || !product || tryonState.isGenerating) return;
+
+  if (regenerate) {
+    tryonState.variation += 1;
+  } else {
+    tryonState.variation = 0;
+  }
+
+  tryonState.isGenerating = true;
+  updateTryOnControls();
+  showTryOnLoading(regenerate);
+
+  try {
+    let payloadImage = tryonState.userImageDataUrl;
+    let usedDiptych = false;
+    let refMeta = { usedRef: false, isColorMatch: false };
+    let refProductId = product.id;
+    let refImageBase64 = null;
+
+    const refLoaded = await tryLoadProductReferenceImage(product, color.id);
+    if (refLoaded?.img) {
+      // Giữ diptych trong imageBase64 để fallback HF ZeroGPU vẫn chạy bình thường
+      const diptych = await buildTryOnDiptych(tryonState.userImageDataUrl, refLoaded.img);
+      payloadImage = diptych.dataUrl;
+      usedDiptych = true;
+      refMeta = { usedRef: true, isColorMatch: refLoaded.isColorMatch };
+      refProductId = extractRefProductId(refLoaded.url, product.id);
+      refImageBase64 = imageElementToDataUrl(refLoaded.img);
+    }
+
+    const prompt = buildTryOnPrompt(product, color, tryonState.variation, refMeta);
+    const colorInstruction = refMeta.isColorMatch ? "" : (TRYON_COLOR_PROMPTS[color?.id] || "");
+    const localPrompt = [
+      TRYON_PRODUCT_PROMPTS[product.id] || "",
+      TRYON_VARIATION_HINTS[tryonState.variation % TRYON_VARIATION_HINTS.length] || ""
+    ].filter(Boolean).join(" ");
+
+    const res = await fetch("/api/try-on", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        imageBase64: payloadImage,
+        userImageBase64: tryonState.userImageDataUrl,
+        refProductId,
+        refImageBase64,
+        colorInstruction,
+        localPrompt,
+        enableFaceLock: tryonState.faceLockEnabled,
+        prompt,
+        productId: product.id,
+        productName: product.name,
+        colorId: color.id,
+        colorName: color.name,
+        variation: tryonState.variation
+      })
+    });
+
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.ok || !data?.imageDataUrl) {
+      throw new Error(data?.error || `Máy chủ AI trả về lỗi (HTTP ${res.status}).`);
+    }
+
+    await renderTryOnResult(data, product, color, { usedDiptych });
+    checkTryOnBackendStatus();
+  } catch (error) {
+    showTryOnError(error?.message || "Không thể tạo ảnh thử tóc lúc này. Bạn hãy thử lại nhé.");
+  } finally {
+    tryonState.isGenerating = false;
+    updateTryOnControls();
+  }
+}
+
+async function handleTryOnFile(file) {
+  if (!file) return;
+  if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+    showTryOnError("Vui lòng chọn ảnh định dạng JPG, PNG hoặc WebP.");
+    return;
+  }
+  try {
+    const { dataUrl, width, height } = await compressPortraitFile(file);
+    tryonState.userImageDataUrl = dataUrl;
+    tryonState.userImageWidth = width;
+    tryonState.userImageHeight = height;
+    tryonState.userImageInfo = `${width} × ${height}px`;
+
+    const dropzone = $("#tryonDropzone");
+    const empty = $("#tryonDropEmpty");
+    const wrap = $("#tryonPreviewWrap");
+    const img = $("#tryonPreviewImg");
+    const actions = $("#tryonPhotoActions");
+    const meta = $("#tryonPhotoMeta");
+
+    if (img) img.src = dataUrl;
+    if (dropzone) dropzone.classList.add("has-photo");
+    if (empty) empty.hidden = true;
+    if (wrap) wrap.hidden = false;
+    if (actions) actions.hidden = false;
+    if (meta) meta.textContent = `Ảnh sẵn sàng (${tryonState.userImageInfo})`;
+    if ($("#tryonError")) $("#tryonError").hidden = true;
+
+    updateTryOnControls();
+  } catch (error) {
+    showTryOnError(error?.message || "Không thể đọc tệp ảnh bạn chọn.");
+  }
+}
+
+function initTryOn() {
+  const section = $("#route-tryon");
+  if (!section) return;
+
+  const fileInput = $("#tryonFileInput");
+  const dropzone = $("#tryonDropzone");
+  const changeBtn = $("#tryonChangePhotoBtn");
+  const generateBtn = $("#tryonGenerateBtn");
+  const regenerateBtn = $("#tryonRegenerateBtn");
+  const pickOtherBtn = $("#tryonPickOtherBtn");
+  const errorRetryBtn = $("#tryonErrorRetryBtn");
+  const compareRange = $("#tryonCompareRange");
+  const shopLink = $("#tryonShopLink");
+
+  fileInput?.addEventListener("change", (event) => {
+    const file = event.target.files?.[0];
+    if (file) handleTryOnFile(file);
+    fileInput.value = "";
+  });
+
+  changeBtn?.addEventListener("click", () => fileInput?.click());
+
+  if (dropzone) {
+    ["dragenter", "dragover"].forEach((evt) => {
+      dropzone.addEventListener(evt, (event) => {
+        event.preventDefault();
+        dropzone.classList.add("is-dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach((evt) => {
+      dropzone.addEventListener(evt, (event) => {
+        event.preventDefault();
+        dropzone.classList.remove("is-dragover");
+      });
+    });
+    dropzone.addEventListener("drop", (event) => {
+      const file = event.dataTransfer?.files?.[0];
+      if (file) handleTryOnFile(file);
+    });
+  }
+
+  $$("[data-tryon-gender]", section).forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const nextGender = tab.dataset.tryonGender;
+      if (!nextGender || nextGender === tryonState.gender) return;
+      tryonState.gender = nextGender;
+      $$("[data-tryon-gender]", section).forEach((btn) => {
+        const active = btn.dataset.tryonGender === nextGender;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+      renderTryOnProducts();
+    });
+  });
+
+  $("#tryonProductGrid")?.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-tryon-product]");
+    if (!card) return;
+    const nextId = card.dataset.tryonProduct;
+    if (!nextId) return;
+    tryonState.productId = nextId;
+    const product = getSelectedTryOnProduct();
+    if (product && (!tryonState.colorId || !product.colors?.includes(tryonState.colorId))) {
+      tryonState.colorId = product.colors?.[0] || "black";
+    }
+    renderTryOnProducts();
+  });
+
+  $("#tryonColorList")?.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-tryon-color]");
+    if (!btn) return;
+    tryonState.colorId = btn.dataset.tryonColor;
+    renderTryOnProducts();
+  });
+
+  generateBtn?.addEventListener("click", () => runTryOn({ regenerate: false }));
+  regenerateBtn?.addEventListener("click", () => runTryOn({ regenerate: true }));
+  errorRetryBtn?.addEventListener("click", () => runTryOn({ regenerate: false }));
+
+  pickOtherBtn?.addEventListener("click", () => {
+    $("#tryonCatalogPanel")?.scrollIntoView({ behavior: canAnimate() ? "smooth" : "auto", block: "start" });
+  });
+
+  compareRange?.addEventListener("input", (event) => {
+    setTryOnCompareSplit(event.target.value);
+  });
+
+  $("#tryonFaceLockToggle")?.addEventListener("change", (event) => {
+    tryonState.faceLockEnabled = Boolean(event.target.checked);
+    updateFaceLockDisplay();
+  });
+
+  shopLink?.addEventListener("click", (event) => {
+    const productId = shopLink.dataset.productId;
+    const colorId = shopLink.dataset.colorId;
+    if (!productId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (colorId) selectedProductColors.set(productId, colorId);
+    setProductFilter("all");
+    navigateTo("menu");
+    window.setTimeout(() => openProductDialog(productId), 120);
+  });
+
+  renderTryOnProducts();
+}
+
 function init() {
   initConfiguredImages();
   initMediaDropPreview();
@@ -10488,6 +12328,7 @@ function init() {
   renderProducts();
   renderFeaturedProducts();
   populateContactInfo();
+  initTryOn();
 
   /* Trạng thái ban đầu */
   updatePreview();
