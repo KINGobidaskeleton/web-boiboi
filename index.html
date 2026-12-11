@@ -84,7 +84,7 @@ const PRODUCTS = [
     genderLabel: "Nữ",
     labels: ["Nữ"],
     tags: ["female", "long"],
-    description: "Tóc dài gợn sóng mềm, hợp với gương mặt tròn và vuông.",
+    description: "Tóc dài qua vai uốn sóng lớn mềm mại, mái thưa tự nhiên, hợp mặt tròn và vuông.",
     price: 2490000,
     length: "Dài",
     lengthId: "long",
@@ -106,12 +106,12 @@ const PRODUCTS = [
     genderLabel: "Nữ",
     labels: ["Nữ"],
     tags: ["female", "long"],
-    description: "Tóc ngang vai xoăn nhẹ, nhẹ đầu và dễ chăm sóc.",
+    description: "Tóc dài thẳng mượt tỉa layer, đuôi cụp nhẹ, mái thưa tự nhiên.",
     price: 2190000,
-    length: "Trung bình",
-    lengthId: "medium",
-    texture: "Xoăn nhẹ",
-    textureId: "wavy",
+    length: "Dài",
+    lengthId: "long",
+    texture: "Thẳng",
+    textureId: "straight",
     material: "Sợi mềm, ít đường may, phù hợp da đầu nhạy cảm.",
     colors: ["brownDark", "chestnut", "black"],
     cardColors: ["brownDark", "chestnut", "black"],
@@ -127,13 +127,13 @@ const PRODUCTS = [
     gender: "female",
     genderLabel: "Nữ",
     labels: ["Nữ"],
-    tags: ["female", "short"],
-    description: "Tóc ngắn ngang cằm, gọn gàng và rất nhẹ.",
+    tags: ["female", "long"],
+    description: "Tóc dài qua ngực uốn sóng lớn bồng bềnh, rẽ ngôi giữa, ôm nhẹ gương mặt.",
     price: 1690000,
-    length: "Ngắn",
-    lengthId: "short",
-    texture: "Thẳng",
-    textureId: "straight",
+    length: "Dài",
+    lengthId: "long",
+    texture: "Uốn sóng",
+    textureId: "wave",
     material: "Sợi mềm mảnh, lớp lót cotton thoáng khí.",
     colors: ["black", "brownDark", "silver"],
     cardColors: ["black", "brownDark", "silver"],
@@ -149,12 +149,12 @@ const PRODUCTS = [
     genderLabel: "Nữ",
     labels: ["Nữ"],
     tags: ["female", "long"],
-    description: "Tóc dài thẳng mượt, nhẹ và dễ chăm sóc.",
+    description: "Tóc dài gợn sóng nhẹ tự nhiên, mái thưa mờ, đuôi tỉa layer mềm mại.",
     price: 2690000,
     length: "Dài",
     lengthId: "long",
-    texture: "Thẳng",
-    textureId: "straight",
+    texture: "Xoăn nhẹ",
+    textureId: "wavy",
     material: "Sợi tóc tổng hợp mềm, có thể uốn nhẹ ở nhiệt thấp.",
     colors: ["black", "brownDark"],
     cardColors: ["black", "brownDark"],
@@ -8853,7 +8853,9 @@ function getDesignerPhotoProduct(cfg) {
   if (cfg.gender === "female") {
     if (cfg.length === "short" || cfg.length === "thin") productId = "wig-03";
     else if (cfg.length === "medium") productId = "wig-02";
-    else productId = cfg.texture === "straight" ? "wig-04" : "wig-01";
+    else if (cfg.texture === "straight") productId = "wig-02";
+    else if (cfg.texture === "wavy") productId = "wig-04";
+    else productId = "wig-01";
   } else if (cfg.length === "short" && cfg.texture === "straight") {
     productId = "wig-05";
   } else if (cfg.length === "thin") {
@@ -11331,9 +11333,9 @@ function initEvents() {
    ============================================================ */
 const TRYON_PRODUCT_PROMPTS = {
   "wig-01": "long voluminous flowing S-wave wavy women's hairstyle cascading past the chest, with airy wispy see-through full bangs across the forehead skimming the eyebrows, soft bouncy waves framing both shoulders",
-  "wig-02": "long sleek chest-length layered women's hairstyle with feathered inward C-curl ends curving softly across the chest and shoulders, plus airy wispy straight see-through full bangs skimming the eyebrows",
-  "wig-03": "extra-long pin-straight silky glossy women's hairstyle falling smoothly past the chest, with neat wispy straight see-through full bangs skimming the eyebrows",
-  "wig-04": "short collarbone-length layered bob women's hairstyle with lightly flipped-out feathered C-curl ends brushing the shoulders, plus soft wispy see-through bangs across the forehead",
+  "wig-02": "long sleek chest-length layered women's hairstyle with feathered ends curving softly inward, plus airy wispy straight see-through full bangs skimming the eyebrows",
+  "wig-03": "extra-long voluminous loose large-wave S-wave women's hairstyle cascading past the chest to the waist, centre part with no bangs, soft face-framing front layers and glamorous bouncy waves",
+  "wig-04": "long loose soft-wave women's hairstyle falling past the chest, smooth at the roots with gentle natural waves through the lengths and softly flipped feathered ends, airy wispy see-through bangs across the forehead",
   "wig-05": "neat tied-back updo bun hairstyle with airy wispy see-through bangs across the forehead and delicate thin face-framing side strands curving gently past the cheeks",
   "wig-06": "medium-length softly wavy men's hairstyle, lightly brushed back with natural airy volume and soft layered Korean-inspired texture",
   "wig-07": "short wavy textured men's hairstyle with soft loose curls and light youthful volume across the top and forehead",
