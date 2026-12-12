@@ -39,39 +39,42 @@ const IMAGE_CONFIG = {
     wig09: "images/menu/wig-09.jpg",
     wig10: "images/menu/wig-10.jpg"
   },
+  /* Ảnh xem trước theo tổ hợp `${gender}-${length}-${texture}` — lớp dự phòng.
+     Khung xem trước ưu tiên bộ ảnh AI dùng chung trong images/design/
+     (xem DESIGN_IMAGE_SET); thiếu ảnh AI mới quay về ánh xạ này. */
   design: {
-    "female-short-straight": "images/design/female-short-straight.jpg",
-    "female-short-wavy": "images/design/female-short-wavy.jpg",
-    "female-short-curly": "images/design/female-short-curly.jpg",
-    "female-short-wave": "images/design/female-short-wave.jpg",
-    "female-medium-straight": "images/design/female-medium-straight.jpg",
-    "female-medium-wavy": "images/design/female-medium-wavy.jpg",
-    "female-medium-curly": "images/design/female-medium-curly.jpg",
-    "female-medium-wave": "images/design/female-medium-wave.jpg",
-    "female-long-straight": "images/design/female-long-straight.jpg",
-    "female-long-wavy": "images/design/female-long-wavy.jpg",
-    "female-long-curly": "images/design/female-long-curly.jpg",
-    "female-long-wave": "images/design/female-long-wave.jpg",
-    "female-thin-straight": "images/design/female-thin-straight.jpg",
-    "female-thin-wavy": "images/design/female-thin-wavy.jpg",
-    "female-thin-curly": "images/design/female-thin-curly.jpg",
-    "female-thin-wave": "images/design/female-thin-wave.jpg",
-    "male-short-straight": "images/design/male-short-straight.jpg",
-    "male-short-wavy": "images/design/male-short-wavy.jpg",
-    "male-short-curly": "images/design/male-short-curly.jpg",
-    "male-short-wave": "images/design/male-short-wave.jpg",
-    "male-medium-straight": "images/design/male-medium-straight.jpg",
-    "male-medium-wavy": "images/design/male-medium-wavy.jpg",
-    "male-medium-curly": "images/design/male-medium-curly.jpg",
-    "male-medium-wave": "images/design/male-medium-wave.jpg",
-    "male-long-straight": "images/design/male-long-straight.jpg",
-    "male-long-wavy": "images/design/male-long-wavy.jpg",
-    "male-long-curly": "images/design/male-long-curly.jpg",
-    "male-long-wave": "images/design/male-long-wave.jpg",
-    "male-thin-straight": "images/design/male-thin-straight.jpg",
-    "male-thin-wavy": "images/design/male-thin-wavy.jpg",
-    "male-thin-curly": "images/design/male-thin-curly.jpg",
-    "male-thin-wave": "images/design/male-thin-wave.jpg"
+    "female-short-straight": "images/menu/wig-03.png",
+    "female-short-wavy": "images/menu/wig-03.png",
+    "female-short-curly": "images/menu/wig-03.png",
+    "female-short-wave": "images/menu/wig-03.png",
+    "female-medium-straight": "images/menu/wig-02.png",
+    "female-medium-wavy": "images/menu/wig-02.png",
+    "female-medium-curly": "images/menu/wig-02.png",
+    "female-medium-wave": "images/menu/wig-02.png",
+    "female-long-straight": "images/menu/wig-04.png",
+    "female-long-wavy": "images/menu/wig-01.jpg",
+    "female-long-curly": "images/menu/wig-01.jpg",
+    "female-long-wave": "images/menu/wig-01.jpg",
+    "female-thin-straight": "images/menu/wig-03.png",
+    "female-thin-wavy": "images/menu/wig-03.png",
+    "female-thin-curly": "images/menu/wig-03.png",
+    "female-thin-wave": "images/menu/wig-03.png",
+    "male-short-straight": "images/menu/wig-05.png",
+    "male-short-wavy": "images/menu/wig-05.png",
+    "male-short-curly": "images/menu/wig-05.png",
+    "male-short-wave": "images/menu/wig-05.png",
+    "male-medium-straight": "images/menu/wig-05.png",
+    "male-medium-wavy": "images/menu/wig-05.png",
+    "male-medium-curly": "images/menu/wig-05.png",
+    "male-medium-wave": "images/menu/wig-05.png",
+    "male-long-straight": "images/menu/wig-05.png",
+    "male-long-wavy": "images/menu/wig-05.png",
+    "male-long-curly": "images/menu/wig-05.png",
+    "male-long-wave": "images/menu/wig-05.png",
+    "male-thin-straight": "images/menu/wig-05.png",
+    "male-thin-wavy": "images/menu/wig-05.png",
+    "male-thin-curly": "images/menu/wig-05.png",
+    "male-thin-wave": "images/menu/wig-05.png"
   }
 };
 
@@ -1514,7 +1517,7 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
     radial-gradient(ellipse at 82% 8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 48%),
     radial-gradient(ellipse at 8% 52%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 48%);
   transition: background 0.7s var(--ease);
-  overflow: hidden;
+  overflow: clip;
 }
 .designer::before {
   content: "";
@@ -1862,6 +1865,152 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
 }
 .color-card__check svg { width: 10px; height: 10px; }
 .color-card.is-selected .color-card__check { opacity: 1; transform: scale(1); }
+
+/* Ảnh AI chung (FLUX) trong các thẻ lựa chọn của Tự thiết kế */
+.choice-photo {
+  position: relative;
+  flex: 0 0 96px;
+  width: 96px;
+  height: 96px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.choice-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+  display: block;
+  transition: transform 0.6s var(--ease);
+}
+.choice-card:hover .choice-photo img { transform: scale(1.05); }
+.choice-photo__fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  color: var(--accent-deep);
+  background: var(--accent-wash);
+}
+.choice-photo__fallback svg { width: 42px; height: 42px; }
+.choice-photo.is-missing img { display: none; }
+.choice-photo.is-missing .choice-photo__fallback { display: grid; }
+
+/* Thẻ phong cách dùng ảnh lớn phía trên */
+.gender-card.card--media { padding: 16px 16px 20px; }
+.gender-card .choice-photo {
+  flex: none;
+  width: 100%;
+  height: 168px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+}
+.gender-card .choice-copy { padding: 0 4px; }
+
+/* Ảnh màu tóc trong thẻ màu */
+.color-card__photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.color-card__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.color-card__photo .color-card__dot {
+  position: absolute;
+  left: 9px;
+  bottom: 9px;
+  width: 30px;
+  height: 30px;
+  border-width: 3px;
+}
+.color-card__photo.is-missing { display: none; }
+
+/* Ảnh minh hoạ ở bước kích thước */
+.size-visual {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+}
+.size-visual img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  object-position: center 30%;
+  border-radius: 16px;
+  display: block;
+}
+.size-visual figcaption strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+.size-visual figcaption span {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+/* Ảnh cảnh cho bước xem lại và thanh toán */
+.step-scene {
+  margin: 28px 0 0;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.step-scene img {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  display: block;
+}
+.step-scene--slim img { height: 150px; }
+
+/* Ảnh tròn ở màn hoàn tất */
+.confirm-scene {
+  position: relative;
+  z-index: 2;
+  width: 132px;
+  height: 132px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  display: block;
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 40px rgba(96, 61, 40, 0.12);
+}
+
+@media (max-width: 640px) {
+  .choice-photo {
+    flex-basis: 76px;
+    width: 76px;
+    height: 76px;
+    border-radius: 15px;
+  }
+  .gender-card .choice-photo { height: 128px; }
+  .size-visual { grid-template-columns: 1fr; }
+  .size-visual img { height: 170px; }
+  .step-scene img { height: 170px; }
+  .step-scene--slim img { height: 120px; }
+}
 
 .skip-row {
   display: flex;
@@ -2246,6 +2395,325 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
   line-height: 1.55;
 }
 
+/* --- Bước kích thước --- */
+.size-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 32px;
+}
+.size-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  background: var(--surface);
+  font-family: inherit;
+  text-align: left;
+  transition:
+    transform 0.5s var(--ease),
+    border-color 0.5s var(--ease),
+    background 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+.size-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+  box-shadow: 0 14px 32px rgba(96, 61, 40, 0.07);
+}
+.size-card.is-selected {
+  transform: scale(1.02);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-wash) 72%, var(--surface));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.size-card__icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  color: var(--accent-deep);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  background: var(--accent-wash);
+}
+.size-card.is-selected .size-card__icon { background: var(--accent-soft); }
+.size-card__copy { flex: 1; min-width: 0; }
+.size-card__name { display: block; font-size: 0.92rem; font-weight: 600; }
+.size-card__desc { display: block; margin-top: 3px; color: var(--muted); font-size: 0.72rem; line-height: 1.5; }
+.size-card__price { display: block; margin-top: 6px; color: var(--accent-ink); font-size: 0.69rem; font-weight: 600; }
+.size-card__price--muted { color: var(--muted-2); font-weight: 500; }
+
+.size-custom {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  background: var(--surface);
+}
+.size-custom__field { max-width: 260px; }
+.size-custom .field-error { margin: 0; }
+
+/* --- Chấm chuyển bước --- */
+.progress-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.progress-dot {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted-2);
+  font-family: inherit;
+  font-size: 0.6rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: background 0.35s var(--ease), border-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+.progress-dot.is-visited { cursor: pointer; }
+.progress-dot.is-visited:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.progress-dot.is-done {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  color: var(--accent-ink);
+}
+.progress-dot.is-current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFF8F0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+body:not([data-gender]) .progress-dot.is-current { color: #3C2B23; }
+.progress-dot:disabled { cursor: default; opacity: 0.75; }
+
+/* --- Thao tác ở khung xem trước --- */
+.preview__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.preview__action {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: #FFFDFA;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.35s var(--ease), color 0.35s var(--ease), background 0.35s var(--ease);
+}
+.preview__action:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent-wash) 60%, #FFFDFA);
+}
+
+/* Tag trong preview bấm được để quay lại bước sửa */
+.preview__tag {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.62rem;
+  line-height: 1.4;
+  padding: 4px 9px;
+  transition: border-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+button.preview__tag { cursor: pointer; }
+button.preview__tag:hover { border-color: var(--accent); color: var(--accent-ink); }
+
+/* --- Bảng giá ở bước xem lại --- */
+.price-breakdown {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.price-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 20px;
+  border-bottom: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.price-line:last-child { border-bottom: 0; }
+.price-line strong { color: var(--text); font-weight: 600; white-space: nowrap; }
+.price-line--free strong { color: #5C7A54; }
+
+/* --- Xem trước: lớp phủ màu & phụ kiện trên ảnh thật --- */
+.photo-overlay {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 12px;
+  background: rgba(26, 18, 15, 0.42);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #FFF8F0;
+  font-size: 0.6rem;
+}
+.photo-overlay__color { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.photo-overlay__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: var(--sw, #7A4B33);
+}
+.photo-overlay__acc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 248, 240, 0.18);
+  white-space: nowrap;
+}
+.photo-overlay__acc svg { width: 12px; height: 12px; }
+.photo-overlay__acc-group { display: inline-flex; align-items: center; gap: 4px; }
+.photo-overlay__more {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 248, 240, 0.18);
+}
+
+/* --- Trạng thái đang tải ảnh xem trước --- */
+.preview__stage.is-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
+  background-size: 220% 100%;
+  animation: previewShimmer 1.6s linear infinite;
+  pointer-events: none;
+}
+@keyframes previewShimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+
+/* --- Form: lỗi từng ô --- */
+.field-error {
+  min-height: 0;
+  margin: 0;
+  color: #A95048;
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+.field-error:empty { display: none; }
+.input.is-invalid,
+.textarea.is-invalid {
+  border-color: #C27068;
+  background: #FFF8F6;
+}
+.input.is-invalid:focus,
+.textarea.is-invalid:focus {
+  border-color: #B3564E;
+  box-shadow: 0 0 0 3px rgba(179, 86, 78, 0.16);
+}
+
+/* --- Tổng tiền ở bước thanh toán --- */
+.order-summary {
+  margin-top: 20px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.order-summary .order-summary-line {
+  margin-top: 0;
+  padding: 9px 0;
+  border-top: 0;
+  border-bottom: 1px dashed var(--line);
+}
+.order-summary .order-summary-line:last-child { border-bottom: 0; }
+.order-summary .order-summary-line--grand {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.order-summary-line--grand strong { font-size: 1.35rem; }
+
+/* --- Chi tiết ở màn xác nhận --- */
+.confirm-detail {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 430px);
+  margin: 14px auto 0;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--accent-wash) 55%, transparent);
+  text-align: left;
+  font-size: 0.74rem;
+  line-height: 1.55;
+}
+.confirm-detail:empty { display: none; }
+.confirm-detail__row { display: flex; justify-content: space-between; gap: 14px; }
+.confirm-detail__row span:first-child { color: var(--muted-2); }
+.confirm-detail__row strong { font-weight: 600; text-align: right; }
+.confirm-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 16px;
+}
+.confirm-tools .text-link {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  color: var(--muted);
+  font-size: 0.74rem;
+  padding: 0;
+}
+.confirm-tools .text-link:hover { color: var(--accent-ink); border-color: var(--accent-ink); }
+
+/* Nút "Bắt đầu lại" ở đầu trang thiết kế */
+.designer-reset {
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.68rem;
+  transition: border-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+.designer-reset:hover { border-color: var(--accent); color: var(--accent-ink); }
+
 /* ============================================================
    16. MÀN XÁC NHẬN
    ============================================================ */
@@ -2474,13 +2942,17 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
   .designer-grid.is-complete { grid-template-columns: 1fr; }
   .designer-stage { min-height: 0; }
   .preview {
-    position: static;
+    position: sticky;
+    top: 84px;
+    z-index: 6;
+    order: -1;
     display: grid;
     grid-template-columns: 150px minmax(0, 1fr);
     align-items: center;
     gap: 16px;
     padding: 13px;
     border-radius: 25px;
+    box-shadow: 0 16px 34px rgba(96, 61, 40, 0.12);
   }
   .preview__head { grid-column: 1 / -1; padding-bottom: 2px; }
   .preview__stage { height: 168px; border-radius: 18px; grid-row: span 2; }
@@ -2492,6 +2964,7 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
   .preview__tags { margin-top: 6px; }
   .preview__tag { font-size: 0.59rem; padding: 3px 8px; }
   .preview__badge { display: none; }
+  .preview__actions { display: none; }
 
   .designer-top-meta span:first-child { display: none; }
 }
@@ -2519,7 +2992,7 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
   .progress-meta { font-size: 0.61rem; }
   .step-title { font-size: clamp(1.9rem, 6.7vw, 2.65rem); }
   .step-sub { font-size: 0.85rem; }
-  .gender-grid, .option-grid, .accessory-grid, .payment-options { grid-template-columns: 1fr 1fr; }
+  .gender-grid, .option-grid, .accessory-grid, .payment-options, .size-grid { grid-template-columns: 1fr 1fr; }
   .gender-card { min-height: 172px; padding: 19px; }
   .gender-card .choice-icon { width: 54px; height: 54px; border-radius: 17px; }
   .gender-card .choice-icon svg { width: 31px; height: 31px; }
@@ -2585,6 +3058,7 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
   .gender-card .choice-name { font-size: 1.18rem; }
   .gender-card .choice-desc { font-size: 0.67rem; }
   .option-grid, .accessory-grid { grid-template-columns: 1fr; }
+  .size-grid { grid-template-columns: 1fr; }
   .option-card { align-items: center; }
   .option-card .choice-icon { width: 48px; height: 48px; }
   .payment-options { grid-template-columns: 1fr; }
@@ -2615,6 +3089,12 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
   .float-chip { font-size: 0.63rem; }
   .gender-grid { grid-template-columns: 1fr; }
   .gender-card { min-height: 0; flex-direction: row; align-items: center; }
+  .gender-card .choice-photo {
+    flex: 0 0 92px;
+    width: 92px;
+    height: 92px;
+    margin: 0 14px 0 0;
+  }
   .gender-card .choice-copy { padding-top: 0; }
   .color-grid { grid-template-columns: 1fr 1fr; }
 }
@@ -7358,7 +7838,7 @@ body { overflow-x: visible; }
   </div><!-- /route about -->
 
   <!-- ==========================================================
-       ROUTE: TỰ THIẾT KẾ — 8 BƯỚC
+       ROUTE: TỰ THIẾT KẾ — 9 BƯỚC
        ========================================================== -->
   <section class="route designer" data-route="design" id="designer" aria-labelledby="designerHeading">
     <div class="shell designer-shell">
@@ -7370,18 +7850,20 @@ body { overflow-x: visible; }
         </div>
 
         <div class="designer-top-meta">
-          <span>8 bước · khoảng 2 phút</span>
+          <span>9 bước · khoảng 2 phút</span>
+          <button class="designer-reset" id="designerReset" type="button">Bắt đầu lại</button>
         </div>
       </header>
 
       <div class="progress-wrap">
         <div class="progress-meta">
-          <span id="stepCounter">Bước 1 / 8</span>
+          <span id="stepCounter">Bước 1 / 9</span>
           <strong id="stepName">Phong cách</strong>
         </div>
-        <div class="progress" id="progressTrack" role="progressbar" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1" aria-label="Tiến trình thiết kế">
+        <div class="progress" id="progressTrack" role="progressbar" aria-valuemin="1" aria-valuemax="9" aria-valuenow="1" aria-label="Tiến trình thiết kế">
           <div class="progress__fill" id="progressFill"></div>
         </div>
+        <div class="progress-dots" id="progressDots" aria-label="Chuyển nhanh giữa các bước"></div>
       </div>
 
       <div class="designer-grid" id="designerGrid">
@@ -7398,16 +7880,20 @@ body { overflow-x: visible; }
               </div>
 
               <div class="choice-grid gender-grid" role="group" aria-label="Chọn giới tính">
-                <button class="choice-card gender-card" type="button" data-gender="female" aria-pressed="false">
-                  <span class="choice-icon" aria-hidden="true">
-                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M15 18c0-6.2 3.8-10 9-10s9 3.8 9 10v4c0 5.2-3.4 8.8-9 8.8s-9-3.6-9-8.8v-4Z"/>
-                      <path d="M14 17c0-6.8 4.3-11 10-11s10 4.2 10 11"/>
-                      <path d="M14.5 17c-2.4 0-4 1.8-4 4s1.6 4 4 4M33.5 17c2.4 0 4 1.8 4 4s-1.6 4-4 4"/>
-                      <path d="M15.2 17.5c1.2 4 2.7 7.4 4.6 10.2M32.8 17.5c-1.2 4-2.7 7.4-4.6 10.2"/>
-                      <path d="M17 34c4.5 2.4 9.5 2.4 14 0"/>
-                      <path d="M20 38c2.7 1.3 5.3 1.3 8 0"/>
-                    </svg>
+                <button class="choice-card gender-card card--media" type="button" data-gender="female" aria-pressed="false">
+                  <span class="choice-photo">
+                    <img src="images/design/gender-female.webp" alt="" loading="eager" decoding="async"
+                         onerror="this.closest('.choice-photo').classList.add('is-missing')">
+                    <span class="choice-photo__fallback" aria-hidden="true">
+                      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18c0-6.2 3.8-10 9-10s9 3.8 9 10v4c0 5.2-3.4 8.8-9 8.8s-9-3.6-9-8.8v-4Z"/>
+                        <path d="M14 17c0-6.8 4.3-11 10-11s10 4.2 10 11"/>
+                        <path d="M14.5 17c-2.4 0-4 1.8-4 4s1.6 4 4 4M33.5 17c2.4 0 4 1.8 4 4s-1.6 4-4 4"/>
+                        <path d="M15.2 17.5c1.2 4 2.7 7.4 4.6 10.2M32.8 17.5c-1.2 4-2.7 7.4-4.6 10.2"/>
+                        <path d="M17 34c4.5 2.4 9.5 2.4 14 0"/>
+                        <path d="M20 38c2.7 1.3 5.3 1.3 8 0"/>
+                      </svg>
+                    </span>
                   </span>
                   <span class="choice-copy">
                     <span class="choice-name">Nữ</span>
@@ -7418,14 +7904,18 @@ body { overflow-x: visible; }
                   </span>
                 </button>
 
-                <button class="choice-card gender-card" type="button" data-gender="male" aria-pressed="false">
-                  <span class="choice-icon" aria-hidden="true">
-                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M15 19c0-6.4 3.7-10.4 9-10.4s9 4 9 10.4v3.6c0 5.2-3.4 8.8-9 8.8s-9-3.6-9-8.8V19Z"/>
-                      <path d="M15 18.3c.7-3.3 2.4-5.8 5.1-7.4 1.2 1.8 2.7 3 4.6 3.6 1.5-1.9 2.7-4 3.5-6.2 2.9 2 4.4 4.6 4.8 7.8"/>
-                      <path d="M17 26c0 2.9 1.3 5.4 3.8 7.2M31 26c0 2.9-1.3 5.4-3.8 7.2"/>
-                      <path d="M18 36h12"/>
-                    </svg>
+                <button class="choice-card gender-card card--media" type="button" data-gender="male" aria-pressed="false">
+                  <span class="choice-photo">
+                    <img src="images/design/gender-male.webp" alt="" loading="eager" decoding="async"
+                         onerror="this.closest('.choice-photo').classList.add('is-missing')">
+                    <span class="choice-photo__fallback" aria-hidden="true">
+                      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 19c0-6.4 3.7-10.4 9-10.4s9 4 9 10.4v3.6c0 5.2-3.4 8.8-9 8.8s-9-3.6-9-8.8V19Z"/>
+                        <path d="M15 18.3c.7-3.3 2.4-5.8 5.1-7.4 1.2 1.8 2.7 3 4.6 3.6 1.5-1.9 2.7-4 3.5-6.2 2.9 2 4.4 4.6 4.8 7.8"/>
+                        <path d="M17 26c0 2.9 1.3 5.4 3.8 7.2M31 26c0 2.9-1.3 5.4-3.8 7.2"/>
+                        <path d="M18 36h12"/>
+                      </svg>
+                    </span>
                   </span>
                   <span class="choice-copy">
                     <span class="choice-name">Nam</span>
@@ -7495,11 +7985,45 @@ body { overflow-x: visible; }
               </div>
             </section>
 
-            <!-- BƯỚC 5 — PHỤ KIỆN -->
-            <section class="step" data-step="5" data-name="Phụ kiện" aria-labelledby="stepTitle5">
+            <!-- BƯỚC 5 — KÍCH THƯỚC -->
+            <section class="step" data-step="5" data-name="Kích thước" aria-labelledby="stepTitle5">
               <div class="step-head">
-                <p class="step-eyebrow">Bước 5 · Phụ kiện</p>
-                <h2 class="step-title" id="stepTitle5" tabindex="-1">Một món nhỏ đi kèm, như lời chúc dành cho bạn.</h2>
+                <p class="step-eyebrow">Bước 5 · Kích thước</p>
+                <h2 class="step-title" id="stepTitle5" tabindex="-1">Chọn cỡ vừa với đầu bạn.</h2>
+                <p class="step-sub">Tóc vừa vặn sẽ ôm đầu tự nhiên và giữ nếp lâu hơn. Nếu không chắc, bạn chọn “Đo riêng” rồi nhập số đo.</p>
+              </div>
+
+              <figure class="size-visual">
+                <img src="images/design/size-guide.webp" alt="Minh hoạ cách đo chu vi đầu bằng thước dây" loading="lazy" decoding="async" onerror="this.closest('.size-visual').style.display='none'">
+                <figcaption>
+                  <strong>Mẹo đo nhanh</strong>
+                  <span>Quấn thước dây quanh trán, phía trên tai khoảng 1 cm và qua phần rộng nhất của chẩm.</span>
+                </figcaption>
+              </figure>
+
+              <div class="size-grid" id="sizeOptions" role="group" aria-label="Chọn kích thước đầu"></div>
+
+              <div class="size-custom" id="sizeCustom" hidden>
+                <div class="field size-custom__field">
+                  <label class="field-label" for="headCircumference">Chu vi đầu (cm)</label>
+                  <input class="input" id="headCircumference" name="headCircumference" type="number" inputmode="decimal" min="46" max="64" step="0.5" placeholder="Ví dụ: 56">
+                  <p class="field-error" id="headCircumferenceError" role="status" aria-live="polite"></p>
+                </div>
+                <p class="field-note">Đo vòng quanh trán, phía trên tai khoảng 1 cm và qua phần rộng nhất của chẩm.</p>
+              </div>
+
+              <div class="step-actions">
+                <button class="btn btn--ghost js-back" type="button"><span aria-hidden="true">←</span> Quay lại</button>
+                <p class="action-note" data-hint>Chọn một cỡ phù hợp.</p>
+                <button class="btn btn--primary js-next" type="button" disabled>Tiếp theo <span aria-hidden="true">→</span></button>
+              </div>
+            </section>
+
+            <!-- BƯỚC 6 — PHỤ KIỆN -->
+            <section class="step" data-step="6" data-name="Phụ kiện" aria-labelledby="stepTitle6">
+              <div class="step-head">
+                <p class="step-eyebrow">Bước 6 · Phụ kiện</p>
+                <h2 class="step-title" id="stepTitle6" tabindex="-1">Một món nhỏ đi kèm, như lời chúc dành cho bạn.</h2>
                 <p class="step-sub">Bạn có thể chọn nhiều món, hoặc bỏ qua nếu chưa muốn chọn.</p>
               </div>
 
@@ -7519,20 +8043,25 @@ body { overflow-x: visible; }
               </div>
             </section>
 
-            <!-- BƯỚC 6 — XEM LẠI -->
-            <section class="step" data-step="6" data-name="Xem lại" aria-labelledby="stepTitle6">
+            <!-- BƯỚC 7 — XEM LẠI -->
+            <section class="step" data-step="7" data-name="Xem lại" aria-labelledby="stepTitle7">
               <div class="step-head">
-                <p class="step-eyebrow">Bước 6 · Xem lại</p>
-                <h2 class="step-title" id="stepTitle6" tabindex="-1">Mái tóc của bạn đây. Bạn thấy sao?</h2>
+                <p class="step-eyebrow">Bước 7 · Xem lại</p>
+                <h2 class="step-title" id="stepTitle7" tabindex="-1">Mái tóc của bạn đây. Bạn thấy sao?</h2>
                 <p class="step-sub">Xem lại một lần nữa. Mọi thứ vẫn sửa được.</p>
               </div>
 
+              <figure class="step-scene">
+                <img src="images/design/scene-review.webp" alt="Bàn thiết kế với mẫu tóc, phụ kiện và thước dây" loading="lazy" decoding="async" onerror="this.closest('.step-scene').style.display='none'">
+              </figure>
+
               <div class="review-list" id="reviewList" aria-live="polite"></div>
+              <div class="price-breakdown" id="priceBreakdown" aria-live="polite"></div>
               <div class="review-total">
-                <span>Giá tạm tính</span>
+                <span>Tạm tính (chưa gồm phí giao)</span>
                 <strong id="reviewTotal">0đ</strong>
               </div>
-              <p class="review-note">Giá tạm tính cho bộ tóc và phụ kiện, chưa gồm phí giao hàng. Tụi mình sẽ xác nhận lại trước khi gửi.</p>
+              <p class="review-note">Giá tạm tính cho bộ tóc và phụ kiện. Phí giao hàng dự kiến <strong id="reviewShipping">30.000đ</strong> — miễn phí cho đơn từ 2.000.000đ. Tụi mình sẽ xác nhận lại trước khi gửi.</p>
 
               <div class="step-actions">
                 <button class="btn btn--ghost js-back" type="button"><span aria-hidden="true">←</span> Quay lại</button>
@@ -7541,13 +8070,17 @@ body { overflow-x: visible; }
               </div>
             </section>
 
-            <!-- BƯỚC 7 — THANH TOÁN -->
-            <section class="step" data-step="7" data-name="Thanh toán" aria-labelledby="stepTitle7">
+            <!-- BƯỚC 8 — THANH TOÁN -->
+            <section class="step" data-step="8" data-name="Thanh toán" aria-labelledby="stepTitle8">
               <div class="step-head">
-                <p class="step-eyebrow">Bước 7 · Thanh toán</p>
-                <h2 class="step-title" id="stepTitle7" tabindex="-1">Xác nhận thông tin đơn hàng</h2>
+                <p class="step-eyebrow">Bước 8 · Thanh toán</p>
+                <h2 class="step-title" id="stepTitle8" tabindex="-1">Xác nhận thông tin đơn hàng</h2>
                 <p class="step-sub">Tụi mình sẽ liên hệ xác nhận trước khi giao tóc.</p>
               </div>
+
+              <figure class="step-scene step-scene--slim">
+                <img src="images/design/scene-payment.webp" alt="Hộp quà kem thắt ruy băng lụa hồng" loading="lazy" decoding="async" onerror="this.closest('.step-scene').style.display='none'">
+              </figure>
 
               <div class="chosen-wig" id="chosenWig">
                 <div>
@@ -7582,19 +8115,22 @@ body { overflow-x: visible; }
                   <h3 class="form-card__title">Thông tin nhận tóc</h3>
                   <p class="form-card__intro">Chỉ những thông tin cần thiết để tụi mình liên hệ và giao tóc cho bạn.</p>
 
-                  <form id="paymentForm">
+                  <form id="paymentForm" novalidate>
                     <div class="form-grid">
                       <div class="field">
                         <label for="payName">Tên của bạn</label>
-                        <input class="input" id="payName" name="name" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn An" required data-contact="name">
+                        <input class="input" id="payName" name="name" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn An" data-contact="name">
+                        <p class="field-error" data-error-for="name" role="status" aria-live="polite"></p>
                       </div>
                       <div class="field">
                         <label for="payPhone">Số điện thoại</label>
-                        <input class="input" id="payPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx" minlength="8" required data-contact="phone">
+                        <input class="input" id="payPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx" data-contact="phone">
+                        <p class="field-error" data-error-for="phone" role="status" aria-live="polite"></p>
                       </div>
                       <div class="field field--full">
                         <label for="payAddress">Địa chỉ nhận hàng</label>
-                        <input class="input" id="payAddress" name="address" type="text" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" required data-contact="address">
+                        <input class="input" id="payAddress" name="address" type="text" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" data-contact="address">
+                        <p class="field-error" data-error-for="address" role="status" aria-live="polite"></p>
                       </div>
                       <div class="field field--full">
                         <label for="payNote">Ghi chú <span>(không bắt buộc)</span></label>
@@ -7602,9 +8138,19 @@ body { overflow-x: visible; }
                       </div>
                     </div>
 
-                    <div class="order-summary-line">
-                      <span>Tổng tạm tính</span>
-                      <strong id="paymentTotal">0đ</strong>
+                    <div class="order-summary">
+                      <div class="order-summary-line">
+                        <span>Tạm tính</span>
+                        <strong id="paymentTotal">0đ</strong>
+                      </div>
+                      <div class="order-summary-line">
+                        <span>Phí giao hàng dự kiến</span>
+                        <strong id="paymentShipping">30.000đ</strong>
+                      </div>
+                      <div class="order-summary-line order-summary-line--grand">
+                        <span>Tổng thanh toán khi nhận hàng</span>
+                        <strong id="paymentGrandTotal">0đ</strong>
+                      </div>
                     </div>
 
                     <p class="field-note" style="margin-top: 12px;">
@@ -7621,22 +8167,29 @@ body { overflow-x: visible; }
               </div>
             </section>
 
-            <!-- BƯỚC 8 — XÁC NHẬN -->
-            <section class="step step--confirm" data-step="8" data-name="Hoàn tất" aria-labelledby="stepTitle8">
+            <!-- BƯỚC 9 — XÁC NHẬN -->
+            <section class="step step--confirm" data-step="9" data-name="Hoàn tất" aria-labelledby="stepTitle9">
               <div class="confirm-card">
                 <div class="petals" id="petals" aria-hidden="true"></div>
+                <img class="confirm-scene" src="images/design/scene-done.webp" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">
                 <div class="confirm-card__icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="m5 12.5 4.4 4.4L19.5 6.6"/>
                   </svg>
                 </div>
                 <p class="confirm-kicker">Đơn đã được ghi nhận</p>
-                <h2 class="confirm-title" id="stepTitle8" tabindex="-1">Cảm ơn bạn.</h2>
+                <h2 class="confirm-title" id="stepTitle9" tabindex="-1">Cảm ơn bạn.</h2>
                 <p class="confirm-code">Mã đơn của bạn: <strong id="orderCode">#0000</strong>.</p>
                 <p class="confirm-copy">Tụi mình sẽ liên hệ sớm. Bạn cứ nghỉ ngơi nhé.</p>
                 <div class="confirm-meta" id="confirmMeta"></div>
+                <div class="confirm-detail" id="confirmDetail"></div>
                 <div class="confirm-actions">
                   <button class="btn btn--primary" id="restartBtn" type="button">Thiết kế bộ tóc khác</button>
+                  <a class="btn btn--ghost" id="confirmTryOn" href="#/thu-toc-ai">Thử tóc AI với kiểu này</a>
+                </div>
+                <div class="confirm-tools">
+                  <button class="text-link" id="copyOrderBtn" type="button">Sao chép mã đơn</button>
+                  <button class="text-link" id="printOrderBtn" type="button">In / lưu đơn</button>
                   <a class="text-link" href="#/ve-tui-minh">Về trang giới thiệu <span aria-hidden="true">↑</span></a>
                 </div>
               </div>
@@ -7664,7 +8217,11 @@ body { overflow-x: visible; }
               <span class="preview-color-dot" id="previewColorDot" style="--sw:#7A4B33"></span>
               <span id="previewColorName">Màu tóc đang chọn</span>
             </div>
-            <p class="preview__hint">Ảnh thật thay đổi theo tổ hợp; màu tóc hiển thị bằng ô màu bên cạnh.</p>
+            <p class="preview__hint">Ảnh mẫu gần nhất với lựa chọn của bạn. Màu và phụ kiện hiển thị theo bước bạn chọn.</p>
+            <div class="preview__actions">
+              <button class="preview__action" id="downloadDesignBtn" type="button">Tải ảnh thiết kế</button>
+              <button class="preview__action" id="copyDesignBtn" type="button">Chép mô tả</button>
+            </div>
           </div>
         </aside>
       </div>
@@ -8104,11 +8661,104 @@ const COLORS = [
 ];
 
 const ACCESSORIES = [
-  { id: "pearl", name: "Kẹp tóc ngọc trai", desc: "Một chiếc kẹp nhỏ, dịu dàng", price: 49000 },
-  { id: "flower", name: "Cài tóc hoa nhỏ", desc: "Bông hoa vải thủ công", price: 59000 },
-  { id: "headband", name: "Băng đô lụa", desc: "Mềm, nhẹ, ôm vừa đầu", price: 79000 },
-  { id: "turban", name: "Khăn turban mềm", desc: "Một lớp khăn ấm áp đi kèm", price: 129000 }
+  { id: "pearl", name: "Kẹp tóc ngọc trai", short: "Ngọc trai", desc: "Một chiếc kẹp nhỏ, dịu dàng", price: 49000 },
+  { id: "flower", name: "Cài tóc hoa nhỏ", short: "Hoa nhỏ", desc: "Bông hoa vải thủ công", price: 59000 },
+  { id: "headband", name: "Băng đô lụa", short: "Băng đô", desc: "Mềm, nhẹ, ôm vừa đầu", price: 79000 },
+  { id: "turban", name: "Khăn turban mềm", short: "Turban", desc: "Một lớp khăn ấm áp đi kèm", price: 129000 }
 ];
+
+/* Kích thước đầu — giúp tóc ôm vừa và tự nhiên hơn. */
+const DESIGN_SIZES = [
+  { id: "s", name: "Nhỏ (S)", desc: "Chu vi đầu 52 – 54 cm", price: 0, min: 52, max: 54 },
+  { id: "m", name: "Vừa (M)", desc: "Chu vi đầu 55 – 57 cm", price: 0, min: 55, max: 57 },
+  { id: "l", name: "Lớn (L)", desc: "Chu vi đầu 58 – 60 cm", price: 100000, min: 58, max: 60 },
+  { id: "custom", name: "Đo riêng", desc: "Nhập chính xác số đo của bạn", price: 150000, min: 46, max: 64 }
+];
+
+const SHIPPING_FEE = 30000;
+const FREE_SHIPPING_FROM = 2000000;
+const DESIGN_DRAFT_KEY = "tocmay.design.draft";
+
+/* Phụ kiện chỉ hiện cho phong cách phù hợp. */
+const ACCESSORY_GENDERS = {
+  pearl: ["female"],
+  flower: ["female"],
+  headband: ["female", "male"],
+  turban: ["female", "male"]
+};
+
+/*
+  BỘ ẢNH AI DÙNG CHUNG CHO PHẦN TỰ THIẾT KẾ
+  Sinh bằng FLUX.1-schnell, lưu trong images/design/.
+  Mỗi thẻ lựa chọn dùng một ảnh; nếu ảnh thiếu, giao diện tự quay về icon SVG.
+*/
+const DESIGN_IMAGE_SET = {
+  gender: {
+    female: "images/design/gender-female.webp",
+    male: "images/design/gender-male.webp"
+  },
+  length: {
+    female: {
+      short: "images/design/length-f-short.webp",
+      medium: "images/design/length-f-medium.webp",
+      long: "images/design/length-f-long.webp",
+      thin: "images/design/length-f-thin.webp"
+    },
+    male: {
+      short: "images/design/length-m-short.webp",
+      medium: "images/design/length-m-medium.webp",
+      long: "images/design/length-m-long.webp",
+      thin: "images/design/length-m-thin.webp"
+    }
+  },
+  texture: {
+    straight: "images/design/texture-straight.webp",
+    wavy: "images/design/texture-wavy.webp",
+    curly: "images/design/texture-curly.webp",
+    wave: "images/design/texture-wave.webp"
+  },
+  color: {
+    black: "images/design/color-black.webp",
+    brownDark: "images/design/color-brownDark.webp",
+    chestnut: "images/design/color-chestnut.webp",
+    honey: "images/design/color-honey.webp",
+    silver: "images/design/color-silver.webp",
+    wine: "images/design/color-wine.webp",
+    roseAsh: "images/design/color-roseAsh.webp",
+    plumBrown: "images/design/color-plumBrown.webp"
+  },
+  accessory: {
+    pearl: "images/design/acc-pearl.webp",
+    flower: "images/design/acc-flower.webp",
+    headband: "images/design/acc-headband.webp",
+    turban: "images/design/acc-turban.webp"
+  },
+  scene: {
+    review: "images/design/scene-review.webp",
+    payment: "images/design/scene-payment.webp",
+    done: "images/design/scene-done.webp"
+  }
+};
+
+/*
+  ẢNH THEO TỔ HỢP: images/design/combo/{f|m}-{độ dài}-{kiểu tóc}[-{màu}].webp
+  Bước 3 hiện ảnh đúng độ dài đã chọn ở bước 2; bước 4 hiện đúng màu của kiểu đã chọn.
+*/
+function designComboSrc(gender, length, texture, color) {
+  if (!gender || !length || !texture) return "";
+  const g = gender === "male" ? "m" : "f";
+  return `images/design/combo/${g}-${length}-${texture}${color ? `-${color}` : ""}.webp`;
+}
+
+function designPhotoSrc(kind, key, gender) {
+  const group = DESIGN_IMAGE_SET[kind];
+  if (!group) return "";
+  if (kind === "length") {
+    return ((group[gender || "female"] || {})[key]) || "";
+  }
+  return group[key] || "";
+}
+
 
 /*
   ẢNH XEM TRƯỚC THEO TỔ HỢP:
@@ -8124,10 +8774,13 @@ const DESIGN_IMAGE_STATUS = {};
 function createInitialState() {
   return {
     step: 1,
+    maxStepReached: 1,
     gender: null,
     length: null,
     texture: null,
     color: null,
+    size: null,
+    headCircumference: "",
     accessories: [],
     paymentMode: null,
     contact: { name: "", phone: "", address: "", note: "" },
@@ -8177,16 +8830,40 @@ function getAccessory(id) {
   return ACCESSORIES.find((item) => item.id === id);
 }
 
+function getSize(id = state.size) {
+  return DESIGN_SIZES.find((item) => item.id === id) || null;
+}
+
+function getSizeLabel() {
+  const size = getSize();
+  if (!size) return "";
+  if (size.id === "custom") {
+    return state.headCircumference ? `Đo riêng · ${state.headCircumference} cm` : "Đo riêng";
+  }
+  return size.name;
+}
+
 function totalPrice() {
   if (!state.gender) return 0;
   const base = PRICES.base[state.gender] || 0;
   const length = getLength()?.price || 0;
   const texture = getTexture()?.price || 0;
   const color = state.color ? getColor().price : 0;
+  const size = getSize()?.price || 0;
   const accessories = state.accessories.reduce((sum, id) => {
     return sum + (getAccessory(id)?.price || 0);
   }, 0);
-  return base + length + texture + color + accessories;
+  return base + length + texture + color + size + accessories;
+}
+
+/* Phí giao hàng dự kiến: miễn phí từ 2.000.000đ. */
+function getShippingFee() {
+  if (!state.gender && !state.catalogProduct) return 0;
+  return getOrderTotal() >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE;
+}
+
+function getGrandTotal() {
+  return getOrderTotal() + getShippingFee();
 }
 
 function previewConfig() {
@@ -8197,6 +8874,95 @@ function previewConfig() {
     texture: state.texture || "wave",
     color: state.color || "chestnut"
   };
+}
+
+/* ============================================================
+   LƯU NHÁP — giữ lựa chọn khi lỡ tải lại trang
+   ============================================================ */
+function saveDesignDraft() {
+  try {
+    if (!state.gender) {
+      localStorage.removeItem(DESIGN_DRAFT_KEY);
+      return;
+    }
+    localStorage.setItem(DESIGN_DRAFT_KEY, JSON.stringify({
+      gender: state.gender,
+      length: state.length,
+      texture: state.texture,
+      color: state.color,
+      size: state.size,
+      headCircumference: state.headCircumference,
+      accessories: state.accessories,
+      step: state.step,
+      maxStepReached: state.maxStepReached,
+      savedAt: Date.now()
+    }));
+  } catch (error) {
+    /* Trình duyệt chặn localStorage: bỏ qua, không ảnh hưởng luồng chính. */
+  }
+}
+
+function readDesignDraft() {
+  try {
+    const raw = localStorage.getItem(DESIGN_DRAFT_KEY);
+    const data = raw ? JSON.parse(raw) : null;
+    return data && typeof data === "object" ? data : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function clearDesignDraft() {
+  try {
+    localStorage.removeItem(DESIGN_DRAFT_KEY);
+  } catch (error) {
+    /* bỏ qua */
+  }
+}
+
+/* Khôi phục nháp đã lưu; chỉ nhận giá trị còn hợp lệ với dữ liệu hiện tại. */
+function restoreDesignDraft() {
+  const draft = readDesignDraft();
+  if (!draft) return false;
+
+  if (GENDERS[draft.gender]) state.gender = draft.gender;
+  if (state.gender && (LENGTHS[state.gender] || []).some((item) => item.id === draft.length)) {
+    state.length = draft.length;
+  }
+  if (TEXTURES.some((item) => item.id === draft.texture)) state.texture = draft.texture;
+  if (COLORS.some((item) => item.id === draft.color)) state.color = draft.color;
+  if (DESIGN_SIZES.some((item) => item.id === draft.size)) state.size = draft.size;
+  const circumference = Number(draft.headCircumference);
+  if (Number.isFinite(circumference) && circumference >= 46 && circumference <= 64) {
+    state.headCircumference = String(circumference);
+  }
+  state.accessories = Array.isArray(draft.accessories)
+    ? draft.accessories.filter((id) => ACCESSORIES.some((item) => item.id === id))
+    : [];
+
+  if (state.gender) document.body.dataset.gender = state.gender;
+
+  const input = $("#headCircumference");
+  if (input && state.size === "custom" && state.headCircumference) {
+    input.value = state.headCircumference;
+  }
+
+  const validStep = Math.max(1, Math.min(6, Number(draft.maxStepReached) || 1));
+
+  /* Chỉ mở khoá các bước đã hoàn tất liên tiếp, tránh nháp cũ thiếu bước mới. */
+  let reached = 1;
+  if (state.gender) reached = 2;
+  if (reached === 2 && state.length) reached = 3;
+  if (reached === 3 && state.texture) reached = 4;
+  if (reached === 4 && state.color) reached = 5;
+  if (reached === 5 && state.size) {
+    const circumference = Number(state.headCircumference);
+    const customOk = state.size !== "custom" || (Number.isFinite(circumference) && circumference >= 46 && circumference <= 64);
+    if (customOk) reached = 6;
+  }
+
+  state.maxStepReached = Math.min(validStep, reached);
+  return true;
 }
 
 /* Giá của đơn đang mở: sản phẩm có sẵn hoặc thiết kế tự chọn */
@@ -8210,7 +8976,8 @@ function getProductName() {
   const length = getLength()?.name || "";
   const texture = getTexture()?.name || "";
   const color = state.color ? getColor().name : "";
-  return [length, texture, color].filter(Boolean).join(" · ") || "Thiết kế riêng";
+  const size = getSizeLabel();
+  return [length, texture, color, size].filter(Boolean).join(" · ") || "Thiết kế riêng";
 }
 
 /* Người dùng đổi lựa chọn trong lúc thiết kế => quay về đơn thiết kế riêng */
@@ -8839,7 +9606,19 @@ function getDesignerPhotoCandidates(cfg, photoKey) {
   };
 
   /* Cho phép sau này thêm ảnh chụp riêng cho đúng tổ hợp vào images/design/. */
-  addSource(DESIGN_PREVIEW_IMAGES[photoKey]);
+  const nothingChosen = !state.gender && !state.length && !state.texture && !state.catalogProduct;
+  if (!nothingChosen) {
+    /* Ưu tiên bộ ảnh AI dùng chung: đúng độ dài trước, rồi kiểu tóc (nữ), rồi ảnh phong cách. */
+    if (state.texture) {
+      if (state.color) addSource(designComboSrc(cfg.gender, cfg.length, cfg.texture, state.color));
+      addSource(designComboSrc(cfg.gender, cfg.length, cfg.texture));
+    }
+    addSource(designPhotoSrc("length", cfg.length, cfg.gender));
+    if (cfg.gender !== "male") addSource(designPhotoSrc("texture", cfg.texture));
+    addSource(designPhotoSrc("gender", cfg.gender));
+    /* Sau đó mới tới ảnh chụp riêng theo tổ hợp (nếu có) trong IMAGE_CONFIG.design. */
+    addSource(DESIGN_PREVIEW_IMAGES[photoKey]);
+  }
 
   const product = getDesignerPhotoProduct(cfg);
   if (product) {
@@ -8848,6 +9627,12 @@ function getDesignerPhotoCandidates(cfg, photoKey) {
     if (colorSource !== product.image) addSource(product.image);
   }
   return candidates;
+}
+
+/* Bật/tắt hiệu ứng chờ khi đang dò ảnh xem trước. */
+function setPreviewLoading(loading) {
+  const stage = $("#designerCanvas")?.closest(".preview__stage");
+  if (stage) stage.classList.toggle("is-loading", Boolean(loading));
 }
 
 /* Ưu tiên ảnh thật đúng tổ hợp; nếu chưa có, dùng ảnh sản phẩm gần nhất. */
@@ -8867,6 +9652,7 @@ function paintDesignPreview(canvas, cfg, accessories = []) {
       if (current?.classList.contains("hair-layer--photo")) {
         current.classList.remove("is-visible");
       }
+      setPreviewLoading(false);
       paintHairCanvas(canvas, cfg, accessories);
       return;
     }
@@ -8878,15 +9664,21 @@ function paintDesignPreview(canvas, cfg, accessories = []) {
       return;
     }
     if (status === "ok") {
-      paintPhotoPreview(canvas, photoKey, photoPath, cfg);
+      setPreviewLoading(false);
+      paintPhotoPreview(canvas, photoKey, photoPath, cfg, accessories);
       return;
     }
-    if (status === "loading") return;
+    if (status === "loading") {
+      setPreviewLoading(true);
+      return;
+    }
 
+    setPreviewLoading(true);
     DESIGN_IMAGE_STATUS[photoPath] = "loading";
     const probe = new Image();
     probe.onload = () => {
       DESIGN_IMAGE_STATUS[photoPath] = "ok";
+      setPreviewLoading(false);
       paintDesignPreview(canvas, previewConfig(), state.accessories);
     };
     probe.onerror = () => {
@@ -8899,17 +9691,36 @@ function paintDesignPreview(canvas, cfg, accessories = []) {
   tryNextPhoto();
 }
 
-function paintPhotoPreview(canvas, photoKey, photoPath, cfg) {
-  const structureKey = `photo|${photoKey}|${photoPath}`;
+function paintPhotoPreview(canvas, photoKey, photoPath, cfg, accessories = []) {
+  const accKey = (accessories || []).slice().sort().join(",");
+  const structureKey = `photo|${photoKey}|${photoPath}|${state.color || "none"}|${accKey}`;
   const current = canvas.querySelector(".hair-layer.is-visible");
 
   if (current && current.dataset.structure === structureKey) return;
 
-  const fitting = `${GENDERS[cfg.gender]?.name || ""} · ${getLength(cfg.length)?.name || ""} · ${getTexture(cfg.texture)?.name || ""}`;
+  const genderName = GENDERS[cfg.gender]?.name || "";
+  const lengthName = (LENGTHS[cfg.gender] || []).find((item) => item.id === cfg.length)?.name || "";
+  const textureName = TEXTURES.find((item) => item.id === cfg.texture)?.name || "";
+  const fitting = `${genderName} · ${lengthName} · ${textureName}`;
+  const color = COLORS.find((item) => item.id === cfg.color) || COLORS[2];
+  const hasChosenColor = Boolean(state.color);
+  const accItems = (accessories || []).map((id) => getAccessory(id)).filter(Boolean);
+
+  const accMarkup = accItems.slice(0, 2).map((item) => (
+    `<span class="photo-overlay__acc">${accessoryIcon(item.id)}${escapeHTML(item.short || item.name)}</span>`
+  )).join("");
+  const moreMarkup = accItems.length > 2 ? `<span class="photo-overlay__more">+${accItems.length - 2}</span>` : "";
+
   const layer = document.createElement("div");
   layer.className = "hair-layer hair-layer--photo";
   layer.dataset.structure = structureKey;
-  layer.innerHTML = `<img src="${photoPath}" alt="Ảnh thật: ${escapeHTML(fitting)}" loading="eager">`;
+  layer.innerHTML = `
+    <img src="${escapeHTML(photoPath)}" alt="Ảnh thật: ${escapeHTML(fitting)}" loading="eager">
+    <div class="photo-overlay" aria-hidden="true">
+      <span class="photo-overlay__color"><span class="photo-overlay__dot" style="--sw:${hasChosenColor ? color.hex : "#CBB9AA"}"></span>${escapeHTML(hasChosenColor ? color.name : "Chưa chọn màu")}</span>
+      <span class="photo-overlay__acc-group">${accMarkup}${moreMarkup}</span>
+    </div>
+  `;
   canvas.appendChild(layer);
 
   requestAnimationFrame(() => layer.classList.add("is-visible"));
@@ -9003,6 +9814,18 @@ function accessoryIcon(id) {
   `;
 }
 
+/* Ảnh AI trong thẻ lựa chọn; nếu ảnh lỗi thì hiện lại icon SVG. */
+function choicePhotoMarkup(src, icon) {
+  if (!src) return `<span class="choice-icon" aria-hidden="true">${icon}</span>`;
+  return `
+    <span class="choice-photo">
+      <img src="${src}" alt="" loading="lazy" decoding="async"
+           onerror="this.closest('.choice-photo').classList.add('is-missing')">
+      <span class="choice-photo__fallback" aria-hidden="true">${icon}</span>
+    </span>
+  `;
+}
+
 function renderLengthOptions() {
   const container = $("#lengthOptions");
   if (!container) return;
@@ -9013,10 +9836,12 @@ function renderLengthOptions() {
     return;
   }
 
-  container.innerHTML = options.map((option) => `
-    <button class="choice-card option-card${state.length === option.id ? " is-selected" : ""}"
+  container.innerHTML = options.map((option) => {
+    const photo = designPhotoSrc("length", option.id, state.gender);
+    return `
+    <button class="choice-card option-card${photo ? " card--media" : ""}${state.length === option.id ? " is-selected" : ""}"
             type="button" data-length="${option.id}" aria-pressed="${state.length === option.id}">
-      <span class="choice-icon" aria-hidden="true">${lengthIcon(option.id, state.gender)}</span>
+      ${choicePhotoMarkup(photo, lengthIcon(option.id, state.gender))}
       <span class="choice-copy">
         <span class="choice-name">${option.name}</span>
         <span class="choice-desc">${option.desc}</span>
@@ -9026,17 +9851,22 @@ function renderLengthOptions() {
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.3 3.2 3.1L13 4.7"/></svg>
       </span>
     </button>
-  `).join("");
+  `;
+  }).join("");
 }
 
 function renderTextureOptions() {
   const container = $("#textureOptions");
   if (!container) return;
 
-  container.innerHTML = TEXTURES.map((option) => `
-    <button class="choice-card option-card${state.texture === option.id ? " is-selected" : ""}"
+  container.innerHTML = TEXTURES.map((option) => {
+    const photo = state.gender && state.length
+      ? designComboSrc(state.gender, state.length, option.id)
+      : designPhotoSrc("texture", option.id);
+    return `
+    <button class="choice-card option-card${photo ? " card--media" : ""}${state.texture === option.id ? " is-selected" : ""}"
             type="button" data-texture="${option.id}" aria-pressed="${state.texture === option.id}">
-      <span class="choice-icon" aria-hidden="true">${textureIcon(option.id)}</span>
+      ${choicePhotoMarkup(photo, textureIcon(option.id))}
       <span class="choice-copy">
         <span class="choice-name">${option.name}</span>
         <span class="choice-desc">${option.desc}</span>
@@ -9046,37 +9876,59 @@ function renderTextureOptions() {
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.3 3.2 3.1L13 4.7"/></svg>
       </span>
     </button>
-  `).join("");
+  `;
+  }).join("");
 }
 
 function renderColorOptions() {
   const container = $("#colorOptions");
   if (!container) return;
 
-  container.innerHTML = COLORS.map((color) => `
-    <button class="color-card${state.color === color.id ? " is-selected" : ""}"
+  container.innerHTML = COLORS.map((color) => {
+    const photo = state.gender && state.length && state.texture
+      ? designComboSrc(state.gender, state.length, state.texture, color.id)
+      : designPhotoSrc("color", color.id);
+    const swatch = `<span class="color-card__dot" style="--sw:${color.hex}" aria-hidden="true"></span>`;
+    return `
+    <button class="color-card${photo ? " color-card--photo" : ""}${state.color === color.id ? " is-selected" : ""}"
             type="button" data-color="${color.id}" aria-pressed="${state.color === color.id}"
             aria-label="Màu ${color.name}, ${priceText(color.price)}">
-      <span class="color-card__dot" style="--sw:${color.hex}" aria-hidden="true"></span>
+      ${photo ? `
+      <span class="color-card__photo">
+        <img src="${photo}" alt="" loading="lazy" decoding="async"
+             onerror="this.closest('.color-card__photo').classList.add('is-missing')">
+        ${swatch}
+      </span>
+      ` : swatch}
       <span class="color-card__name">${color.name}</span>
       <span class="color-card__price">${priceText(color.price)}</span>
       <span class="color-card__check" aria-hidden="true">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.3 3.2 3.1L13 4.7"/></svg>
       </span>
     </button>
-  `).join("");
+  `;
+  }).join("");
+}
+
+function availableAccessories() {
+  const gender = state.gender || "female";
+  return ACCESSORIES.filter((item) => {
+    const allowed = ACCESSORY_GENDERS[item.id];
+    return !allowed || allowed.includes(gender);
+  });
 }
 
 function renderAccessoryOptions() {
   const container = $("#accessoryOptions");
   if (!container) return;
 
-  container.innerHTML = ACCESSORIES.map((item) => {
+  container.innerHTML = availableAccessories().map((item) => {
     const selected = state.accessories.includes(item.id);
+    const photo = designPhotoSrc("accessory", item.id);
     return `
-      <button class="choice-card option-card${selected ? " is-selected" : ""}"
+      <button class="choice-card option-card${photo ? " card--media" : ""}${selected ? " is-selected" : ""}"
               type="button" data-accessory="${item.id}" aria-pressed="${selected}">
-        <span class="choice-icon" aria-hidden="true">${accessoryIcon(item.id)}</span>
+        ${choicePhotoMarkup(photo, accessoryIcon(item.id))}
         <span class="choice-copy">
           <span class="choice-name">${item.name}</span>
           <span class="choice-desc">${item.desc}</span>
@@ -9090,10 +9942,46 @@ function renderAccessoryOptions() {
   }).join("");
 }
 
+function renderSizeOptions() {
+  const container = $("#sizeOptions");
+  if (!container) return;
+
+  container.innerHTML = DESIGN_SIZES.map((size) => {
+    const selected = state.size === size.id;
+    return `
+      <button class="size-card${selected ? " is-selected" : ""}" type="button" data-size="${size.id}" aria-pressed="${selected}">
+        <span class="size-card__icon" aria-hidden="true">${size.id === "custom" ? "＋" : size.id.toUpperCase()}</span>
+        <span class="size-card__copy">
+          <span class="size-card__name">${size.name}</span>
+          <span class="size-card__desc">${size.desc}</span>
+          <span class="size-card__price${size.price === 0 ? " size-card__price--muted" : ""}">${priceText(size.price)}</span>
+        </span>
+      </button>
+    `;
+  }).join("");
+
+  updateSizeCustomPanel();
+}
+
+function updateSizeCustomPanel() {
+  const panel = $("#sizeCustom");
+  if (!panel) return;
+  panel.hidden = state.size !== "custom";
+}
+
 /* ============================================================
    6. CẬP NHẬT UI
    ============================================================ */
+let comboOptionsKey = "";
 function refreshChoiceUI() {
+  /* Ảnh ở bước 3 và 4 phụ thuộc phong cách + độ dài (+ kiểu tóc) nên dựng lại khi các lựa chọn này đổi. */
+  const nextComboKey = `${state.gender}|${state.length}|${state.texture}`;
+  if (nextComboKey !== comboOptionsKey) {
+    comboOptionsKey = nextComboKey;
+    renderTextureOptions();
+    renderColorOptions();
+  }
+
   $$(".gender-card[data-gender]").forEach((button) => {
     const active = state.gender === button.dataset.gender;
     button.classList.toggle("is-selected", active);
@@ -9117,6 +10005,14 @@ function refreshChoiceUI() {
     button.classList.toggle("is-selected", active);
     button.setAttribute("aria-pressed", String(active));
   });
+
+  $$("[data-size]").forEach((button) => {
+    const active = state.size === button.dataset.size;
+    button.classList.toggle("is-selected", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+
+  updateSizeCustomPanel();
 
   $$("[data-accessory]").forEach((button) => {
     const active = state.accessories.includes(button.dataset.accessory);
@@ -9158,26 +10054,70 @@ function updatePreview() {
       ? `Tóc ${length.name.toLowerCase()} · ${texture.name.toLowerCase()}`
       : "Thiết kế đang hoàn thiện";
 
-  const tags = [];
-  tags.push(GENDERS[state.gender].name);
-  if (length) tags.push(length.name);
-  if (texture) tags.push(texture.name);
-  if (state.color) tags.push(color.name);
-  if (state.accessories.length) tags.push(`${state.accessories.length} phụ kiện`);
+  const tagDefs = [{ label: GENDERS[state.gender].name, step: 1 }];
+  if (length) tagDefs.push({ label: length.name, step: 2 });
+  if (texture) tagDefs.push({ label: texture.name, step: 3 });
+  if (state.color) tagDefs.push({ label: color.name, step: 4 });
+  if (state.size) tagDefs.push({ label: getSizeLabel(), step: 5 });
+  if (state.accessories.length) tagDefs.push({ label: `${state.accessories.length} phụ kiện`, step: 6 });
 
-  tagsEl.innerHTML = tags.map((tag) => `<span class="preview__tag">${tag}</span>`).join("");
+  tagsEl.innerHTML = tagDefs.map((tag) => (
+    `<button class="preview__tag" type="button" data-edit-step="${tag.step}" aria-label="Sửa ${escapeHTML(tag.label)}">${escapeHTML(tag.label)}</button>`
+  )).join("");
   totalEl.textContent = formatMoney(getOrderTotal());
 
   if (colorDot) colorDot.style.setProperty("--sw", color.hex);
-  if (colorName) colorName.textContent = color.name;
+  if (colorName) colorName.textContent = state.color ? color.name : "Chưa chọn màu";
 
   const accNames = state.accessories.map((id) => getAccessory(id)?.name).filter(Boolean);
   canvas.setAttribute(
     "aria-label",
-    `Ảnh xem trước tóc ${GENDERS[state.gender].name.toLowerCase()}${length ? ", " + length.name.toLowerCase() : ""}${texture ? ", " + texture.name.toLowerCase() : ""}${state.color ? ", màu " + color.name.toLowerCase() : ""}${accNames.length ? ", kèm " + accNames.join(", ") : ""}`
+    `Ảnh xem trước tóc ${GENDERS[state.gender].name.toLowerCase()}${length ? ", " + length.name.toLowerCase() : ""}${texture ? ", " + texture.name.toLowerCase() : ""}${state.color ? ", màu " + color.name.toLowerCase() : ""}${state.size ? ", " + getSizeLabel().toLowerCase() : ""}${accNames.length ? ", kèm " + accNames.join(", ") : ""}`
   );
 
   updateChosenWig();
+}
+
+function priceBreakdownRows() {
+  if (state.catalogProduct) {
+    return [{ label: `${state.catalogProduct.name} · bộ có sẵn`, value: state.catalogProduct.price }];
+  }
+
+  const rows = [];
+  if (state.gender) {
+    rows.push({ label: `Bộ tóc nền · ${GENDERS[state.gender].name}`, value: PRICES.base[state.gender] || 0 });
+  }
+  const length = getLength();
+  if (length) rows.push({ label: `Kiểu dáng · ${length.name}`, value: length.price });
+  const texture = getTexture();
+  if (texture) rows.push({ label: `Kiểu tóc · ${texture.name}`, value: texture.price });
+  if (state.color) rows.push({ label: `Màu tóc · ${getColor().name}`, value: getColor().price });
+  const size = getSize();
+  if (size) rows.push({ label: `Kích thước · ${getSizeLabel()}`, value: size.price });
+  state.accessories.forEach((id) => {
+    const accessory = getAccessory(id);
+    if (accessory) rows.push({ label: `Phụ kiện · ${accessory.name}`, value: accessory.price });
+  });
+  return rows;
+}
+
+function renderPriceBreakdown() {
+  const box = $("#priceBreakdown");
+  if (!box) return;
+
+  const rows = priceBreakdownRows();
+  const shipping = getShippingFee();
+  box.innerHTML = rows.map((row) => `
+    <div class="price-line">
+      <span>${escapeHTML(row.label)}</span>
+      <strong>${row.value > 0 ? formatMoney(row.value) : "Miễn phí"}</strong>
+    </div>
+  `).join("") + `
+    <div class="price-line${shipping === 0 ? " price-line--free" : ""}">
+      <span>Phí giao hàng dự kiến</span>
+      <strong>${shipping === 0 ? "Miễn phí" : formatMoney(shipping)}</strong>
+    </div>
+  `;
 }
 
 function updateReview() {
@@ -9194,20 +10134,38 @@ function updateReview() {
     { label: "Kiểu dáng", value: length?.name || "Chưa chọn", step: 2 },
     { label: "Kiểu tóc", value: texture?.name || "Chưa chọn", step: 3 },
     { label: "Màu tóc", value: state.color ? `${color.name}` : "Chưa chọn", step: 4 },
-    { label: "Phụ kiện", value: accessoryNames.length ? accessoryNames.join(", ") : "Không chọn", step: 5 }
+    { label: "Kích thước", value: getSizeLabel() || "Chưa chọn", step: 5 },
+    { label: "Phụ kiện", value: accessoryNames.length ? accessoryNames.join(", ") : "Không chọn", step: 6 }
   ];
 
   list.innerHTML = rows.map((row) => `
     <div class="review-row">
       <span class="review-label">${row.label}</span>
       <span class="review-value"><strong>${escapeHTML(row.value)}</strong></span>
-      <button class="review-edit" type="button" data-edit-step="${row.step}">Sửa</button>
+      <button class="review-edit" type="button" data-edit-step="${row.step}" aria-label="Sửa ${escapeHTML(row.label)}">Sửa</button>
     </div>
   `).join("");
 
-  const total = getOrderTotal();
-  $("#reviewTotal").textContent = formatMoney(total);
-  $("#paymentTotal").textContent = formatMoney(total);
+  renderPriceBreakdown();
+
+  const subtotal = getOrderTotal();
+  const shipping = getShippingFee();
+  const grandTotal = subtotal + shipping;
+
+  $("#reviewTotal").textContent = formatMoney(subtotal);
+
+  const reviewShipping = $("#reviewShipping");
+  if (reviewShipping) {
+    reviewShipping.textContent = shipping === 0 ? "miễn phí" : formatMoney(shipping);
+  }
+
+  $("#paymentTotal").textContent = formatMoney(subtotal);
+  const paymentShipping = $("#paymentShipping");
+  if (paymentShipping) {
+    paymentShipping.textContent = shipping === 0 ? "Miễn phí" : formatMoney(shipping);
+  }
+  const paymentGrand = $("#paymentGrandTotal");
+  if (paymentGrand) paymentGrand.textContent = formatMoney(grandTotal);
 }
 
 function updateChosenWig() {
@@ -9220,6 +10178,22 @@ function updateChosenWig() {
   priceEl.textContent = state.gender || state.catalogProduct ? formatMoney(getOrderTotal()) : "—";
 }
 
+function renderProgressDots() {
+  const container = $("#progressDots");
+  if (!container) return;
+
+  container.innerHTML = Array.from({ length: 9 }, (_, index) => {
+    const step = index + 1;
+    const visited = step <= state.maxStepReached;
+    const current = step === state.step;
+    const done = visited && !current;
+    const classes = ["progress-dot", visited ? "is-visited" : "", done ? "is-done" : "", current ? "is-current" : ""]
+      .filter(Boolean)
+      .join(" ");
+    return `<button class="${classes}" type="button" data-progress-step="${step}" ${visited ? "" : "disabled"} ${current ? 'aria-current="step"' : ""} aria-label="Bước ${step}${current ? " (đang ở)" : ""}">${step}</button>`;
+  }).join("");
+}
+
 function updateProgress() {
   const step = state.step;
   const fill = $("#progressFill");
@@ -9229,10 +10203,12 @@ function updateProgress() {
   const activeStep = $(`[data-step="${step}"]`);
   const name = activeStep?.dataset.name || "";
 
-  if (fill) fill.style.width = `${(step / 8) * 100}%`;
-  if (counter) counter.textContent = `Bước ${step} / 8`;
+  if (fill) fill.style.width = `${(step / 9) * 100}%`;
+  if (counter) counter.textContent = `Bước ${step} / 9`;
   if (stepName) stepName.textContent = name;
   if (track) track.setAttribute("aria-valuenow", String(step));
+
+  renderProgressDots();
 }
 
 function isStepComplete(step) {
@@ -9241,9 +10217,15 @@ function isStepComplete(step) {
     case 2: return Boolean(state.length);
     case 3: return Boolean(state.texture);
     case 4: return Boolean(state.color);
-    case 5: return true;
+    case 5: {
+      if (!state.size) return false;
+      if (state.size !== "custom") return true;
+      const circumference = Number(state.headCircumference);
+      return Number.isFinite(circumference) && circumference >= 46 && circumference <= 64;
+    }
     case 6: return true;
-    case 7: return Boolean(state.paymentMode);
+    case 7: return true;
+    case 8: return Boolean(state.paymentMode);
     default: return true;
   }
 }
@@ -9256,16 +10238,19 @@ function updateControls() {
   const hint = $("[data-hint]", activeStep);
   const complete = isStepComplete(state.step);
 
-  if (next) next.disabled = !complete;
+  if (next) next.disabled = !complete || isSubmittingOrder;
 
   const hints = {
     1: state.gender ? "Bạn có thể quay lại đổi phong cách bất cứ lúc nào." : "Chọn Nam hoặc Nữ để bắt đầu.",
     2: state.length ? "Độ dài đã được ghi nhận." : "Chọn một độ dài bạn thấy thoải mái.",
     3: state.texture ? "Kiểu tóc đã được ghi nhận." : "Chọn một kiểu tóc.",
     4: state.color ? "Màu tóc đã được ghi nhận." : "Chọn một màu tóc.",
-    5: state.accessories.length ? `Đã chọn ${state.accessories.length} phụ kiện.` : "Có thể bỏ qua, không sao cả.",
-    6: "Bạn vẫn có thể quay lại chỉnh sửa.",
-    7: state.paymentMode ? "Thông tin chỉ dùng để liên hệ." : "Chọn thanh toán khi nhận hàng để tiếp tục."
+    5: state.size === "custom"
+      ? (isStepComplete(5) ? "Số đo đã được ghi nhận." : "Nhập chu vi đầu từ 46 đến 64 cm.")
+      : (state.size ? `Cỡ ${getSize()?.name || ""} đã được ghi nhận.` : "Chọn một cỡ phù hợp."),
+    6: state.accessories.length ? `Đã chọn ${state.accessories.length} phụ kiện.` : "Có thể bỏ qua, không sao cả.",
+    7: "Bạn vẫn có thể quay lại chỉnh sửa.",
+    8: state.paymentMode ? "Thông tin chỉ dùng để liên hệ." : "Chọn thanh toán khi nhận hàng để tiếp tục."
   };
 
   if (hint) hint.textContent = hints[state.step] || "";
@@ -9745,11 +10730,14 @@ function applyProductToDesign(product, colorId, asCatalog) {
   state.length = product.lengthId;
   state.texture = product.textureId;
   state.color = chosenColor;
+  state.size = null;
+  state.headCircumference = "";
   state.accessories = [];
   state.catalogProduct = asCatalog ? { id: product.id, name: product.name, price: product.price } : null;
 
   document.body.dataset.gender = product.gender;
   renderLengthOptions();
+  renderSizeOptions();
   refreshChoiceUI();
   updatePreview();
   updateReview();
@@ -9765,13 +10753,13 @@ function startProductOrder(product, colorId) {
   updatePaymentMode("money");
   navigateTo("design");
 
-  if (state.step !== 7) {
-    goToStep(7, 1);
+  if (state.step !== 8) {
+    goToStep(8, 1);
   } else {
     updateProgress();
     updateControls();
     updateChosenWig();
-    $("#paymentTotal").textContent = formatMoney(getOrderTotal());
+    updateReview();
   }
 
   startMusic();
@@ -9860,6 +10848,7 @@ function initFaq() {
    7. CHUYỂN BƯỚC
    ============================================================ */
 let isTransitioning = false;
+let isSubmittingOrder = false;
 
 function scrollToDesigner() {
   const designer = $("#designer");
@@ -9872,7 +10861,7 @@ function scrollToDesigner() {
 }
 
 function goToStep(target, direction = 1, options = {}) {
-  if (target < 1 || target > 8) return;
+  if (target < 1 || target > 9) return;
   if (isTransitioning) return;
 
   const current = $(`.step.is-active`);
@@ -9882,7 +10871,7 @@ function goToStep(target, direction = 1, options = {}) {
   if (target === state.step && current) {
     updateProgress();
     updateControls();
-    if (target === 6) updateReview();
+    if (target >= 7) updateReview();
     return;
   }
 
@@ -9897,6 +10886,7 @@ function goToStep(target, direction = 1, options = {}) {
     }
 
     state.step = target;
+    state.maxStepReached = Math.max(state.maxStepReached || 1, target);
     next.classList.add("is-active");
 
     if (canAnimate()) {
@@ -9908,15 +10898,17 @@ function goToStep(target, direction = 1, options = {}) {
     updateProgress();
     updateControls();
 
-    if (target >= 6) updateReview();
-    if (target === 7) {
+    if (target >= 7) updateReview();
+    if (target === 8) {
       updateChosenWig();
-      $("#paymentTotal").textContent = formatMoney(getOrderTotal());
+      updateReview();
     }
 
-    const isDone = target === 8;
+    const isDone = target === 9;
     $("#previewPanel").hidden = isDone;
     $("#designerGrid").classList.toggle("is-complete", isDone);
+
+    if (!isDone) saveDesignDraft();
 
     const announce = $("#stepAnnounce");
     if (announce) {
@@ -9954,15 +10946,15 @@ function goToStep(target, direction = 1, options = {}) {
 }
 
 function handleNext() {
-  if (isTransitioning) return;
+  if (isTransitioning || isSubmittingOrder) return;
   if (!isStepComplete(state.step)) return;
 
-  if (state.step === 7) {
+  if (state.step === 8) {
     submitOrder();
     return;
   }
 
-  if (state.step < 7) {
+  if (state.step < 8) {
     goToStep(state.step + 1, 1);
   }
 }
@@ -9983,7 +10975,7 @@ function openDesigner() {
   state.catalogProduct = null;
   navigateTo("design");
 
-  if (state.step === 8) {
+  if (state.step === 9) {
     resetDesigner();
   } else {
     updatePreview();
@@ -10012,12 +11004,18 @@ function selectGender(gender) {
       state.length = null;
     }
 
+    /* Bỏ phụ kiện không phù hợp với phong cách mới */
+    const allowed = availableAccessories().map((item) => item.id);
+    state.accessories = state.accessories.filter((id) => allowed.includes(id));
+
     renderLengthOptions();
+    renderAccessoryOptions();
   }
 
   refreshChoiceUI();
   updatePreview();
   updateControls();
+  saveDesignDraft();
 }
 
 function selectLength(length) {
@@ -10026,6 +11024,7 @@ function selectLength(length) {
   refreshChoiceUI();
   updatePreview();
   updateControls();
+  saveDesignDraft();
 }
 
 function selectTexture(texture) {
@@ -10034,6 +11033,7 @@ function selectTexture(texture) {
   refreshChoiceUI();
   updatePreview();
   updateControls();
+  saveDesignDraft();
 }
 
 function selectColor(color) {
@@ -10042,6 +11042,46 @@ function selectColor(color) {
   refreshChoiceUI();
   updatePreview();
   updateControls();
+  saveDesignDraft();
+}
+
+function selectSize(size) {
+  clearCatalogProduct();
+  state.size = size;
+  if (size !== "custom") state.headCircumference = "";
+
+  const input = $("#headCircumference");
+  if (input) {
+    input.value = state.headCircumference || "";
+    input.classList.remove("is-invalid");
+  }
+  const error = $("#headCircumferenceError");
+  if (error) error.textContent = "";
+
+  refreshChoiceUI();
+  updatePreview();
+  updateControls();
+  saveDesignDraft();
+
+  if (size === "custom") {
+    window.setTimeout(() => $("#headCircumference")?.focus({ preventScroll: true }), 80);
+  }
+}
+
+function setHeadCircumference(value) {
+  clearCatalogProduct();
+  state.headCircumference = String(value || "").trim();
+  const input = $("#headCircumference");
+  const error = $("#headCircumferenceError");
+  const circumference = Number(state.headCircumference);
+  const invalid = state.headCircumference !== "" && (!Number.isFinite(circumference) || circumference < 46 || circumference > 64);
+
+  if (input) input.classList.toggle("is-invalid", invalid);
+  if (error) error.textContent = invalid ? "Chu vi đầu nên nằm trong khoảng 46 – 64 cm." : "";
+
+  updatePreview();
+  updateControls();
+  saveDesignDraft();
 }
 
 function toggleAccessory(id) {
@@ -10053,6 +11093,7 @@ function toggleAccessory(id) {
   refreshChoiceUI();
   updatePreview();
   updateControls();
+  saveDesignDraft();
 }
 
 function skipAccessories() {
@@ -10061,6 +11102,7 @@ function skipAccessories() {
   refreshChoiceUI();
   updatePreview();
   updateControls();
+  saveDesignDraft();
 }
 
 /* ============================================================
@@ -10095,7 +11137,9 @@ function updatePaymentMode(mode) {
     warning.classList.remove("is-visible");
   }
 
+  updateReview();
   updateControls();
+  saveDesignDraft();
 }
 
 function captureForms() {
@@ -10104,8 +11148,99 @@ function captureForms() {
   });
 }
 
+/* ============================================================
+   KIỂM TRA FORM THANH TOÁN
+   ============================================================ */
+const PAY_FIELDS = [
+  {
+    key: "name",
+    input: "#payName",
+    error: '[data-error-for="name"]',
+    validate(value) {
+      const text = value.trim();
+      if (!text) return "Bạn nhập tên giúp tụi mình nhé.";
+      if (text.length < 2) return "Tên hơi ngắn, bạn kiểm tra lại nhé.";
+      return "";
+    }
+  },
+  {
+    key: "phone",
+    input: "#payPhone",
+    error: '[data-error-for="phone"]',
+    validate(value) {
+      const digits = normalizePhone(value);
+      if (!digits) return "Bạn nhập số điện thoại để tụi mình liên hệ.";
+      if (!/^(?:0\d{9,10}|\+84\d{9,10})$/.test(digits)) {
+        return "Số điện thoại chưa đúng. Ví dụ: 0912 345 678.";
+      }
+      return "";
+    }
+  },
+  {
+    key: "address",
+    input: "#payAddress",
+    error: '[data-error-for="address"]',
+    validate(value) {
+      const text = value.trim();
+      if (!text) return "Bạn nhập địa chỉ nhận hàng nhé.";
+      if (text.length < 10) return "Địa chỉ cần chi tiết hơn (số nhà, đường, phường/xã…).";
+      return "";
+    }
+  }
+];
+
+function normalizePhone(value) {
+  return String(value || "").replace(/[\s.\-()]/g, "");
+}
+
+function setFieldState(field, message) {
+  const input = $(field.input);
+  const errorEl = $(field.error);
+  if (input) {
+    input.classList.toggle("is-invalid", Boolean(message));
+    input.setAttribute("aria-invalid", message ? "true" : "false");
+  }
+  if (errorEl) errorEl.textContent = message;
+}
+
+function clearFieldError(key) {
+  const field = PAY_FIELDS.find((item) => item.key === key);
+  if (field) setFieldState(field, "");
+}
+
+function validatePaymentForm() {
+  let firstInvalid = null;
+
+  PAY_FIELDS.forEach((field) => {
+    const input = $(field.input);
+    const message = field.validate(input?.value || "");
+    setFieldState(field, message);
+    if (message && !firstInvalid) firstInvalid = input;
+  });
+
+  if (firstInvalid) {
+    firstInvalid.focus({ preventScroll: false });
+    firstInvalid.scrollIntoView({ behavior: canAnimate() ? "smooth" : "auto", block: "center" });
+    return false;
+  }
+  return true;
+}
+
+/* Lưu đơn trên trình duyệt để xem lại (bản demo, không gửi lên máy chủ). */
+const ORDER_HISTORY_KEY = "tocmay.orders";
+function saveOrderToHistory(order) {
+  try {
+    const raw = localStorage.getItem(ORDER_HISTORY_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    const next = [order, ...(Array.isArray(list) ? list : [])].slice(0, 20);
+    localStorage.setItem(ORDER_HISTORY_KEY, JSON.stringify(next));
+  } catch (error) {
+    /* bỏ qua */
+  }
+}
+
 function submitOrder() {
-  if (state.step !== 7 || isTransitioning) return;
+  if (state.step !== 8 || isTransitioning || isSubmittingOrder) return;
 
   const warning = $("#payWarning");
 
@@ -10118,30 +11253,334 @@ function submitOrder() {
     return;
   }
 
-  const form = $("#paymentForm");
-  if (!form) return;
+  captureForms();
 
-  if (!form.reportValidity()) {
+  if (!validatePaymentForm()) {
+    if (warning) {
+      warning.textContent = "Bạn kiểm tra lại thông tin được đánh dấu ở trên nhé.";
+      warning.classList.add("is-visible");
+    }
     return;
   }
 
-  captureForms();
+  if (warning) {
+    warning.textContent = "";
+    warning.classList.remove("is-visible");
+  }
 
-  /* Mã đơn 4 chữ số, chỉ hiển thị trên giao diện — không gửi đi đâu. */
-  const code = String(Math.floor(1000 + Math.random() * 9000));
-  state.orderCode = "#" + code;
+  const activeStep = $(".step.is-active");
+  const submitBtn = activeStep ? $(".js-next", activeStep) : null;
+  if (submitBtn) {
+    submitBtn.dataset.idleLabel = submitBtn.innerHTML;
+    submitBtn.innerHTML = "Đang ghi nhận…";
+  }
 
-  const meta = [];
-  meta.push("Bộ tóc: " + getProductName());
-  meta.push("Thanh toán khi nhận hàng");
-  meta.push("Tạm tính " + formatMoney(getOrderTotal()));
+  isSubmittingOrder = true;
+  updateControls();
+
+  window.setTimeout(() => {
+    if (submitBtn && submitBtn.dataset.idleLabel) {
+      submitBtn.innerHTML = submitBtn.dataset.idleLabel;
+    }
+    isSubmittingOrder = false;
+    finalizeOrder();
+  }, 420);
+}
+
+function finalizeOrder() {
+  /* Mã đơn 4 chữ số — chỉ lưu trên trình duyệt của bạn (bản demo). */
+  const code = "#" + String(Math.floor(1000 + Math.random() * 9000));
+  state.orderCode = code;
+
+  const shipping = getShippingFee();
+  const meta = [
+    "Bộ tóc: " + getProductName(),
+    "Thanh toán khi nhận hàng",
+    "Tổng thanh toán " + formatMoney(getGrandTotal())
+  ];
   state.orderMeta = meta;
 
   $("#orderCode").textContent = state.orderCode;
   $("#confirmMeta").innerHTML = meta.map((item) => `<span>${escapeHTML(item)}</span>`).join("");
 
-  goToStep(8, 1);
+  const contact = state.contact;
+  const detailRows = [
+    ["Người nhận", contact.name],
+    ["Điện thoại", contact.phone],
+    ["Địa chỉ", contact.address],
+    ["Tạm tính", formatMoney(getOrderTotal())],
+    ["Phí giao hàng", shipping === 0 ? "Miễn phí" : formatMoney(shipping)],
+    ["Tổng thanh toán", formatMoney(getGrandTotal())]
+  ];
+  if (contact.note) detailRows.push(["Ghi chú", contact.note]);
+
+  const detailEl = $("#confirmDetail");
+  if (detailEl) {
+    detailEl.innerHTML = detailRows.map(([label, value]) => (
+      `<div class="confirm-detail__row"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`
+    )).join("");
+  }
+
+  saveOrderToHistory({
+    code: state.orderCode,
+    createdAt: new Date().toISOString(),
+    contact: { ...contact },
+    design: {
+      gender: state.gender,
+      length: state.length,
+      texture: state.texture,
+      color: state.color,
+      size: state.size,
+      headCircumference: state.headCircumference,
+      accessories: [...state.accessories]
+    },
+    subtotal: getOrderTotal(),
+    shipping,
+    total: getGrandTotal()
+  });
+
+  clearDesignDraft();
+  goToStep(9, 1);
   window.setTimeout(startPetals, 350);
+}
+
+/* ============================================================
+   XUẤT / CHIA SẺ THIẾT KẾ
+   ============================================================ */
+function buildDesignSummaryText() {
+  return [
+    "Thiết kế tóc — Tóc Mây",
+    "Phong cách: " + (GENDERS[state.gender]?.name || "Chưa chọn"),
+    "Kiểu dáng: " + (getLength()?.name || "Chưa chọn"),
+    "Kiểu tóc: " + (getTexture()?.name || "Chưa chọn"),
+    "Màu tóc: " + (state.color ? getColor().name : "Chưa chọn"),
+    "Kích thước: " + (getSizeLabel() || "Chưa chọn"),
+    "Phụ kiện: " + (state.accessories.map((id) => getAccessory(id)?.name).filter(Boolean).join(", ") || "Không chọn"),
+    "Tạm tính: " + formatMoney(getOrderTotal())
+  ].join("\n");
+}
+
+async function copyTextToClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (error) {
+    try {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "readonly");
+      area.style.position = "fixed";
+      area.style.top = "-1000px";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      return ok;
+    } catch (fallbackError) {
+      return false;
+    }
+  }
+}
+
+async function copyDesignSummary() {
+  if (!state.gender) {
+    showDropStatus("Bạn chọn phong cách trước rồi mình chép mô tả nhé.");
+    return;
+  }
+  const ok = await copyTextToClipboard(buildDesignSummaryText());
+  showDropStatus(ok ? "Đã chép mô tả thiết kế." : "Chưa chép được. Bạn thử lại giúp mình nhé.");
+}
+
+async function copyOrderCode() {
+  if (!state.orderCode) return;
+  const ok = await copyTextToClipboard(state.orderCode);
+  showDropStatus(ok ? `Đã chép mã đơn ${state.orderCode}.` : "Chưa chép được mã đơn.");
+}
+
+/* Tải ảnh thiết kế: chụp lớp đang hiển thị (ảnh thật hoặc minh hoạ SVG) thành PNG. */
+async function downloadDesignImage() {
+  const canvasEl = $("#designerCanvas");
+  const layer = canvasEl?.querySelector(".hair-layer.is-visible");
+  if (!layer) return;
+  if (!state.gender) {
+    showDropStatus("Bạn chọn phong cách trước rồi mình tải ảnh nhé.");
+    return;
+  }
+
+  const W = 900;
+  const H = 1200;
+  const footer = 250;
+  const out = document.createElement("canvas");
+  out.width = W;
+  out.height = H;
+  const ctx = out.getContext("2d");
+
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#FFFCF8");
+  bg.addColorStop(1, "#F4E2D3");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  let source = null;
+  const img = layer.querySelector("img");
+  try {
+    if (img && img.complete && img.naturalWidth) {
+      source = img;
+    } else {
+      const svg = layer.querySelector("svg");
+      if (svg) {
+        const clone = svg.cloneNode(true);
+        clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        clone.setAttribute("width", "720");
+        clone.setAttribute("height", "880");
+        const blob = new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        source = await new Promise((resolve, reject) => {
+          const probe = new Image();
+          probe.onload = () => resolve(probe);
+          probe.onerror = () => reject(new Error("svg"));
+          probe.src = url;
+        }).finally(() => URL.revokeObjectURL(url));
+      }
+    }
+  } catch (error) {
+    source = null;
+  }
+
+  const mediaW = W - 120;
+  const mediaH = H - footer - 70;
+  if (source) {
+    const scale = Math.min(mediaW / source.width, mediaH / source.height);
+    const drawW = source.width * scale;
+    const drawH = source.height * scale;
+    ctx.drawImage(source, (W - drawW) / 2, 50 + (mediaH - drawH) / 2, drawW, drawH);
+  }
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#4A3B35";
+  ctx.font = "600 40px Montserrat, 'Segoe UI', sans-serif";
+  ctx.fillText("Tóc Mây", W / 2, H - footer + 10);
+
+  ctx.font = "500 24px Montserrat, 'Segoe UI', sans-serif";
+  ctx.fillStyle = "#7A655A";
+  const title = [
+    GENDERS[state.gender]?.name || "Thiết kế",
+    getLength()?.name,
+    getTexture()?.name
+  ].filter(Boolean).join(" · ");
+  ctx.fillText(title, W / 2, H - footer + 54);
+
+  const color = getColor();
+  ctx.fillText(
+    [state.color ? color.name : "Chưa chọn màu", getSizeLabel()].filter(Boolean).join(" · "),
+    W / 2,
+    H - footer + 90
+  );
+
+  const accessories = state.accessories.map((id) => getAccessory(id)?.name).filter(Boolean);
+  ctx.fillText(accessories.length ? accessories.join(" · ") : "Không kèm phụ kiện", W / 2, H - footer + 126);
+
+  ctx.font = "600 32px Montserrat, 'Segoe UI', sans-serif";
+  ctx.fillStyle = "#B04A57";
+  ctx.fillText(formatMoney(getOrderTotal()), W / 2, H - footer + 178);
+
+  out.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `toc-may-${state.gender || "thiet-ke"}-${Date.now()}.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showDropStatus("Đã tải ảnh thiết kế.");
+  }, "image/png");
+}
+
+/* Mở Thử tóc AI với đúng phong cách / kiểu tóc / màu đang chọn. */
+function openTryOnWithDesign() {
+  if (!state.gender) {
+    navigateTo("tryon");
+    return;
+  }
+
+  tryonState.gender = state.gender;
+  const list = getTryOnProductsByGender(state.gender);
+  const product = list.find((item) => item.lengthId === state.length && item.textureId === state.texture)
+    || list.find((item) => item.lengthId === state.length)
+    || list[0];
+
+  if (product) {
+    tryonState.productId = product.id;
+    const colors = product.colors || [];
+    tryonState.colorId = colors.includes(state.color) ? state.color : (colors[0] || "black");
+  }
+
+  navigateTo("tryon");
+  renderTryOnProducts();
+
+  $$("[data-tryon-gender]").forEach((button) => {
+    const active = button.dataset.tryonGender === state.gender;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+
+  window.setTimeout(() => {
+    $("#tryonProductGrid")?.scrollIntoView({ behavior: canAnimate() ? "smooth" : "auto", block: "center" });
+  }, 320);
+}
+
+/* In / lưu phiếu xác nhận đơn (mở cửa sổ in riêng). */
+function printOrder() {
+  if (!state.orderCode) return;
+
+  const contact = state.contact;
+  const rows = [
+    ["Mã đơn", state.orderCode],
+    ["Người nhận", contact.name],
+    ["Điện thoại", contact.phone],
+    ["Địa chỉ", contact.address],
+    ["Bộ tóc", getProductName()],
+    ["Phụ kiện", state.accessories.map((id) => getAccessory(id)?.name).filter(Boolean).join(", ") || "Không chọn"],
+    ["Hình thức", "Thanh toán khi nhận hàng"],
+    ["Tạm tính", formatMoney(getOrderTotal())],
+    ["Phí giao hàng", getShippingFee() === 0 ? "Miễn phí" : formatMoney(getShippingFee())],
+    ["Tổng thanh toán", formatMoney(getGrandTotal())]
+  ];
+  if (contact.note) rows.push(["Ghi chú", contact.note]);
+
+  const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Đơn ${escapeHTML(state.orderCode)} — Tóc Mây</title>
+    <style>
+      body { font-family: 'Segoe UI', Arial, sans-serif; color: #4A3B35; margin: 40px; }
+      h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: 0.04em; }
+      p.muted { color: #8A7266; font-size: 12px; margin: 0 0 20px; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      td { padding: 9px 10px; border-bottom: 1px solid #EADCD0; vertical-align: top; }
+      td:first-child { width: 34%; color: #8A7266; }
+      .total td { border-bottom: 0; font-weight: 700; font-size: 15px; color: #B04A57; }
+      .note { margin-top: 22px; font-size: 11px; color: #8A7266; line-height: 1.6; }
+    </style></head><body>
+    <h1>Tóc Mây</h1>
+    <p class="muted">Phiếu xác nhận đơn — ${escapeHTML(new Date().toLocaleString("vi-VN"))}</p>
+    <table>
+      ${rows.map(([label, value]) => `<tr><td>${escapeHTML(label)}</td><td>${escapeHTML(value)}</td></tr>`).join("")}
+      <tr class="total"><td>Tổng thanh toán</td><td>${escapeHTML(formatMoney(getGrandTotal()))}</td></tr>
+    </table>
+    <p class="note">Đơn được ghi nhận trên trình duyệt của bạn (bản demo). Tụi mình sẽ liên hệ xác nhận trước khi giao tóc.</p>
+    </body></html>`;
+
+  const win = window.open("", "_blank", "width=760,height=920");
+  if (!win) {
+    showDropStatus("Trình duyệt đang chặn cửa sổ in. Bạn cho phép popup rồi thử lại nhé.");
+    return;
+  }
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  window.setTimeout(() => win.print(), 400);
 }
 
 /* ============================================================
@@ -10189,16 +11628,31 @@ function resetDesigner() {
   /* Giữ bước cũ tạm thời để goToStep nhận ra đây là một lần chuyển màn hình */
   state.step = previousStep;
 
+  clearDesignDraft();
+
   document.body.removeAttribute("data-gender");
   $("#paymentForm")?.reset();
   $("#paymentBlock").hidden = true;
   $("#payWarning").textContent = "";
   $("#payWarning").classList.remove("is-visible");
+  $("#confirmDetail").innerHTML = "";
+  $("#confirmMeta").innerHTML = "";
+  const circumferenceError = $("#headCircumferenceError");
+  if (circumferenceError) circumferenceError.textContent = "";
+  const circumferenceInput = $("#headCircumference");
+  if (circumferenceInput) {
+    circumferenceInput.value = "";
+    circumferenceInput.classList.remove("is-invalid");
+  }
+
+  PAY_FIELDS.forEach((field) => setFieldState(field, ""));
 
   $$("input[name='paymentMode']").forEach((input) => { input.checked = false; });
   $$("[data-pay-option]").forEach((option) => option.classList.remove("is-selected"));
 
   renderLengthOptions();
+  renderSizeOptions();
+  renderAccessoryOptions();
   refreshChoiceUI();
   updatePreview();
   updateReview();
@@ -11112,6 +12566,51 @@ function initEvents() {
 
   $("#skipAccessories")?.addEventListener("click", skipAccessories);
 
+  /* Chọn kích thước đầu */
+  $("#sizeOptions")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-size]");
+    if (button) selectSize(button.dataset.size);
+  });
+
+  $("#headCircumference")?.addEventListener("input", (event) => {
+    setHeadCircumference(event.target.value);
+  });
+
+  /* Chuyển nhanh qua các bước đã đi */
+  $("#progressDots")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-progress-step]");
+    if (!button) return;
+    const target = Number(button.dataset.progressStep);
+    if (!Number.isFinite(target) || target > (state.maxStepReached || 1)) return;
+    goToStep(target, target < state.step ? -1 : 1);
+  });
+
+  /* Bấm tag trong khung xem trước để sửa bước tương ứng */
+  $("#previewTags")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-edit-step]");
+    if (!button) return;
+    const target = Number(button.dataset.editStep);
+    goToStep(target, target < state.step ? -1 : 1);
+  });
+
+  /* Bắt đầu lại */
+  $("#designerReset")?.addEventListener("click", () => {
+    resetDesigner();
+    navigateTo("design");
+  });
+
+  /* Tải ảnh / chép mô tả thiết kế */
+  $("#downloadDesignBtn")?.addEventListener("click", downloadDesignImage);
+  $("#copyDesignBtn")?.addEventListener("click", copyDesignSummary);
+
+  /* Màn xác nhận */
+  $("#copyOrderBtn")?.addEventListener("click", copyOrderCode);
+  $("#printOrderBtn")?.addEventListener("click", printOrder);
+  $("#confirmTryOn")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    openTryOnWithDesign();
+  });
+
   /* Đi tới / lùi */
   $("#stepViewport")?.addEventListener("click", (event) => {
     if (event.target.closest(".js-next")) {
@@ -11145,6 +12644,7 @@ function initEvents() {
     field.addEventListener("input", () => {
       state.contact[field.dataset.contact] = field.value;
       syncContactFields(field);
+      clearFieldError(field.dataset.contact);
     });
   });
 
@@ -11295,16 +12795,15 @@ function initEvents() {
    PHÒNG THỬ TÓC AI — HUGGING FACE SPACES (CÁCH A: TỰ ĐỘNG DỰ PHÒNG)
    ============================================================ */
 const TRYON_PRODUCT_PROMPTS = {
-  "wig-01": "long voluminous flowing S-wave wavy women's hairstyle cascading past the chest, with airy wispy see-through full bangs across the forehead skimming the eyebrows, soft bouncy waves framing both shoulders",
-  "wig-02": "long sleek chest-length layered women's hairstyle with feathered ends curving softly inward, plus airy wispy straight see-through full bangs skimming the eyebrows",
-  "wig-03": "extra-long voluminous loose large-wave S-wave women's hairstyle cascading past the chest to the waist, centre part with no bangs, soft face-framing front layers and glamorous bouncy waves",
-  "wig-04": "shoulder-length layered women's bob hairstyle with softly flipped feathered ends, centre part with face-framing front layers and light natural volume, no bangs",
-  "wig-05": "long sleek straight glossy women's hairstyle falling past the chest, smooth with soft delicate face-framing strands, airy wispy see-through bangs across the forehead",
-  "wig-06": "medium-length softly wavy men's hairstyle, lightly brushed back with natural airy volume and soft layered Korean-inspired texture",
-  "wig-07": "short wavy textured women's bob hairstyle with soft loose waves and lightly flipped-out ends, airy wispy see-through bangs and light youthful volume across the top and forehead",
-  "wig-08": "short layered textured men's hairstyle with soft tousled layers on top, airy wispy see-through bangs across the forehead and a natural tapered nape",
-  "wig-09": "short men's hairpiece for thinning hair with tight bouncy defined curls and ringlets, natural lightweight coverage, voluminous textured top and soft curly fringe across the forehead",
-  "wig-10": "short men's hairstyle with soft wavy tousled texture and natural volume on top, swept fringe falling to one side and neatly tapered sides above the ears",
+  "wig-01": "long voluminous Korean mermaid S-wave women's hairstyle cascading past the chest to mid-torso, with defined soft rippling waves from ear level downward flowing over both shoulders, airy wispy see-through full bangs grazing the eyebrows and longer tapered cheek-framing side tendrils, natural hair only with no hair clips or accessories",
+  "wig-02": "long sleek straight heavily-layered Korean hush-cut women's hairstyle reaching below the bust, featuring feathered face-framing layers cascading from cheekbones to chest with wispy tapered ends curving softly inward, paired with straight airy wispy see-through full bangs skimming the eyebrows and neat sides tucked around the ears",
+  "wig-03": "extra-long voluminous glossy loose big S-wave goddess-wave women's hairstyle cascading past the chest down toward the waist, crisp center parting with no front bangs, soft swept-out curtain-like waves framing the cheekbones and lush glamorous bouncy waves draping symmetrically over both shoulders",
+  "wig-04": "collarbone-length layered Korean bob women's hairstyle with light airy volume at the crown, natural center parting with no front bangs, feathery curtain face-framing layers hugging the cheekbones and jawline, and tapered wispy ends curving gently around the neck with subtle outward-flicked tips",
+  "wig-05": "long ultra-sleek pin-straight glossy women's hairstyle falling past the chest, silky straight texture with zero waves or curls, delicate thin airy see-through Korean wispy bangs across the forehead and slim cheek-framing side strands while the remaining hair drapes smoothly past the ears and shoulders",
+  "wig-07": "chin-to-neck-length Korean outward-flipped bob women's hairstyle with smooth natural volume around the crown and cheeks, clearly flared wispy feathered ends flipping outward at the jawline and nape, paired with airy wispy see-through full bangs across the forehead and delicate side locks framing the cheeks",
+  "wig-08": "short Korean two-block layered men's hairstyle with rounded airy volume on top, soft feathered textured layers brushed lightly forward from a subtle off-center crown part, thin airy see-through wispy fringe skimming the eyebrows, and clean neatly tapered sides above the ears",
+  "wig-09": "short fluffy Korean curly perm men's hairstyle with full natural coverage, bouncy defined medium-tight S-curls and textured curly locks piled with airy volume across the crown, soft curly fringe tendrils dipping lightly onto the upper forehead above the eyebrows, and neatly cropped tapered sides and nape",
+  "wig-10": "short stylish Korean 6:4 side-parted wavy men's hairstyle with lifted airy root volume swept back and upward off an open forehead (no full bangs), soft sculpted S-waves flowing back over the temples, and clean neatly tapered sides around the ears and nape"
 };
 
 const TRYON_COLOR_PROMPTS = {
@@ -12273,8 +13772,10 @@ function init() {
   armFirstInteractionMusic();
 
   /* Dựng các lựa chọn */
+  restoreDesignDraft();
   renderTextureOptions();
   renderColorOptions();
+  renderSizeOptions();
   renderAccessoryOptions();
   renderLengthOptions();
   refreshChoiceUI();

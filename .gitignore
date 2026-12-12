@@ -27,3 +27,8 @@ _check.html
 
 # Thư mục phụ thuộc
 node_modules/
+
+# Biến môi trường & API token (không đẩy lên Git)
+.env
+.env.local
+
