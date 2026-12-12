@@ -149,18 +149,18 @@ const PRODUCTS = [
     genderLabel: "Nữ",
     labels: ["Nữ"],
     tags: ["female", "long"],
-    description: "Tóc dài gợn sóng nhẹ tự nhiên, mái thưa mờ, đuôi tỉa layer mềm mại.",
+    description: "Tóc bob chạm vai tỉa layer, đuôi lật phồng nhẹ, rẽ ngôi giữa ôm gọn gương mặt.",
     price: 2690000,
-    length: "Dài",
-    lengthId: "long",
-    texture: "Xoăn nhẹ",
-    textureId: "wavy",
-    material: "Sợi tóc tổng hợp mềm, có thể uốn nhẹ ở nhiệt thấp.",
+    length: "Trung bình",
+    lengthId: "medium",
+    texture: "Thẳng",
+    textureId: "straight",
+    material: "Sợi tơ phồng, sợi mảnh nhẹ, dễ sấy tạo phồng tự nhiên.",
     colors: ["black", "brownDark"],
     cardColors: ["black", "brownDark"],
-    accessories: ["Lược gỡ rối", "Lưới đội tóc"],
+    accessories: ["Lược gỡ rối", "Lưới đội tóc", "Túi bảo quản", "Móc treo tóc"],
     image: IMAGE_CONFIG.menu.wig04,
-    imageCount: 4,
+    imageCount: 3,
     imageAspect: "1 / 1",
     featured: true
   },
@@ -8812,10 +8812,9 @@ function getDesignerPhotoProduct(cfg) {
 
   let productId = "wig-01";
   if (cfg.gender === "female") {
-    if (cfg.length === "short" || cfg.length === "thin") productId = "wig-03";
-    else if (cfg.length === "medium") productId = "wig-02";
+    if (cfg.length === "short" || cfg.length === "thin") productId = "wig-07";
+    else if (cfg.length === "medium") productId = "wig-04";
     else if (cfg.texture === "straight") productId = "wig-02";
-    else if (cfg.texture === "wavy") productId = "wig-04";
     else productId = "wig-01";
   } else if (cfg.length === "short" && cfg.texture === "straight") {
     productId = "wig-08";
@@ -11296,7 +11295,7 @@ const TRYON_PRODUCT_PROMPTS = {
   "wig-01": "long voluminous flowing S-wave wavy women's hairstyle cascading past the chest, with airy wispy see-through full bangs across the forehead skimming the eyebrows, soft bouncy waves framing both shoulders",
   "wig-02": "long sleek chest-length layered women's hairstyle with feathered ends curving softly inward, plus airy wispy straight see-through full bangs skimming the eyebrows",
   "wig-03": "extra-long voluminous loose large-wave S-wave women's hairstyle cascading past the chest to the waist, centre part with no bangs, soft face-framing front layers and glamorous bouncy waves",
-  "wig-04": "long loose soft-wave women's hairstyle falling past the chest, smooth at the roots with gentle natural waves through the lengths and softly flipped feathered ends, airy wispy see-through bangs across the forehead",
+  "wig-04": "shoulder-length layered women's bob hairstyle with softly flipped feathered ends, centre part with face-framing front layers and light natural volume, no bangs",
   "wig-05": "long sleek straight glossy women's hairstyle falling past the chest, smooth with soft delicate face-framing strands, airy wispy see-through bangs across the forehead",
   "wig-06": "medium-length softly wavy men's hairstyle, lightly brushed back with natural airy volume and soft layered Korean-inspired texture",
   "wig-07": "short wavy textured women's bob hairstyle with soft loose waves and lightly flipped-out ends, airy wispy see-through bangs and light youthful volume across the top and forehead",
