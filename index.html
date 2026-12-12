@@ -341,7 +341,7 @@ const INTRO_MEDIA = {
 const CONTACT_INFO = {
   phone: "0900 000 000",
   email: "hello@tocmay.vn",
-  address: "123 Đường Hòa Bình, Phường 5, Quận 3, TP.HCM",
+  address: "Chỉ bán online · Giao hàng toàn quốc",
   hours: "Thứ 2 – Thứ 7 · 9:00 – 18:00",
   social: [
     { label: "Instagram", href: "#" },
@@ -7699,26 +7699,20 @@ body { overflow-x: visible; }
     <div class="shell">
       <header class="page-head">
         <p class="page-kicker">Thông tin</p>
-        <h1 class="page-title" id="infoTitle">Ghé tiệm, hoặc <em>nhắn tụi mình.</em></h1>
+        <h1 class="page-title" id="infoTitle">Mua online, <em>nhắn tụi mình.</em></h1>
         <p class="page-lead">
-          Tóc Mây là một tiệm nhỏ làm tóc giả theo cách chậm rãi: chọn đúng kiểu,
-          đúng màu, và đủ nhẹ để bạn quên mình đang đội tóc.
+          Tóc Mây bán tóc giả online theo cách chậm rãi: chọn đúng kiểu, đúng màu,
+          giao tận nhà — và đủ nhẹ để bạn quên mình đang đội tóc.
         </p>
       </header>
 
       <div class="info-grid">
         <div class="info-copy">
           <p>
-            Tụi mình nhận tư vấn qua ảnh cũ, qua tin nhắn hoặc tại tiệm. Bạn không cần
-            chuẩn bị gì nhiều — chỉ cần nói cho tụi mình biết bạn muốn mình trông thế nào.
+            Tụi mình chỉ bán online ngay trên website này: xem Menu tóc, tự thiết kế
+            kiểu ưng ý, hoặc nhắn tụi mình để tư vấn qua ảnh cũ và tin nhắn. Bạn không
+            cần chuẩn bị gì nhiều — chỉ cần nói cho tụi mình biết bạn muốn mình trông thế nào.
           </p>
-          <figure class="media media--store info-store" data-image-key="about.store" data-file="images/about/about-store.jpg">
-            <img class="media__img" alt="Không gian tiệm tóc ấm áp với gương và ánh sáng dịu" loading="lazy" data-img-fallback>
-            <figcaption class="media__fallback">
-              <strong>Ảnh đang được chuẩn bị</strong>
-              <code>images/about/about-store.jpg</code>
-            </figcaption>
-          </figure>
         </div>
 
         <aside class="contact-card" aria-labelledby="contactTitle">
@@ -7733,11 +7727,11 @@ body { overflow-x: visible; }
               <dd><a id="contactEmail" href="mailto:hello@tocmay.vn">hello@tocmay.vn</a></dd>
             </div>
             <div class="contact-item">
-              <dt>Địa chỉ</dt>
-              <dd id="contactAddress">123 Đường Hòa Bình, Phường 5, Quận 3, TP.HCM</dd>
+              <dt>Hình thức bán</dt>
+              <dd id="contactAddress">Chỉ bán online · Giao hàng toàn quốc</dd>
             </div>
             <div class="contact-item">
-              <dt>Giờ làm việc</dt>
+              <dt>Hỗ trợ online</dt>
               <dd id="contactHours">Thứ 2 – Thứ 7 · 9:00 – 18:00</dd>
             </div>
           </dl>
@@ -7805,7 +7799,7 @@ body { overflow-x: visible; }
         <p class="page-kicker">Phòng thử tóc AI</p>
         <h1 class="page-title" id="tryonTitle">Ướm thử kiểu tóc <em>lên ảnh của bạn</em></h1>
         <p class="page-lead">
-          Tải ảnh chân dung, chọn giới tính, mẫu tóc và màu sắc có sẵn trong tiệm — AI sẽ giữ nguyên khuôn mặt bạn và ghép mái tóc tự nhiên.
+          Tải ảnh chân dung, chọn giới tính, mẫu tóc và màu sắc có sẵn trong Menu tóc — AI sẽ giữ nguyên khuôn mặt bạn và ghép mái tóc tự nhiên.
         </p>
       </header>
 
@@ -10990,7 +10984,7 @@ function chatBotReply(message) {
     .replace(/\p{Diacritic}/gu, "");
 
   if (/tre em|be may|song nho|cho be|con toi|con em/.test(text)) {
-    return "Hiện tại Tóc Mây chưa bán các mẫu tóc cho trẻ em. Bạn có thể xem các mẫu người lớn trong Menu tóc, hoặc mở mục Thông tin để liên hệ tiệm.";
+    return "Hiện tại Tóc Mây chưa bán các mẫu tóc cho trẻ em. Bạn có thể xem các mẫu người lớn trong Menu tóc, hoặc mở mục Thông tin để liên hệ với tụi mình.";
   }
   if (/mau toc|doi mau|mau sac|mau nao/.test(text)) {
     return "Mở một bộ tóc trong Menu tóc rồi bấm các nút ở mục Màu có sẵn. Ảnh chính và ảnh phụ sẽ đổi theo màu nếu bộ ảnh màu đó đã có.";
@@ -11008,9 +11002,9 @@ function chatBotReply(message) {
     return "Giá tạm tính hiển thị trên từng bộ tóc trong Menu tóc. Phí giao hàng chưa gồm trong giá; tụi mình sẽ xác nhận chi phí trước khi gửi.";
   }
   if (/lien he|dien thoai|email|nguoi that|tu van vien/.test(text)) {
-    return "Bạn có thể mở mục Thông tin để xem số điện thoại, email và các kênh liên hệ của tiệm.";
+    return "Bạn có thể mở mục Thông tin để xem số điện thoại, email và các kênh liên hệ của tụi mình.";
   }
-  return "Mình có thể giúp bạn tìm hiểu kiểu tóc, màu tóc, giao hàng hoặc đổi trả. Chọn một gợi ý bên dưới, hoặc mở mục Thông tin để liên hệ tiệm.";
+  return "Mình có thể giúp bạn tìm hiểu kiểu tóc, màu tóc, giao hàng hoặc đổi trả. Chọn một gợi ý bên dưới, hoặc mở mục Thông tin để liên hệ với tụi mình.";
 }
 
 function initChatWidget() {
