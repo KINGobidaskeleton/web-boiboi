@@ -148,11 +148,11 @@ const PRODUCTS = [
     gender: "female",
     genderLabel: "Nữ",
     labels: ["Nữ"],
-    tags: ["female", "long"],
-    description: "Tóc bob chạm vai tỉa layer, đuôi lật phồng nhẹ, rẽ ngôi giữa ôm gọn gương mặt.",
+    tags: ["female", "short"],
+    description: "Tóc bob ngắn tỉa layer, đuôi lật phồng nhẹ, rẽ ngôi giữa ôm gọn gương mặt.",
     price: 2690000,
-    length: "Trung bình",
-    lengthId: "medium",
+    length: "Ngắn",
+    lengthId: "short",
     texture: "Thẳng",
     textureId: "straight",
     material: "Sợi tơ phồng, sợi mảnh nhẹ, dễ sấy tạo phồng tự nhiên.",
@@ -234,10 +234,10 @@ const PRODUCTS = [
     genderLabel: "Nam",
     labels: ["Nam"],
     tags: ["male", "short"],
-    description: "Tóc nam ngắn xoăn lọn rõ nét, phồng bồng bềnh trên đỉnh, mái xoăn ôm nhẹ trán — trẻ trung và tự nhiên.",
+    description: "Tóc nam bán trọc xoăn lọn bồng bềnh, phủ tóc mỏng nhẹ tự nhiên, trẻ trung và thoải mái cả ngày.",
     price: 1390000,
-    length: "Ngắn",
-    lengthId: "short",
+    length: "Bán trọc",
+    lengthId: "thin",
     texture: "Xoăn lọn",
     textureId: "curly",
     material: "Tóc thật, sợi mềm mượt và tự nhiên.",
@@ -8822,7 +8822,7 @@ function getDesignerPhotoProduct(cfg) {
   } else if (cfg.length === "short" && cfg.texture === "straight") {
     productId = "wig-08";
   } else if (cfg.length === "thin") {
-    productId = "wig-08";
+    productId = "wig-09";
   } else {
     productId = cfg.texture === "curly" ? "wig-09" : ((cfg.texture === "wavy" || cfg.texture === "wave") ? "wig-10" : "wig-08");
   }
@@ -11303,7 +11303,7 @@ const TRYON_PRODUCT_PROMPTS = {
   "wig-06": "medium-length softly wavy men's hairstyle, lightly brushed back with natural airy volume and soft layered Korean-inspired texture",
   "wig-07": "short wavy textured women's bob hairstyle with soft loose waves and lightly flipped-out ends, airy wispy see-through bangs and light youthful volume across the top and forehead",
   "wig-08": "short layered textured men's hairstyle with soft tousled layers on top, airy wispy see-through bangs across the forehead and a natural tapered nape",
-  "wig-09": "short men's hairstyle with tight bouncy defined curls and ringlets, voluminous textured top and soft curly fringe across the forehead",
+  "wig-09": "short men's hairpiece for thinning hair with tight bouncy defined curls and ringlets, natural lightweight coverage, voluminous textured top and soft curly fringe across the forehead",
   "wig-10": "short men's hairstyle with soft wavy tousled texture and natural volume on top, swept fringe falling to one side and neatly tapered sides above the ears",
 };
 
