@@ -252,16 +252,19 @@ const PRODUCTS = [
     genderLabel: "Nam",
     labels: ["Nam"],
     tags: ["male", "short"],
-    description: "Tóc nam ngắn tỉa layer tạo độ phồng tự nhiên, mái thưa mỏng nhẹ, gọn gàng và cá tính.",
+    description: "Tóc nam ngắn uốn sóng nhẹ, phồng tự nhiên trên đỉnh, vuốt lệch trẻ trung và lịch lãm.",
     price: 2290000,
     length: "Ngắn",
     lengthId: "short",
-    texture: "Thẳng",
-    textureId: "straight",
-    material: "Sợi tóc tổng hợp, lớp lót mềm.",
+    texture: "Xoăn nhẹ",
+    textureId: "wavy",
+    material: "Tóc thật, sợi mềm mượt và tự nhiên.",
     colors: ["roseAsh", "plumBrown", "wine"],
-    accessories: ["Cài tóc hoa nhỏ", "Kẹp tóc ngọc trai"],
-    image: IMAGE_CONFIG.menu.wig10
+    cardColors: ["roseAsh", "plumBrown", "wine"],
+    accessories: ["Lược gỡ rối", "Lưới đội tóc"],
+    image: IMAGE_CONFIG.menu.wig10,
+    imageCount: 4,
+    imageAspect: "3 / 4"
   },
   {
     id: "care-shampoo-01",
@@ -8815,7 +8818,7 @@ function getDesignerPhotoProduct(cfg) {
   } else if (cfg.length === "thin") {
     productId = "wig-08";
   } else {
-    productId = "wig-08";
+    productId = (cfg.texture === "wavy" || cfg.texture === "wave" || cfg.texture === "curly") ? "wig-10" : "wig-08";
   }
   return PRODUCTS.find((product) => product.id === productId) || null;
 }
@@ -11295,7 +11298,7 @@ const TRYON_PRODUCT_PROMPTS = {
   "wig-07": "short wavy textured women's bob hairstyle with soft loose waves and lightly flipped-out ends, airy wispy see-through bangs and light youthful volume across the top and forehead",
   "wig-08": "short layered textured men's hairstyle with soft tousled layers on top, airy wispy see-through bangs across the forehead and a natural tapered nape",
   "wig-09": "short men's hairstyle with tight bouncy defined curls and ringlets, voluminous textured top and soft curly fringe across the forehead",
-  "wig-10": "short textured men's cropped hairstyle with tousled layered top volume, wispy see-through bangs and neatly tapered sides above the ears",
+  "wig-10": "short men's hairstyle with soft wavy tousled texture and natural volume on top, swept fringe falling to one side and neatly tapered sides above the ears",
 };
 
 const TRYON_COLOR_PROMPTS = {
