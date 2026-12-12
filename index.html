@@ -209,20 +209,23 @@ const PRODUCTS = [
   {
     id: "wig-08",
     name: "Bình Yên",
-    gender: "female",
-    genderLabel: "Bán trọc",
-    labels: ["Bán trọc"],
-    tags: ["female", "short"],
-    description: "Mũ tóc mỏng phủ đầu, nhẹ và kín đáo.",
+    gender: "male",
+    genderLabel: "Nam",
+    labels: ["Nam"],
+    tags: ["male", "short"],
+    description: "Tóc nam ngắn layer tỉa lớp bằng tóc thật, mái thưa mỏng nhẹ, trẻ trung và gọn gàng.",
     price: 1490000,
-    length: "Bán trọc",
-    lengthId: "thin",
+    length: "Ngắn",
+    lengthId: "short",
     texture: "Thẳng",
     textureId: "straight",
-    material: "Lớp lót cotton mềm, không đường may cọ da đầu.",
+    material: "Tóc thật, sợi mềm mượt và tự nhiên.",
     colors: ["black", "brownDark", "silver"],
-    accessories: ["Khăn turban mềm", "Kẹp tóc ngọc trai"],
+    cardColors: ["black", "brownDark", "silver"],
+    accessories: ["Lược gỡ rối", "Lưới đội tóc"],
     image: IMAGE_CONFIG.menu.wig08,
+    imageCount: 4,
+    imageAspect: "1 / 1"
   },
   {
     id: "wig-09",
@@ -8815,11 +8818,11 @@ function getDesignerPhotoProduct(cfg) {
     else if (cfg.texture === "wavy") productId = "wig-04";
     else productId = "wig-01";
   } else if (cfg.length === "short" && cfg.texture === "straight") {
-    productId = "wig-05";
+    productId = "wig-08";
   } else if (cfg.length === "thin") {
-    productId = "wig-05";
+    productId = "wig-08";
   } else {
-    productId = "wig-05";
+    productId = "wig-08";
   }
   return PRODUCTS.find((product) => product.id === productId) || null;
 }
@@ -11297,7 +11300,7 @@ const TRYON_PRODUCT_PROMPTS = {
   "wig-05": "long sleek straight glossy women's hairstyle falling past the chest, smooth with soft delicate face-framing strands, airy wispy see-through bangs across the forehead",
   "wig-06": "medium-length softly wavy men's hairstyle, lightly brushed back with natural airy volume and soft layered Korean-inspired texture",
   "wig-07": "short wavy textured women's bob hairstyle with soft loose waves and lightly flipped-out ends, airy wispy see-through bangs and light youthful volume across the top and forehead",
-  "wig-08": "ultra-light thin short women's hair cap wig with very soft sparse natural wisps covering the scalp gently and modestly",
+  "wig-08": "short layered textured men's hairstyle with soft tousled layers on top, airy wispy see-through bangs across the forehead and a natural tapered nape",
   "wig-09": "very short thin lightweight men's cropped hair wig covering the scalp naturally with soft fine strands",
   "wig-10": "shoulder-length medium curly women's hairstyle with defined bouncy soft ringlets, layered curls and gentle face-framing bangs",
 };
