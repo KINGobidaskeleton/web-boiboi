@@ -274,7 +274,7 @@ const PRODUCTS = [
     type: "care",
     name: "Gội Dịu",
     genderLabel: "Chăm sóc tóc",
-    labels: ["Chăm sóc tóc", "Mẫu tạm"],
+    labels: ["Chăm sóc tóc"],
     tags: ["care"],
     description: "Dầu gội dịu nhẹ · 250 ml. Làm sạch êm dịu da đầu, bọt mịn không khô rít, giữ ẩm mượt tự nhiên mỗi ngày.",
     price: 159000,
@@ -286,15 +286,14 @@ const PRODUCTS = [
     accessories: [],
     image: "images/care/gentle-shampoo.jpg",
     imageCount: 4,
-    imageAspect: "1 / 1",
-    sample: true
+    imageAspect: "1 / 1"
   },
   {
     id: "care-spray-01",
     type: "care",
     name: "Mây Mượt",
     genderLabel: "Chăm sóc tóc",
-    labels: ["Chăm sóc tóc", "Mẫu tạm"],
+    labels: ["Chăm sóc tóc"],
     tags: ["care"],
     description: "Xịt dưỡng sợi tóc · 120 ml. Cấp ẩm tức thì, giảm xơ rối, sương mịn thấm nhanh không bết dính.",
     price: 129000,
@@ -306,15 +305,14 @@ const PRODUCTS = [
     accessories: [],
     image: "images/care/hair-mist.jpg",
     imageCount: 4,
-    imageAspect: "1 / 1",
-    sample: true
+    imageAspect: "1 / 1"
   },
   {
     id: "care-comb-01",
     type: "care",
     name: "Chải Êm",
     genderLabel: "Chăm sóc tóc",
-    labels: ["Chăm sóc tóc", "Mẫu tạm"],
+    labels: ["Chăm sóc tóc"],
     tags: ["care"],
     description: "Lược răng thưa chải êm. Răng bo tròn êm da đầu, gỡ rối nhẹ nhàng cả tóc ướt và khô, hạn chế kéo căng gãy rụng.",
     price: 79000,
@@ -326,8 +324,7 @@ const PRODUCTS = [
     accessories: [],
     image: "images/care/wide-tooth-comb.jpg",
     imageCount: 4,
-    imageAspect: "1 / 1",
-    sample: true
+    imageAspect: "1 / 1"
   }
 ];
 
@@ -7684,7 +7681,7 @@ body { overflow-x: visible; }
         <h1 class="page-title" id="menuTitle">Tóc giả <em>& chăm sóc tóc</em></h1>
         <p class="page-lead">
           Chọn một bộ tóc có sẵn hoặc tìm sản phẩm chăm sóc tóc. Mở từng món để xem
-          thông tin chi tiết; các sản phẩm chăm sóc bên dưới hiện là mẫu tạm.
+          thông tin chi tiết.
         </p>
       </header>
 
@@ -9703,7 +9700,7 @@ function openProductDialog(productId) {
   $("#dialogBuy").textContent = isCareProduct ? "Liên hệ đặt mua" : "Đặt mua";
   $("#dialogCustomize").hidden = isCareProduct;
   $("#dialogNote").textContent = isCareProduct
-    ? "Thông tin và giá đang là mẫu tạm; vui lòng liên hệ để xác nhận trước khi đặt."
+    ? "Tụi mình sẽ xác nhận lại đơn và phí giao hàng trước khi gửi."
     : "Bộ tóc có sẵn có thể được chỉnh màu hoặc phụ kiện theo yêu cầu. Tụi mình sẽ xác nhận lại trước khi làm.";
 
   renderProductGallery(product);
