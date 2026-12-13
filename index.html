@@ -1445,30 +1445,164 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
 /* ============================================================
    13. CHÂN TRANG
    ============================================================ */
+/* Chân trang kiểu "kéo rèm": dải sáng có chữ Tóc Mây nhỏ bên trái cuộn theo trang,
+   còn khối tối (chữ lớn ở giữa + các cột link) đứng yên ở đáy màn hình phía sau.
+   Khi cuộn xuống, nội dung trượt lên và để lộ dần khối tối. JS bật .is-curtain
+   khi khối tối vừa chiều cao màn hình; nếu không thì footer nằm bình thường. */
 .site-footer {
-  border-top: 1px solid var(--line);
-  padding: 28px 0 calc(28px + env(safe-area-inset-bottom));
+  position: relative;
+  color: #F6EDE4;
 }
-.footer-inner {
+.footer-strip {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  color: var(--muted-2);
-  font-size: 0.75rem;
+  padding-block: 22px 18px;
 }
-.footer-brand {
-  display: flex;
+.footer-strip__mark {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.4em;
   color: var(--text);
   font-family: var(--font-serif);
-  font-size: 1rem;
+  font-size: 1.02rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
 }
-.footer-brand .brand__mark { width: 30px; height: 30px; }
-.footer-brand .brand__mark svg { width: 20px; height: 20px; }
-.footer-links { display: flex; gap: 22px; }
-.footer-links a:hover { color: var(--text); }
+.footer-strip__mark svg { width: 1.15em; height: 1.15em; color: var(--accent-deep); }
+.footer-curtain {
+  position: relative;
+  background: #241A17;
+  clip-path: inset(0);
+}
+.footer-panel {
+  background: #241A17;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.site-footer.is-curtain .footer-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.footer-stage {
+  display: grid;
+  place-items: center;
+  min-height: clamp(140px, 19vh, 210px);
+}
+.footer-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24em;
+  color: #FFF6EE;
+  font-family: var(--font-serif);
+  font-size: clamp(2.3rem, 5.4vw, 4.4rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.footer-mark svg { width: 0.9em; height: 0.9em; color: var(--accent); }
+.footer-cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(26px, 4vw, 56px);
+  padding-block: 8px clamp(30px, 5vh, 52px);
+}
+.footer-col h3 {
+  margin-bottom: 16px;
+  color: #FFF6EE;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.footer-col ul { display: grid; gap: 2px; padding: 0; margin: 0; list-style: none; }
+.footer-col a,
+.footer-col p {
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: rgba(246, 237, 228, 0.68);
+}
+.footer-col a {
+  display: inline-block;
+  padding-block: 3px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: color 0.35s var(--ease), background-size 0.5s var(--ease);
+}
+.footer-col a:hover,
+.footer-col a:focus-visible { color: #FFFFFF; background-size: 100% 1px; }
+.footer-col p + p { margin-top: 6px; }
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 18px 0 26px;
+  border-top: 1px solid rgba(255, 246, 238, 0.12);
+  color: rgba(246, 237, 228, 0.52);
+  font-size: 0.74rem;
+}
+/* Lượt truy cập */
+.footer-visits {
+  padding-block: 4px clamp(26px, 4vh, 40px);
+}
+.footer-visits h3 {
+  margin-bottom: 14px;
+  color: #FFF6EE;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.footer-visits__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.footer-visits__item {
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 246, 238, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 246, 238, 0.05);
+  transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease);
+}
+.footer-visits__item:hover {
+  background: rgba(255, 246, 238, 0.08);
+  border-color: rgba(255, 246, 238, 0.14);
+}
+.footer-visits__item dt {
+  color: rgba(246, 237, 228, 0.62);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+.footer-visits__item dd {
+  margin: 4px 0 0;
+  color: #FFF6EE;
+  font-size: 1.12rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.footer-visits__since {
+  margin-top: 12px;
+  color: rgba(246, 237, 228, 0.52);
+  font-size: 0.74rem;
+}
+@media (max-width: 1080px) {
+  .footer-visits__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 34px; }
+}
+@media (max-width: 520px) {
+  .footer-visits__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
 
 /* ============================================================
    14. MINH HOẠ TÓC (SVG)
@@ -4062,7 +4196,11 @@ body.is-dragging-media .media.is-drop-target {
   display: flex;
   flex-direction: column;
   width: min(370px, calc(100vw - 28px));
-  max-height: min(570px, calc(100dvh - 112px));
+  height: min(540px, calc(100dvh - 112px));
+  min-width: 300px;
+  min-height: 360px;
+  max-width: calc(100vw - 28px);
+  max-height: calc(100dvh - 104px);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 23px;
@@ -4070,6 +4208,52 @@ body.is-dragging-media .media.is-drop-target {
   box-shadow: 0 24px 70px rgba(44, 28, 21, 0.24);
   transform-origin: bottom right;
   animation: chatPanelIn 0.25s var(--ease) both;
+}
+.chat-panel.is-resizing {
+  user-select: none;
+  transition: none !important;
+}
+.chat-panel.is-wide .chat-message {
+  font-size: 0.84rem;
+  line-height: 1.66;
+  padding: 11px 14px;
+}
+.chat-panel.is-wide .chat-panel__input { font-size: 0.8rem; }
+.chat-panel.is-wide .chat-card__name { font-size: 0.78rem; }
+.chat-panel.is-wide .chat-card__price { font-size: 0.72rem; }
+.chat-panel.is-wide .chat-quick,
+.chat-panel.is-wide .chat-action-btn,
+.chat-panel.is-wide .chat-card__btn { font-size: 0.7rem; }
+.chat-panel__resizer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  width: 24px;
+  height: 24px;
+  cursor: nwse-resize;
+  touch-action: none;
+  border-top-left-radius: 23px;
+}
+.chat-panel__resizer::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid rgba(112, 78, 60, 0.35);
+  border-left: 2px solid rgba(112, 78, 60, 0.35);
+  border-top-left-radius: 2px;
+  transition: border-color .2s var(--ease);
+}
+.chat-panel__resizer:hover::before,
+.chat-panel.is-resizing .chat-panel__resizer::before {
+  border-color: var(--accent-deep);
+}
+@media (max-width: 540px) {
+  .chat-panel__resizer,
+  .chat-panel__expand { display: none !important; }
 }
 .chat-panel[hidden] { display: none; }
 @keyframes chatPanelIn {
@@ -4110,7 +4294,15 @@ body.is-dragging-media .media.is-drop-target {
   font-size: 0.65rem;
   line-height: 1.4;
 }
-.chat-panel__close {
+.chat-panel__head-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+.chat-panel__close,
+.chat-panel__clear,
+.chat-panel__expand {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
@@ -4120,8 +4312,18 @@ body.is-dragging-media .media.is-drop-target {
   border-radius: 50%;
   background: rgba(255,252,248,.72);
   color: var(--text);
+  cursor: pointer;
+  transition: background .2s var(--ease), border-color .2s var(--ease);
 }
-.chat-panel__close svg { width: 15px; height: 15px; }
+.chat-panel__close:hover,
+.chat-panel__clear:hover,
+.chat-panel__expand:hover {
+  background: #FFFCF8;
+  border-color: var(--accent);
+}
+.chat-panel__close svg,
+.chat-panel__clear svg,
+.chat-panel__expand svg { width: 15px; height: 15px; }
 .chat-panel__messages {
   display: flex;
   flex: 1 1 auto;
@@ -4202,8 +4404,126 @@ body.is-dragging-media .media.is-drop-target {
   color: #3C2B23;
   transition: transform .2s var(--ease), background .2s var(--ease);
 }
-.chat-panel__send:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--accent) 84%, white); }
+.chat-panel__send:hover:not(:disabled) { transform: translateY(-1px); background: color-mix(in srgb, var(--accent) 84%, white); }
+.chat-panel__send:disabled,
+.chat-panel__input:disabled,
+.chat-quick:disabled { opacity: 0.55; cursor: not-allowed; }
 .chat-panel__send svg { width: 17px; height: 17px; }
+.chat-message__text { white-space: pre-wrap; }
+.chat-message__note {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted-2);
+  font-size: 0.58rem;
+  line-height: 1.4;
+}
+.chat-message--typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.chat-typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.chat-typing-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-deep);
+  opacity: 0.35;
+  animation: chatDotPulse 1.1s infinite ease-in-out;
+}
+.chat-typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+.chat-typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+@keyframes chatDotPulse {
+  0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2px); }
+}
+.chat-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+}
+.chat-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+}
+.chat-card__img {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #F4EAE2;
+}
+.chat-card__info {
+  min-width: 0;
+  flex: 1;
+}
+.chat-card__name {
+  display: block;
+  color: var(--text);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat-card__price {
+  display: block;
+  margin-top: 2px;
+  color: var(--accent-deep);
+  font-size: 0.64rem;
+  font-weight: 600;
+}
+.chat-card__btn {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: #FFFCF8;
+  color: var(--accent-ink);
+  font-size: 0.61rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s var(--ease), color .2s var(--ease);
+}
+.chat-card__btn:hover { background: var(--accent); color: #3C2B23; }
+.chat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.chat-action-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 999px;
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+  font-size: 0.61rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s var(--ease), border-color .2s var(--ease);
+}
+.chat-action-btn:hover { background: var(--accent-soft); border-color: var(--accent-deep); }
+@media (prefers-reduced-motion: reduce) {
+  .chat-typing-dots span { animation: none; opacity: 0.7; }
+}
 .chat-panel__foot {
   padding: 0 14px 11px;
   color: var(--muted-2);
@@ -4514,28 +4834,43 @@ html.intro-seen .intro-scene { display: none; }
 }
 
 /* ============================================================
-   22. CON TRỎ — mũi tên quen thuộc, đổi màu nhấn + viền
-   Ảnh con trỏ là SVG nhỏ. Màu thay đổi theo --accent của Nam/Nữ.
+   22. CON TRỎ — hai nhân vật mang mặt nạ cáo
+   cursor-default: con trỏ thường; cursor-pointer: khi rê vào link, nút, thẻ bấm được.
+   Mỗi ảnh có bản 1x (52px) và 2x cho màn hình nét; điểm bấm là đầu mũi tên góc trên trái.
+   Dòng url() đứng trước làm dự phòng cho trình duyệt chưa hỗ trợ image-set.
    Trên thiết bị cảm ứng, trình duyệt giữ con trỏ mặc định.
    ============================================================ */
-:root {
-  --cursor-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 3 24 15.2l-9 2.2 4.7 8.9-3.6 1.7-4.7-8.8L4 25.5Z' fill='%23E8A87C' stroke='%234A3B35' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M7.1 7.4 20.2 15l-6.2 1.5' fill='none' stroke='%23FFF8F0' stroke-width='.9' stroke-linecap='round' opacity='.65'/%3E%3C/svg%3E") 4 3, auto;
-}
-body[data-gender="male"] {
-  --cursor-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 3 24 15.2l-9 2.2 4.7 8.9-3.6 1.7-4.7-8.8L4 25.5Z' fill='%235D8197' stroke='%234A3B35' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M7.1 7.4 20.2 15l-6.2 1.5' fill='none' stroke='%23FFF8F0' stroke-width='.9' stroke-linecap='round' opacity='.65'/%3E%3C/svg%3E") 4 3, auto;
-}
-body[data-gender="female"] {
-  --cursor-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 3 24 15.2l-9 2.2 4.7 8.9-3.6 1.7-4.7-8.8L4 25.5Z' fill='%23F2A7B5' stroke='%234A3B35' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M7.1 7.4 20.2 15l-6.2 1.5' fill='none' stroke='%23FFF8F0' stroke-width='.9' stroke-linecap='round' opacity='.65'/%3E%3C/svg%3E") 4 3, auto;
-}
-
 @media (hover: hover) and (pointer: fine) {
   html,
   body,
-  body * { cursor: var(--cursor-arrow) !important; }
+  body * {
+    cursor: url("images/cursor/cursor-default.png") 1 1, auto !important;
+    cursor: image-set(url("images/cursor/cursor-default.png") 1x, url("images/cursor/cursor-default@2x.png") 2x) 1 1, auto !important;
+  }
 
-  input:not([type="range"]),
-  textarea,
+  a[href],
+  a[href] *,
+  button:not(:disabled),
+  button:not(:disabled) *,
+  [role="button"],
+  [role="tab"],
+  summary,
+  label,
+  label *,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="range"],
   select,
+  .product-card,
+  .product-card *,
+  .progress-dot.is-visited {
+    cursor: url("images/cursor/cursor-pointer.png") 1 1, pointer !important;
+    cursor: image-set(url("images/cursor/cursor-pointer.png") 1x, url("images/cursor/cursor-pointer@2x.png") 2x) 1 1, pointer !important;
+  }
+
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  textarea,
   [contenteditable="true"] { cursor: text !important; }
 
   :disabled { cursor: not-allowed !important; }
@@ -6105,7 +6440,7 @@ body { overflow-x: visible; }
   justify-content: flex-end;
   width: 100%;
   min-height: max(580px, calc(100svh - var(--header-h) - var(--promo-h)));
-  padding: clamp(130px, 15vw, 210px) clamp(22px, 5vw, 78px) clamp(72px, 7vw, 100px);
+  padding: clamp(130px, 15vw, 210px) clamp(22px, 5vw, 78px) clamp(156px, 11vw, 180px);
   color: #FFF9F4;
   text-align: center;
 }
@@ -6202,7 +6537,7 @@ body { overflow-x: visible; }
 .showcase-controls {
   position: absolute;
   right: clamp(18px, 4vw, 52px);
-  bottom: clamp(18px, 2.8vw, 36px);
+  bottom: clamp(88px, 6vw, 104px); /* chừa chỗ cho nút chat ở góc phải dưới */
   left: clamp(18px, 4vw, 52px);
   z-index: 4;
   display: flex;
@@ -6280,12 +6615,12 @@ body { overflow-x: visible; }
   .promo-bar__inner { font-size: 0.6rem; letter-spacing: 0.12em; gap: 8px; }
   .showcase-slide__copy {
     min-height: max(500px, calc(100svh - var(--header-h) - var(--promo-h)));
-    padding: 96px 20px 70px;
+    padding: 96px 20px 148px;
   }
   .showcase-title { font-size: clamp(2.4rem, 10.2vw, 3.6rem); }
   .showcase-text { max-width: 440px; font-size: 0.88rem; }
   .showcase-arrow { width: 40px; height: 40px; }
-  .showcase-controls { bottom: 16px; left: 16px; right: 16px; }
+  .showcase-controls { bottom: 84px; left: 16px; right: 16px; }
 }
 @media (max-width: 540px) {
   .showcase-kicker { font-size: 0.62rem; letter-spacing: 0.16em; gap: 8px; }
@@ -6294,7 +6629,7 @@ body { overflow-x: visible; }
   .showcase-link { font-size: 0.7rem; letter-spacing: 0.1em; margin-top: 18px; }
   .showcase-slide__copy {
     min-height: max(480px, calc(100svh - var(--header-h) - var(--promo-h)));
-    padding-bottom: 68px;
+    padding-bottom: 144px;
   }
   .showcase-arrow { width: 36px; height: 36px; }
   .showcase-arrow svg { width: 16px; height: 16px; }
@@ -7203,10 +7538,1054 @@ body { overflow-x: visible; }
     aspect-ratio: 3 / 4;
   }
 }
+
+/* ============================================================
+   HIỆU ỨNG ĐỘNG BỔ SUNG
+   1) Thanh tiến độ cuộn  2) Hero: chữ vào từng dòng + Ken Burns
+   3) Nút: hút nhẹ theo chuột + gợn sóng  4) Bốn bước: đường vẽ dần
+   ============================================================ */
+
+/* --- 1) Thanh tiến độ cuộn --- */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 400;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-ink));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* --- 2) Hero: mỗi dòng chữ trượt lên lần lượt khi slide được chọn --- */
+.showcase-line { display: block; }
+.showcase-kicker { --i: 0; }
+.showcase-line { --i: 1; }
+.showcase-title em { --i: 2; }
+.showcase-text { --i: 3; }
+.showcase-link { --i: 4; }
+
+.showcase.is-armed :is(.showcase-kicker, .showcase-line, .showcase-title em, .showcase-text, .showcase-link) {
+  opacity: 0;
+  transform: translate3d(0, 36px, 0);
+  transition:
+    opacity 0.4s var(--ease),
+    transform 0.4s var(--ease),
+    gap 0.3s var(--ease),
+    border-color 0.3s var(--ease);
+}
+html:not(.intro-pending) .showcase.is-armed .showcase-slide.is-active :is(.showcase-kicker, .showcase-line, .showcase-title em, .showcase-text, .showcase-link) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 1s var(--ease) calc(0.4s + var(--i, 0) * 0.12s),
+    transform 1.15s var(--ease) calc(0.4s + var(--i, 0) * 0.12s),
+    gap 0.3s var(--ease),
+    border-color 0.3s var(--ease);
+}
+
+/* Ken Burns: ảnh nền phóng chậm khi slide đang hiện */
+.showcase-slide__media img {
+  scale: 1;
+  transition: transform 1.6s var(--ease), scale 1.4s ease;
+}
+html:not(.intro-pending) .showcase.is-armed .showcase-slide.is-active .showcase-slide__media img {
+  scale: 1.07;
+  transition: transform 1.6s var(--ease), scale 9s cubic-bezier(0.25, 0.1, 0.3, 1) 0.2s;
+}
+
+/* --- 3) Nút: gợn sóng khi bấm (hiệu ứng hút chuột chạy bằng JS qua thuộc tính translate) --- */
+.fx-ripple {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0);
+  animation: fxRipple 0.75s var(--ease) forwards;
+}
+@keyframes fxRipple {
+  from { transform: scale(0); opacity: 0.28; }
+  to { transform: scale(1); opacity: 0; }
+}
+
+/* --- 4) Bốn bước: đường nối vẽ dần theo cuộn, số sáng lên lần lượt --- */
+.how-grid { position: relative; }
+.js .how-card__top::after {
+  height: 2px;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, var(--accent), var(--accent-ink)) left center / calc(var(--fill, 0) * 100%) 100% no-repeat,
+    var(--line);
+}
+.js .how-card__number {
+  opacity: 0.4;
+  transform-origin: left center;
+  transition: opacity 0.6s var(--ease), transform 0.7s var(--ease), text-shadow 0.7s var(--ease);
+}
+.js .how-card.is-lit .how-card__number {
+  opacity: 1;
+  transform: scale(1.12);
+  text-shadow: 0 0 26px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase.is-armed :is(.showcase-kicker, .showcase-line, .showcase-title em, .showcase-text, .showcase-link) { transform: none !important; }
+  .showcase-slide__media img { scale: none !important; transition: none !important; }
+  .fx-ripple { display: none; }
+  .js .how-card.is-lit .how-card__number { transform: none; }
+}
+
+/* --- 5) Ô đăng ký bản tin --- */
+.newsletter {
+  position: relative;
+  max-width: 520px;
+  margin: clamp(56px, 8vw, 84px) auto 0;
+  padding: 30px 30px 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: 30px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  box-shadow: var(--shadow-soft);
+  text-align: left;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.newsletter__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--text);
+}
+.newsletter__copy {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+.newsletter__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 6px 6px 6px 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  transition: border-color 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+.newsletter__field:focus-within {
+  border-color: var(--accent-ink);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.newsletter__input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+.newsletter__input::placeholder { color: var(--muted-2); opacity: 0.8; }
+.newsletter__submit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+  height: 44px;
+  padding: 0 22px 0 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #3C2B23;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 700;
+  transition: background-color 0.4s var(--ease), color 0.4s var(--ease), transform 0.4s var(--ease);
+}
+.newsletter__submit svg { width: 20px; height: 20px; transition: transform 0.5s var(--ease); }
+.newsletter__submit:hover { background: var(--accent-ink); color: #FFFCF8; }
+.newsletter__submit:hover svg { transform: translateY(-2px) rotate(-8deg); }
+.newsletter__submit:active { transform: scale(0.97); }
+.newsletter__submit:disabled { opacity: 0.6; cursor: default; }
+.newsletter__status {
+  min-height: 1.4em;
+  margin-top: 12px;
+  padding-left: 22px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.newsletter.is-error .newsletter__status { color: #B0383F; }
+.newsletter.is-success .newsletter__status { color: var(--accent-ink); font-weight: 600; }
+.newsletter.is-error .newsletter__field { border-color: #B0383F; animation: newsletterShake 0.45s var(--ease); }
+@keyframes newsletterShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  60% { transform: translateX(6px); }
+  85% { transform: translateX(-3px); }
+}
+.newsletter__burst {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 60px;
+  height: 0;
+  pointer-events: none;
+}
+.petal--burst {
+  top: 0;
+  left: var(--x, 50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .petal--burst { animation: petalBurst var(--dur, 1.5s) var(--delay, 0s) cubic-bezier(0.18, 0.7, 0.3, 1) forwards; }
+  @keyframes petalBurst {
+    0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4) rotate(0deg); }
+    14% { opacity: 0.95; }
+    100% { opacity: 0; transform: translate3d(var(--bx, 0), var(--by, -80px), 0) scale(1.1) rotate(var(--rot, 200deg)); }
+  }
+}
+
+/* --- 6) Hoa rơi nhẹ ở phần "Bắt đầu" --- */
+.final-petals {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* --- 7) Thẻ mẫu tóc nghiêng 3D theo chuột + ánh sáng chạy theo con trỏ --- */
+.featured-product-grid .product-card__media { position: relative; }
+.featured-product-grid .product-card__media::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 40%), rgba(255, 255, 255, 0.5), transparent 55%);
+  transition: opacity 0.5s var(--ease);
+}
+.featured-product-grid .product-card.is-tilting .product-card__media::before { opacity: 1; }
+.featured-product-grid .product-card.is-tilting {
+  transform: perspective(900px) translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.16s ease-out;
+}
+
+/* --- 8) Bài thơ: từng từ đậm dần theo cuộn, dòng đang đọc ánh sắc hồng,
+        sợi chỉ bên trái dài ra cùng một hạt sáng chạy theo --- */
+.poem { position: relative; }
+.js .poem.is-live .poem__line {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  will-change: auto;
+}
+.poem__word {
+  --w: clamp(0, calc(var(--p, 0) * (var(--wn, 1) + 1) - var(--wi, 0)), 1);
+  display: inline-block;
+  opacity: calc(0.16 + 0.84 * var(--w));
+  translate: 0 calc((1 - var(--w)) * 9px);
+  color: var(--text);
+  transition: color 0.7s var(--ease);
+}
+.poem__line.is-current .poem__word { color: var(--accent-deep); }
+
+.poem__thread { display: none; }
+.poem.is-live .poem__thread {
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 255px);
+  width: 1px;
+  background: var(--line-strong);
+  -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+  pointer-events: none;
+}
+.poem__thread::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--bead, 0px);
+  background: linear-gradient(var(--accent), var(--accent-ink));
+  transition: height 0.6s var(--ease);
+}
+.poem__thread i {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 26%, transparent), 0 0 24px color-mix(in srgb, var(--accent) 70%, transparent);
+  transform: translateY(var(--bead, 0px));
+  transition: transform 0.6s var(--ease);
+}
+.poem__thread i::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  animation: tagRing 2.6s ease-out infinite;
+}
+@media (max-width: 900px) {
+  .poem.is-live .poem__thread { display: none; }
+}
+
+/* ============================================================
+   HIỆU ỨNG CSS BỔ SUNG CHO TRANG CHỦ
+   ============================================================ */
+
+/* --- a) Dải chữ chạy ngang --- */
+.marquee {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding: clamp(18px, 2.6vw, 30px) 0;
+  border-block: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marqueeSlide 46s linear infinite;
+  will-change: transform;
+}
+.marquee:hover .marquee__track { animation-play-state: paused; }
+.marquee__group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+.marquee__group b {
+  padding-inline: clamp(20px, 3vw, 38px);
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3.4vw, 2.7rem);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--accent-ink) 55%, transparent);
+  transition: color 0.5s var(--ease);
+}
+.marquee__group b:nth-of-type(even) {
+  color: color-mix(in srgb, var(--accent-ink) 78%, transparent);
+  -webkit-text-stroke: 0;
+}
+.marquee__group b:hover { color: var(--accent-ink); }
+.marquee__group i {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 9px;
+  border-radius: 100% 0 100% 0;
+  background: var(--accent);
+  opacity: 0.7;
+}
+@keyframes marqueeSlide {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* --- b) Chữ nghiêng trong tiêu đề: ánh sáng lướt qua --- */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .section-title em,
+  .final-title em,
+  .story-kicker em {
+    background-image: linear-gradient(100deg,
+      var(--accent-deep) 0%, var(--accent-deep) 38%,
+      color-mix(in srgb, var(--accent) 80%, #fff) 50%,
+      var(--accent-deep) 62%, var(--accent-deep) 100%);
+    background-size: 260% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: emShimmer 7s ease-in-out infinite;
+  }
+}
+@keyframes emShimmer {
+  0%, 18% { background-position: 100% 0; }
+  58%, 100% { background-position: 0% 0; }
+}
+
+/* --- c) Số trong nhãn mục: vòng sáng lan ra --- */
+.section-tag span { position: relative; }
+.section-tag span::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: tagRing 3.6s ease-out infinite;
+}
+@keyframes tagRing {
+  0% { opacity: 0.55; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(1.9); }
+}
+
+/* --- d) Liên kết chữ: gạch chân vẽ ra, mũi tên trượt --- */
+.text-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: color 0.35s var(--ease), gap 0.35s var(--ease), background-size 0.5s var(--ease);
+}
+.text-link:hover { background-size: 100% 1px; }
+.text-link > span[aria-hidden="true"] { display: inline-block; transition: transform 0.4s var(--ease); }
+.text-link:hover > span[aria-hidden="true"] { transform: translateX(4px); }
+
+/* --- e) Thẻ mẹo nhỏ: vạch viền chạy ra khi hover --- */
+.journal-card {
+  position: relative;
+  transition: transform 0.6s var(--ease);
+}
+.journal-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-ink));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.7s var(--ease);
+}
+.journal-card:hover { transform: translateY(-5px); }
+.journal-card:hover::before { transform: scaleX(1); }
+.journal-card h3 { transition: color 0.4s var(--ease), transform 0.5s var(--ease); }
+.journal-card:hover h3 { color: var(--accent-ink); transform: translateX(4px); }
+
+/* --- f) Câu chuyện: dấu trích dẫn đung đưa, ảnh thu dần khi cuộn tới --- */
+.story-quote {
+  width: max-content;
+  transform-origin: 30% 80%;
+  animation: quoteSway 7s ease-in-out infinite alternate;
+}
+@keyframes quoteSway {
+  from { rotate: -5deg; translate: 0 0; }
+  to { rotate: 5deg; translate: 6px -4px; }
+}
+
+/* Tiêu đề bên trái: từng dòng trượt lên từ sau lớp che, nét đánh dấu vẽ dưới chữ nghiêng */
+.story-line {
+  display: block;
+  overflow: hidden;
+  padding: 0.14em 0;
+  margin: -0.14em 0;
+}
+.js .story-line > span {
+  display: block;
+  transform: translate3d(0, 112%, 0);
+  transition: transform 1.15s var(--ease) calc(0.12s + var(--l, 0) * 0.15s);
+}
+.js .story-kicker.is-visible .story-line > span { transform: none; }
+.story-kicker em { position: relative; }
+.story-kicker em::after {
+  content: "";
+  position: absolute;
+  left: -0.08em;
+  right: -0.08em;
+  bottom: 0.04em;
+  height: 0.42em;
+  z-index: -1;
+  border-radius: 0.2em;
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.2s var(--ease) 1.1s;
+}
+.story-kicker.is-visible em::after { transform: scaleX(1); }
+
+/* Đoạn văn: các cụm từ khoá được tô nét bút dần ra */
+.story-mark {
+  padding-inline: 0.08em;
+  margin-inline: -0.08em;
+  color: inherit;
+  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--accent) 36%, transparent) 62%) 0 0 / 0% 100% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 1.3s var(--ease) calc(0.8s + var(--k, 0) * 0.5s);
+}
+.story-text.is-visible .story-mark { background-size: 100% 100%; }
+
+/* Chữ ký hiện ra như được viết */
+.js .story-sign {
+  clip-path: inset(-6px 100% -6px 0);
+  transition: opacity 1s var(--ease), transform 1.05s var(--ease), clip-path 1.7s var(--ease) 0.7s;
+}
+.js .story-sign.is-visible { clip-path: inset(-6px -6px -6px 0); }
+
+/* Ảnh: mở từ khung vòm thành khung bo góc, ảnh trôi nhẹ bên trong khi cuộn */
+.story-photo-wrap {
+  position: relative;
+  width: min(100%, 265px);
+}
+@supports (animation-timeline: view()) {
+  .story-photo {
+    animation: photoUnveil linear both;
+    animation-timeline: view();
+    animation-range: entry 5% entry 90%;
+  }
+  .story-photo .media__img {
+    scale: 1.18;
+    animation: photoDrift linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+  @keyframes photoUnveil {
+    from { clip-path: inset(16% 10% 0 10% round 140px 140px 22px 22px); }
+    to { clip-path: inset(0 0 0 0 round 22px); }
+  }
+  @keyframes photoDrift {
+    from { translate: 0 -5%; }
+    to { translate: 0 5%; }
+  }
+}
+
+/* Huy hiệu tròn xoay chậm ở góc ảnh */
+.story-badge {
+  position: absolute;
+  right: -40px;
+  bottom: -30px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 108px;
+  height: 108px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  color: var(--accent-ink);
+}
+.js .story-badge {
+  opacity: 0;
+  scale: 0.55;
+  transition: opacity 0.8s var(--ease) 0.5s, scale 1s var(--ease) 0.5s;
+}
+.js .story-photo.is-visible + .story-badge { opacity: 1; scale: 1; }
+.story-badge__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: badgeSpin 24s linear infinite;
+}
+.story-badge__ring text {
+  fill: currentColor;
+  font-family: var(--font-sans);
+  font-size: 9.6px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.story-badge__icon { width: 34px; height: 34px; }
+.story-badge:hover .story-badge__ring { animation-play-state: paused; }
+@keyframes badgeSpin { to { transform: rotate(360deg); } }
+@media (max-width: 900px) {
+  .story-badge { right: -14px; width: 92px; height: 92px; }
+}
+
+/* --- g) Bài thơ: nốt trang trí đập nhẹ, đường kẻ dọc nhấp nháy --- */
+.poem__ornament i { animation: ornamentBeat 3.2s ease-in-out infinite; }
+.poem__ornament span { transform-origin: center; animation: ornamentLine 3.2s ease-in-out infinite; }
+@keyframes ornamentBeat {
+  0%, 100% { transform: scale(1); background: transparent; }
+  50% { transform: scale(1.6); background: currentColor; }
+}
+@keyframes ornamentLine {
+  0%, 100% { transform: scaleX(1); opacity: 0.7; }
+  50% { transform: scaleX(1.7); opacity: 1; }
+}
+/* Khi đã có sợi chỉ chạy theo bài thơ, bỏ hai vạch trang trí cũ */
+.poem-section.is-live::before,
+.poem-section.is-live::after { display: none; }
+
+/* --- h) Chấm điều hướng hero: chấm đang chọn giãn thành viên thuốc --- */
+.showcase-dot {
+  transition: width 0.5s var(--ease), height 0.35s var(--ease), background 0.35s var(--ease), border-radius 0.5s var(--ease);
+}
+.showcase-dot.is-active {
+  width: 26px;
+  border-radius: 999px;
+}
+
+/* --- i) Nút CTA cuối trang: vòng sáng đập nhẹ để mời bấm --- */
+.final-inner .btn--primary.btn--xl { animation: ctaHalo 3.4s ease-out infinite; }
+.final-inner .btn--primary.btn--xl:hover,
+.final-inner .btn--primary.btn--xl:focus-visible { animation: none; }
+@keyframes ctaHalo {
+  0% { box-shadow: 0 14px 32px color-mix(in srgb, var(--accent) 34%, transparent), 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); }
+  65%, 100% { box-shadow: 0 14px 32px color-mix(in srgb, var(--accent) 34%, transparent), 0 0 0 20px color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+
+/* --- j) Hai vòng tròn mờ ở CTA cuối "thở" chậm --- */
+.final-cta::before { animation: ringBreath 14s ease-in-out infinite alternate; }
+.final-cta::after { animation: ringBreath 18s ease-in-out -6s infinite alternate; }
+@keyframes ringBreath {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee__track,
+  .section-tag span::after,
+  .story-quote,
+  .poem__ornament i,
+  .poem__ornament span,
+  .poem-section::before,
+  .poem-section::after,
+  .final-inner .btn--primary.btn--xl,
+  .final-cta::before,
+  .final-cta::after { animation: none !important; }
+  .section-title em,
+  .final-title em,
+  .story-kicker em {
+    animation: none !important;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+  .section-tag span::after { display: none; }
+  .story-photo, .story-photo .media__img { animation: none !important; }
+  .story-photo .media__img { scale: 1; }
+  .story-badge__ring { animation: none !important; }
+  .js .story-line > span { transform: none; }
+  .story-sign { clip-path: none !important; }
+  .journal-card:hover, .journal-card:hover h3 { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal--burst { display: none; }
+  .featured-product-grid .product-card.is-tilting { transform: none; }
+  .newsletter.is-error .newsletter__field { animation: none; }
+}
+
+/* ============================================================
+   9) HIỆU ỨNG BỔ SUNG — mục nhu cầu, tiêu đề, thẻ mẹo, nút lên đầu
+   ============================================================ */
+
+/* a) Chọn theo nhu cầu: ảnh trôi chậm khi đang hiện */
+.needs-bg.is-active { animation: needsDrift 9s var(--ease) both; }
+@keyframes needsDrift {
+  from { scale: 1; }
+  to { scale: 1.07; }
+}
+
+/* b) Chữ trong thẻ kính hiện lần lượt từng dòng */
+.needs-copy > * {
+  opacity: 0;
+  translate: 0 14px;
+  transition: opacity 0.5s var(--ease), translate 0.6s var(--ease);
+}
+.needs-copy.is-active > * { opacity: 1; translate: 0 0; }
+.needs-copy.is-active > :nth-child(1) { transition-delay: 0.12s; }
+.needs-copy.is-active > :nth-child(2) { transition-delay: 0.2s; }
+.needs-copy.is-active > :nth-child(3) { transition-delay: 0.28s; }
+.needs-copy.is-active > :nth-child(4) { transition-delay: 0.36s; }
+
+/* c) Vòng đếm giờ quanh nút số đang chọn (chạy hết vòng thì chuyển nhu cầu) */
+@property --needs-ring {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.needs-tab { position: relative; }
+.needs-tab::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  padding: 2px;
+  border-radius: 50%;
+  background: conic-gradient(#FFF8F2 var(--needs-ring), rgba(255, 248, 242, 0.16) 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+.needs-stage.is-timing .needs-tab.is-active::after {
+  opacity: 1;
+  animation: needsRing 6.5s linear both;
+}
+@keyframes needsRing { to { --needs-ring: 360deg; } }
+
+/* d) Tiêu đề mục: từng chữ hiện ra từ mờ sang rõ (JS tách chữ) */
+.has-words .title-word {
+  display: inline-block;
+  opacity: 0;
+  translate: 0 0.45em;
+  filter: blur(6px);
+  transition:
+    opacity 0.7s var(--ease),
+    translate 0.8s var(--ease),
+    filter 0.7s var(--ease);
+  transition-delay: calc(var(--wi, 0) * 70ms);
+}
+.has-words .title-word--em { display: inline; }
+.has-words.is-words-in .title-word { opacity: 1; translate: 0 0; filter: none; }
+
+/* e) Thẻ mẹo nhỏ: trượt lên lần lượt khi cuộn tới */
+.js .journal-grid.is-armed .journal-card {
+  opacity: 0;
+  translate: 0 34px;
+  transition: opacity 0.7s var(--ease), translate 0.9s var(--ease), transform 0.6s var(--ease);
+}
+.js .journal-grid.is-armed.is-in .journal-card { opacity: 1; translate: 0 0; }
+.js .journal-grid.is-in .journal-card:nth-child(2) { transition-delay: 0.12s, 0.12s, 0s; }
+.js .journal-grid.is-in .journal-card:nth-child(3) { transition-delay: 0.24s, 0.24s, 0s; }
+.journal-card__index { font-variant-numeric: tabular-nums; }
+
+/* f) Nút lên đầu trang với vòng tiến độ cuộn */
+.to-top {
+  position: fixed;
+  right: max(25px, calc(env(safe-area-inset-right) + 7px));
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 72px);
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: 0 10px 26px rgba(74, 59, 53, 0.16);
+  color: var(--accent-deep);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 14px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: opacity 0.4s var(--ease), translate 0.4s var(--ease), visibility 0.4s, color 0.3s var(--ease);
+}
+.to-top.is-shown { opacity: 1; visibility: visible; translate: 0 0; }
+.to-top svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+}
+.to-top circle { fill: none; stroke-width: 2.5; }
+.to-top__track { stroke: color-mix(in srgb, var(--accent) 18%, transparent); }
+.to-top__bar {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: var(--to-top-off, 100);
+}
+.to-top b {
+  font-size: 1rem;
+  line-height: 1;
+  transition: translate 0.35s var(--ease);
+}
+.to-top:hover { color: var(--accent-ink); }
+.to-top:hover b { translate: 0 -3px; }
+html.intro-pending .to-top { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .needs-bg.is-active { animation: none; }
+  .needs-copy > * { translate: none; transition: opacity 0.2s; }
+  .needs-tab::after { display: none; }
+  .has-words .title-word { opacity: 1; translate: none; filter: none; }
+  .js .journal-grid.is-armed .journal-card { opacity: 1; translate: none; }
+  .to-top, .to-top b { translate: none; }
+}
+
+/* ============================================================
+   HIỆU ỨNG TRANG MENU TÓC (#/menu-toc)
+   - Tiêu đề hiện lần lượt, gạch chân chữ nhấn tự vẽ
+   - Thanh lọc có vạch trượt theo nút đang chọn
+   - Thẻ sản phẩm xuất hiện so le, nghiêng 3D + vệt sáng theo chuột
+   - Ảnh đổi màu có nhịp mờ chuyển
+   ============================================================ */
+#route-menu .page-title em {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--accent) 34%, transparent), color-mix(in srgb, var(--accent) 34%, transparent));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 100% 0.16em;
+}
+#route-menu .filter-bar { position: relative; }
+#route-menu .filter-ink {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 0 50%;
+}
+#route-menu .filter-bar.has-ink .filter-btn.is-active { border-bottom-color: transparent; }
+#route-menu .filter-bar.has-ink .filter-ink { opacity: 1; }
+#route-menu .filter-count { font-variant-numeric: tabular-nums; }
+
+#route-menu .product-card { --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 30%; --lift: 0px; }
+#route-menu .product-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.34), transparent 42%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease);
+}
+#route-menu .product-card.is-tilting::after { opacity: 1; }
+#route-menu .product-more::after {
+  content: "→";
+  display: inline-block;
+  margin-left: 5px;
+}
+
+/* ---- Nền aurora + đốm sáng theo chuột ở đầu trang ---- */
+#route-menu { overflow-x: clip; }
+#route-menu .page-head { position: relative; isolation: isolate; }
+#route-menu .page-head::before,
+#route-menu .page-head::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+#route-menu .page-head::before {
+  inset: -60px -8% -10px -8%;
+  background:
+    radial-gradient(38% 60% at 18% 40%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+    radial-gradient(30% 55% at 72% 30%, rgba(246, 196, 170, 0.55), transparent 70%),
+    radial-gradient(34% 60% at 52% 90%, rgba(226, 178, 196, 0.45), transparent 70%);
+  filter: blur(36px);
+  opacity: 0.75;
+}
+#route-menu .page-head::after {
+  inset: -40px -4% 0;
+  background: radial-gradient(280px circle at var(--hx, 50%) var(--hy, 50%), rgba(255, 255, 255, 0.55), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+#route-menu .page-head.is-lit::after { opacity: 1; }
+
+/* ---- Tiêu đề tách từ (JS) ---- */
+#route-menu .mt-w {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.14em 0.02em 0.1em;
+  margin: -0.14em -0.02em -0.1em;
+  vertical-align: bottom;
+}
+#route-menu .mt-i { display: inline-block; }
+
+/* ---- Màn che ảnh khi thẻ hiện ra ---- */
+.product-card__curtain { display: none; }
+#route-menu .product-card__curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 55%, #fff), color-mix(in srgb, var(--accent-deep) 70%, #000 6%));
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+
+/* ---- Viền sáng chạy theo chuột ---- */
+#route-menu .product-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: radial-gradient(240px circle at var(--mx) var(--my), color-mix(in srgb, var(--accent) 90%, #fff), transparent 62%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease);
+}
+#route-menu .product-card.is-tilting::before { opacity: 1; }
+
+/* ---- Gợn sóng khi bấm nút lọc ---- */
+#route-menu .filter-btn { position: relative; overflow: hidden; }
+#route-menu .menu-ripple {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+  pointer-events: none;
+  animation: menuRipple 0.65s var(--ease) forwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #route-menu.is-active .page-head > :not(.page-title) {
+    animation: menuHeadRise 0.8s var(--ease) backwards;
+  }
+  #route-menu.is-active .page-head > .page-lead { animation-delay: 0.35s; }
+  #route-menu.is-active .page-head::before { animation: menuAuroraIn 1.6s var(--ease) backwards, menuAurora 16s ease-in-out 1.6s infinite alternate; }
+  #route-menu.is-active .mt-i {
+    animation: menuWordUp 0.95s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+    animation-delay: calc(var(--wi, 0) * 75ms + 0.08s);
+  }
+  #route-menu.is-active .page-title em { animation: menuUnderline 1s var(--ease) 0.75s backwards; }
+  #route-menu.is-active .filter-bar { animation: menuHeadRise 0.8s var(--ease) 0.45s backwards; }
+  #route-menu.is-active .filter-count { animation: menuHeadRise 0.8s var(--ease) 0.55s backwards; }
+  #route-menu .filter-btn { transition: color 0.25s, border-color 0.25s, translate 0.35s var(--ease); }
+
+  /* Thẻ chờ cuộn tới */
+  #route-menu .product-card[data-reveal="pending"] { opacity: 0; }
+  #route-menu .product-card[data-reveal="in"] {
+    animation: menuCardIn 0.95s cubic-bezier(0.2, 0.85, 0.2, 1) var(--rd, 0ms) backwards;
+  }
+  #route-menu .product-card[data-reveal="in"] .product-card__curtain {
+    animation: menuCurtain 1.05s cubic-bezier(0.7, 0, 0.2, 1) calc(var(--rd, 0ms) + 0.12s) backwards;
+  }
+  #route-menu .product-card[data-reveal="in"] .media__img {
+    animation: menuImgSettle 1.4s cubic-bezier(0.2, 0.85, 0.2, 1) calc(var(--rd, 0ms) + 0.2s) backwards;
+  }
+
+  /* Thị sai ảnh + bóng đổ theo hướng nghiêng */
+  #route-menu .product-card.is-tilting {
+    box-shadow: calc(var(--px, 0) * -22px) calc(20px + var(--py, 0) * -14px) 42px -20px rgba(70, 40, 30, 0.38);
+  }
+  #route-menu .product-card:hover .product-card__media .media__img {
+    transform: scale(1.1) translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -14px), 0);
+  }
+  #route-menu .product-card.is-tilting .product-card__media .media__img { transition: transform 0.35s ease-out, opacity 0.35s; }
+  #route-menu .product-card__name { transition: color 0.3s, letter-spacing 0.5s var(--ease); }
+  #route-menu .product-card:hover .product-card__name { color: var(--accent-ink); letter-spacing: 0.005em; }
+
+  #route-menu .filter-ink {
+    transition: transform 0.5s cubic-bezier(0.65, 0, 0.2, 1), width 0.5s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.3s;
+  }
+  #route-menu .filter-btn { transition: color 0.25s, border-color 0.25s; }
+  #route-menu .filter-btn:active { transform: scale(0.96); }
+  #route-menu .filter-count.is-bump { animation: menuCountBump 0.45s var(--ease); }
+
+  #route-menu .product-card {
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
+    transition: transform 0.55s var(--ease), border-color 0.3s, box-shadow 0.35s var(--ease);
+    will-change: transform;
+  }
+  #route-menu .product-card:hover { --lift: -4px; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift)); }
+  #route-menu .product-card.is-tilting { transition: transform 0.12s linear, border-color 0.3s, box-shadow 0.35s var(--ease); }
+  #route-menu .product-card__media .media__img { transition: transform 0.9s var(--ease), opacity 0.35s var(--ease); }
+  #route-menu .product-card__media.is-swapping .media__img { animation: menuSwap 0.5s var(--ease); }
+  #route-menu .product-card__swatch { transition: transform 0.25s var(--ease), border-color 0.25s, box-shadow 0.25s; }
+  #route-menu .product-card__swatch:hover { transform: scale(1.15); }
+  #route-menu .product-card__swatch:active { transform: scale(0.9); }
+  #route-menu .product-more::after { transition: transform 0.3s var(--ease); }
+  #route-menu .product-card:hover .product-more { color: var(--accent-ink); }
+  #route-menu .product-card:hover .product-more::after { transform: translateX(4px); }
+}
+
+/* ---- Hộp chi tiết sản phẩm: ảnh bay + vén màn ---- */
+.dialog-ghost {
+  position: fixed;
+  z-index: 20;
+  margin: 0;
+  overflow: hidden;
+  background-color: #F3EEE8;
+  background-repeat: no-repeat;
+  background-size: cover;
+  box-shadow: 0 30px 70px -20px rgba(44, 28, 21, 0.45);
+  pointer-events: none;
+  will-change: left, top, width, height;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .product-dialog[open]::backdrop { animation: dialogBackdropIn 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .product-dialog.is-closing::backdrop { animation: dialogBackdropOut 0.5s ease forwards; }
+  .product-card.is-dialog-source .product-card__media .media__img { opacity: 0; transition: none; }
+  .product-dialog.is-opening .product-dialog__close svg { animation: dialogCloseSpin 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards; }
+}
+@keyframes dialogBackdropIn {
+  from { background: rgba(56, 40, 33, 0); backdrop-filter: blur(0); }
+}
+@keyframes dialogBackdropOut {
+  to { background: rgba(56, 40, 33, 0); backdrop-filter: blur(0); }
+}
+@keyframes dialogCloseSpin {
+  from { transform: rotate(-90deg) scale(0.4); opacity: 0; }
+}
+
+@keyframes menuHeadRise {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes menuUnderline {
+  from { background-size: 0% 0.16em; }
+  to { background-size: 100% 0.16em; }
+}
+@keyframes menuCardIn {
+  from { opacity: 0; transform: perspective(900px) translate3d(0, 56px, 0) rotateX(14deg) scale(0.94); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: perspective(900px) rotateX(0) rotateY(0) translateY(0); }
+}
+@keyframes menuCurtain {
+  0% { transform: scaleY(1); }
+  100% { transform: scaleY(0); }
+}
+@keyframes menuImgSettle {
+  from { transform: scale(1.3); filter: saturate(0.4) blur(2px); }
+  to { transform: none; filter: none; }
+}
+@keyframes menuWordUp {
+  from { transform: translate3d(0, 115%, 0) rotate(5deg); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes menuAuroraIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 0.75; transform: none; }
+}
+@keyframes menuAurora {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, -6px, 0) scale(1.06) rotate(1deg); }
+  100% { transform: translate3d(-3%, 8px, 0) scale(0.98) rotate(-1deg); }
+}
+@keyframes menuRipple {
+  from { transform: scale(0); opacity: 1; }
+  to { transform: scale(14); opacity: 0; }
+}
+@keyframes menuCountBump {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-3px); color: var(--accent-ink); }
+  100% { transform: translateY(0); }
+}
+@keyframes menuSwap {
+  0% { opacity: 1; }
+  45% { opacity: 0.25; filter: blur(4px) saturate(1.4); }
+  100% { opacity: 1; filter: none; }
+}
 </style>
 </head>
 
 <body>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 <!-- Logo dùng chung: biểu tượng sợi tóc uốn trong vòng tròn -->
 <svg class="logo-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
   <symbol id="brand-curl" viewBox="0 0 64 64">
@@ -7406,6 +8785,7 @@ body { overflow-x: visible; }
 
 <div class="chat-widget" id="chatWidget">
   <section class="chat-panel" id="chatPanel" role="dialog" aria-labelledby="chatTitle" hidden>
+    <div class="chat-panel__resizer" id="chatResizer" title="Kéo góc này để chỉnh kích cỡ khung chat" aria-hidden="true"></div>
     <header class="chat-panel__head">
       <span class="chat-panel__mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -7415,11 +8795,19 @@ body { overflow-x: visible; }
       </span>
       <span class="chat-panel__heading">
         <strong id="chatTitle">Tóc Mây tư vấn</strong>
-        <span>Chọn chủ đề hoặc gửi câu hỏi cho tụi mình</span>
+        <span id="chatStatusText">Chọn chủ đề hoặc gửi câu hỏi cho tụi mình</span>
       </span>
-      <button class="chat-panel__close" id="chatClose" type="button" aria-label="Đóng chat">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-      </button>
+      <span class="chat-panel__head-actions">
+        <button class="chat-panel__expand" id="chatExpand" type="button" title="Phóng to khung chat" aria-label="Phóng to khung chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        </button>
+        <button class="chat-panel__clear" id="chatClear" type="button" title="Xoá hội thoại" aria-label="Xoá hội thoại">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        </button>
+        <button class="chat-panel__close" id="chatClose" type="button" aria-label="Đóng chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </span>
     </header>
 
     <div class="chat-panel__messages" id="chatMessages" aria-live="polite" aria-relevant="additions"></div>
@@ -7432,11 +8820,11 @@ body { overflow-x: visible; }
 
     <form class="chat-panel__form" id="chatForm">
       <input class="chat-panel__input" id="chatInput" type="text" maxlength="240" autocomplete="off" placeholder="Nhập câu hỏi của bạn…" aria-label="Tin nhắn">
-      <button class="chat-panel__send" type="submit" aria-label="Gửi tin nhắn">
+      <button class="chat-panel__send" id="chatSend" type="submit" aria-label="Gửi tin nhắn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 3-7.2 18-3.8-7.2L3 10z"/><path d="M10 13 21 3"/></svg>
       </button>
     </form>
-    <p class="chat-panel__foot">Tư vấn tự động · <a href="#/thong-tin">Thông tin liên hệ</a></p>
+    <p class="chat-panel__foot">Trợ lý Tóc Mây · <a href="#/thong-tin" id="chatHumanLink">Gặp người thật</a> · <a href="#/thong-tin">Thông tin liên hệ</a></p>
   </section>
 
   <button class="chat-launcher" id="chatToggle" type="button" aria-label="Mở khung chat tư vấn" aria-expanded="false" aria-controls="chatPanel">
@@ -7498,7 +8886,7 @@ body { overflow-x: visible; }
           <a class="showcase-slide" href="#/menu-toc" data-menu-filter="female">
             <div class="showcase-slide__copy">
               <p class="showcase-kicker">Bộ sưu tập nữ</p>
-              <h1 class="showcase-title">Mềm như mây,<br><em>tự tin như bạn.</em></h1>
+              <h1 class="showcase-title"><span class="showcase-line">Mềm như mây,</span><em>tự tin như bạn.</em></h1>
               <p class="showcase-text">
                 Những bộ tóc dài, ngắn và uốn nhẹ với sợi mềm, lớp lót êm — chọn theo
                 khuôn mặt và cảm giác bạn muốn có mỗi ngày.
@@ -7513,7 +8901,7 @@ body { overflow-x: visible; }
           <a class="showcase-slide" href="#/menu-toc" data-menu-filter="short">
             <div class="showcase-slide__copy">
               <p class="showcase-kicker">Bộ sưu tập ngắn</p>
-              <h2 class="showcase-title">Ngắn gọn,<br><em>vẫn thật nổi bật.</em></h2>
+              <h2 class="showcase-title"><span class="showcase-line">Ngắn gọn,</span><em>vẫn thật nổi bật.</em></h2>
               <p class="showcase-text">
                 Bob ngang cằm, tóc tém mềm và những kiểu ngắn dễ chăm — nhẹ tênh
                 cả ngày mà vẫn có nét riêng của bạn.
@@ -7528,7 +8916,7 @@ body { overflow-x: visible; }
           <a class="showcase-slide" href="#/menu-toc" data-menu-filter="long">
             <div class="showcase-slide__copy">
               <p class="showcase-kicker">Bộ sưu tập dài</p>
-              <h2 class="showcase-title">Dài mượt,<br><em>nhẹ như sợi nắng.</em></h2>
+              <h2 class="showcase-title"><span class="showcase-line">Dài mượt,</span><em>nhẹ như sợi nắng.</em></h2>
               <p class="showcase-text">
                 Tóc dài thẳng hoặc gợn sóng nhẹ, sợi mảnh và lớp lót thoáng — hợp cả
                 ngày thường lẫn dịp cần chỉn chu.
@@ -7543,7 +8931,7 @@ body { overflow-x: visible; }
           <a class="showcase-slide" href="#/menu-toc" data-menu-filter="male">
             <div class="showcase-slide__copy">
               <p class="showcase-kicker">Bộ sưu tập nam</p>
-              <h2 class="showcase-title">Tự nhiên,<br><em>gọn gàng và trẻ trung.</em></h2>
+              <h2 class="showcase-title"><span class="showcase-line">Tự nhiên,</span><em>gọn gàng và trẻ trung.</em></h2>
               <p class="showcase-text">
                 Tóc nam ngắn uốn sóng nhẹ, vuốt tự nhiên theo nếp — gọn nhẹ,
                 trẻ trung cho mỗi ngày.
@@ -7648,23 +9036,34 @@ body { overflow-x: visible; }
       <aside class="story-aside">
         <p class="section-tag reveal"><span>01</span> Câu chuyện</p>
         <p class="story-kicker reveal" style="--d: 100ms">
-          Chọn tóc,<br>cũng là chọn lại<br><em>cảm giác về mình.</em>
+          <span class="story-line" style="--l: 0"><span>Chọn tóc,</span></span>
+          <span class="story-line" style="--l: 1"><span>cũng là chọn lại</span></span>
+          <span class="story-line" style="--l: 2"><span><em>cảm giác về mình.</em></span></span>
         </p>
-        <figure class="media media--story story-photo reveal" style="--d: 180ms" data-image-key="about.story" data-file="images/about/about-story.jpg">
-          <img class="media__img" alt="Khách hàng ngồi trước gương trong tiệm tóc ấm áp" loading="lazy" data-img-fallback>
-          <figcaption class="media__fallback">
-            <strong>Ảnh đang được chuẩn bị</strong>
-            <code>images/about/about-story.jpg</code>
-          </figcaption>
-        </figure>
+        <div class="story-photo-wrap">
+          <figure class="media media--story story-photo reveal" style="--d: 180ms" data-image-key="about.story" data-file="images/about/about-story.jpg">
+            <img class="media__img" alt="Khách hàng ngồi trước gương trong tiệm tóc ấm áp" loading="lazy" data-img-fallback>
+            <figcaption class="media__fallback">
+              <strong>Ảnh đang được chuẩn bị</strong>
+              <code>images/about/about-story.jpg</code>
+            </figcaption>
+          </figure>
+          <div class="story-badge" aria-hidden="true">
+            <svg class="story-badge__ring" viewBox="0 0 108 108">
+              <defs><path id="storyBadgePath" d="M54 54m-39 0a39 39 0 1 1 78 0a39 39 0 1 1 -78 0"/></defs>
+              <text><textPath href="#storyBadgePath" startOffset="0" textLength="240" lengthAdjust="spacing">Tóc Mây · Tự thiết kế · Tóc Mây ·</textPath></text>
+            </svg>
+            <svg class="story-badge__icon" viewBox="0 0 64 64"><use href="#brand-curl"/></svg>
+          </div>
+        </div>
       </aside>
 
       <div class="story-main">
         <div class="story-quote reveal" aria-hidden="true">“</div>
         <p class="story-text reveal" style="--d: 120ms">
-          Ai cũng có lúc muốn mình khác đi: người tóc thưa, người hói sớm, hay đơn giản là muốn đổi kiểu cho mới.
+          Ai cũng có lúc <mark class="story-mark" style="--k: 0">muốn mình khác đi</mark>: người tóc thưa, người hói sớm, hay đơn giản là muốn đổi kiểu cho mới.
           <br><br>
-          Ở Tóc Mây, bạn không phải chọn đại một bộ tóc. Bạn tự thiết kế mái tóc của mình, từng bước một, từ kiểu dáng, màu sắc đến món phụ kiện đi kèm, để mỗi lần soi gương là một lần thấy mình tự tin hơn.
+          Ở Tóc Mây, bạn không phải chọn đại một bộ tóc. Bạn <mark class="story-mark" style="--k: 1">tự thiết kế mái tóc của mình, từng bước một</mark>, từ kiểu dáng, màu sắc đến món phụ kiện đi kèm, để mỗi lần soi gương là một lần <mark class="story-mark" style="--k: 2">thấy mình tự tin hơn</mark>.
         </p>
         <p class="story-sign reveal" style="--d: 220ms">— Tóc Mây</p>
       </div>
@@ -7679,6 +9078,7 @@ body { overflow-x: visible; }
       <p class="section-tag section-tag--center reveal" id="poemTitle"><span>02</span> Một chút gửi bạn</p>
 
       <div class="poem" id="poem">
+        <div class="poem__thread" aria-hidden="true"><i></i></div>
         <div class="poem__stanza">
           <span class="poem__line" style="--i: 0">Tóc rơi theo những ngày mưa,</span>
           <span class="poem__line" style="--i: 1">Gương soi nhìn lại, thấy chưa quen mình.</span>
@@ -7713,6 +9113,18 @@ body { overflow-x: visible; }
       </div>
     </div>
   </section>
+
+  <!-- Dải chữ chạy ngang (trang trí) -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span class="marquee__group">
+        <b>Mềm như mây</b><i></i><b>Tự tin như bạn</b><i></i><b>Dài mượt</b><i></i><b>Ngắn gọn</b><i></i><b>Nhẹ như sợi nắng</b><i></i><b>Tóc Mây</b><i></i>
+      </span>
+      <span class="marquee__group">
+        <b>Mềm như mây</b><i></i><b>Tự tin như bạn</b><i></i><b>Dài mượt</b><i></i><b>Ngắn gọn</b><i></i><b>Nhẹ như sợi nắng</b><i></i><b>Tóc Mây</b><i></i>
+      </span>
+    </div>
+  </div>
 
   <!-- ==========================================================
        KHỐI D — CÁCH HOẠT ĐỘNG
@@ -7830,7 +9242,23 @@ body { overflow-x: visible; }
           </button>
         </div>
         <p class="final-note reveal" style="--d: 320ms">Không cần đăng ký · Mất khoảng 2 phút</p>
+
+        <form class="newsletter reveal" id="newsletterForm" style="--d: 400ms" novalidate aria-labelledby="newsletterTitle">
+          <h3 class="newsletter__title" id="newsletterTitle">Đăng Ký Nhận Bản Tin</h3>
+          <p class="newsletter__copy" id="newsletterCopy">Để nhận những thông báo về chương trình hấp dẫn nhanh nhất.</p>
+          <div class="newsletter__field">
+            <label class="sr-only" for="newsletterEmail">Email của bạn</label>
+            <input class="newsletter__input" id="newsletterEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Email..." aria-describedby="newsletterCopy newsletterStatus" required>
+            <button class="newsletter__submit" type="submit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3.2"/><path d="m4.2 8.2 7.8 5.6 7.8-5.6"/></svg>
+              <span>Gửi</span>
+            </button>
+          </div>
+          <p class="newsletter__status" id="newsletterStatus" role="status" aria-live="polite"></p>
+          <div class="newsletter__burst" aria-hidden="true"></div>
+        </form>
       </div>
+      <div class="final-petals" id="finalPetals" aria-hidden="true"></div>
     </div>
   </section>
   </div><!-- /after-showcase -->
@@ -8589,23 +10017,81 @@ body { overflow-x: visible; }
   </div>
 </dialog>
 
-<footer class="site-footer">
-  <div class="shell footer-inner">
-    <a class="footer-brand" href="#/ve-tui-minh">
-      <span class="brand__mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" aria-hidden="true">
-          <use href="#brand-curl"></use>
-        </svg>
-      </span>
-      Tóc Mây
+<footer class="site-footer" id="siteFooter">
+  <div class="shell footer-strip">
+    <a class="footer-strip__mark" href="#/ve-tui-minh" aria-label="Tóc Mây — về trang chủ">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#brand-curl"></use></svg>
+      <span>Tóc Mây</span>
     </a>
-    <p>Chọn một mái tóc cho riêng bạn.</p>
-    <nav class="footer-links" aria-label="Liên kết chân trang">
-      <a href="#/menu-toc">Menu tóc</a>
-      <a href="#/tu-thiet-ke">Tự thiết kế</a>
-      <a href="#/thu-toc-ai">Thử tóc AI</a>
-      <a href="#/thong-tin">Thông tin</a>
-    </nav>
+  </div>
+
+  <div class="footer-curtain" id="footerCurtain">
+  <div class="footer-panel" id="footerPanel">
+  <div class="footer-stage">
+    <a class="footer-mark" href="#/ve-tui-minh" tabindex="-1" aria-hidden="true">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#brand-curl"></use></svg>
+      <span>Tóc Mây</span>
+    </a>
+  </div>
+
+  <div class="shell">
+    <div class="footer-cols">
+      <nav class="footer-col" aria-label="Khám phá">
+        <h3>Khám phá</h3>
+        <ul>
+          <li><a href="#/ve-tui-minh">Trang chủ</a></li>
+          <li><a href="#/menu-toc">Menu tóc</a></li>
+          <li><a href="#/tu-thiet-ke">Tự thiết kế</a></li>
+          <li><a href="#/thu-toc-ai">Thử tóc AI</a></li>
+          <li><a href="#/thong-tin">Thông tin</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-label="Bộ sưu tập">
+        <h3>Bộ sưu tập</h3>
+        <ul>
+          <li><a href="#/menu-toc" data-menu-filter="female">Tóc nữ</a></li>
+          <li><a href="#/menu-toc" data-menu-filter="short">Tóc ngắn</a></li>
+          <li><a href="#/menu-toc" data-menu-filter="long">Tóc dài</a></li>
+          <li><a href="#/menu-toc" data-menu-filter="male">Tóc nam</a></li>
+          <li><a href="#/menu-toc" data-menu-filter="care">Chăm sóc &amp; phụ kiện</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer-col">
+        <h3>Liên hệ</h3>
+        <p><a id="footerPhone" href="tel:0900000000">0900 000 000</a></p>
+        <p><a id="footerEmail" href="mailto:hello@tocmay.vn">hello@tocmay.vn</a></p>
+        <p id="footerHours">Thứ 2 – Thứ 7 · 9:00 – 18:00</p>
+        <p id="footerAddress">Chỉ bán online · Giao hàng toàn quốc</p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Tóc Mây</h3>
+        <p>Chọn một mái tóc cho riêng bạn.</p>
+        <ul id="footerSocials" aria-label="Mạng xã hội"></ul>
+      </div>
+    </div>
+
+    <section class="footer-visits" id="visitStats" aria-labelledby="visitStatsTitle">
+      <h3 id="visitStatsTitle">Lượt truy cập</h3>
+      <dl class="footer-visits__grid">
+        <div class="footer-visits__item"><dt>Đang xem</dt><dd data-visit="online">—</dd></div>
+        <div class="footer-visits__item"><dt>Hôm nay</dt><dd data-visit="today">—</dd></div>
+        <div class="footer-visits__item"><dt>Tuần này</dt><dd data-visit="week">—</dd></div>
+        <div class="footer-visits__item"><dt>Tháng này</dt><dd data-visit="month">—</dd></div>
+        <div class="footer-visits__item"><dt>Tháng trước</dt><dd data-visit="prevMonth">—</dd></div>
+        <div class="footer-visits__item"><dt>Tổng</dt><dd data-visit="total">—</dd></div>
+      </dl>
+      <p class="footer-visits__since">Đếm từ <span data-visit="since">—</span></p>
+    </section>
+
+    <div class="footer-bottom">
+      <span>© <span id="footerYear">2026</span> Tóc Mây. Mọi quyền được bảo lưu.</span>
+      <span>Mềm như mây, tự tin như bạn.</span>
+    </div>
+  </div>
+  </div>
   </div>
 </footer>
 
@@ -10315,11 +11801,12 @@ function updateNavIndicator(route = currentRoute) {
 
 function applyRoute(route, options = {}) {
   const nextRoute = ROUTE_HASHES[route] ? route : "about";
+  const previousRoute = document.body.dataset.route;
   currentRoute = nextRoute;
   document.body.dataset.route = nextRoute;
 
   const productDialog = $("#productDialog");
-  if (productDialog?.open) closeProductDialog();
+  if (productDialog?.open) closeProductDialog({ instant: true });
 
   $$(".route").forEach((section) => {
     section.classList.toggle("is-active", section.dataset.route === nextRoute);
@@ -10333,6 +11820,10 @@ function applyRoute(route, options = {}) {
   }
 
   if (nextRoute === "info") populateContactInfo();
+  if (nextRoute === "menu") {
+    requestAnimationFrame(moveFilterInk);
+    if (previousRoute !== "menu") armMenuReveal($$("#productGrid .product-card"));
+  }
   if (nextRoute === "tryon") checkTryOnBackendStatus();
   initConfiguredImages();
 
@@ -10416,6 +11907,7 @@ function productCardMarkup(product, options = {}) {
           <strong>${product.sample ? "Ảnh mẫu — sẽ thay sau" : "Ảnh đang được chuẩn bị"}</strong>
           <code>${escapeHTML(product.image)}</code>
         </figcaption>
+        <span class="product-card__curtain" aria-hidden="true"></span>
       </figure>
       <div class="product-card__body">
         <div class="product-labels">${productLabelsMarkup(product)}</div>
@@ -10445,6 +11937,12 @@ function updateProductCardColor(button) {
   const image = media.querySelector("img[data-img-fallback]");
   card.dataset.selectedColor = colorId;
   selectedProductColors.set(product.id, colorId);
+  if (canAnimate()) {
+    media.classList.remove("is-swapping");
+    void media.offsetWidth;
+    media.classList.add("is-swapping");
+    window.setTimeout(() => media.classList.remove("is-swapping"), 520);
+  }
 
   $$(".product-card__swatch", card).forEach((swatch) => {
     const active = swatch.dataset.productSwatch === colorId;
@@ -10466,9 +11964,288 @@ function renderProducts(filter = activeProductFilter) {
     ? filtered.map(productCardMarkup).join("")
     : `<p class="product-empty">Chưa có sản phẩm phù hợp với bộ lọc này.<br><span class="no-results-note">Bạn thử chọn “Tất cả” nhé.</span></p>`;
 
-  if (count) count.textContent = `${filtered.length} sản phẩm`;
+  if (count) rollMenuCount(count, filtered.length);
+  if (grid.dataset.flip !== "1") armMenuReveal($$(".product-card", grid));
   initConfiguredImages(grid);
   applyMediaPreviews(grid);
+}
+
+/* Số sản phẩm chạy từ giá trị cũ sang giá trị mới */
+function rollMenuCount(count, target) {
+  const from = Number(count.dataset.value || 0);
+  count.dataset.value = String(target);
+  if (!canAnimate() || from === target || !count.offsetParent) {
+    count.textContent = `${target} sản phẩm`;
+    return;
+  }
+  const start = performance.now();
+  const duration = 520;
+  const tick = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    count.textContent = `${Math.round(from + (target - from) * eased)} sản phẩm`;
+    if (t < 1 && count.dataset.value === String(target)) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  window.setTimeout(() => {
+    if (count.dataset.value === String(target)) count.textContent = `${target} sản phẩm`;
+  }, duration + 80);
+  bumpMenuCount();
+}
+
+/* Thẻ chỉ hiện ra (kèm màn che ảnh) khi được cuộn tới */
+let menuRevealObserver = null;
+function armMenuReveal(cards) {
+  if (!cards.length || !canAnimate() || !("IntersectionObserver" in window)) return;
+  if (!menuRevealObserver) {
+    menuRevealObserver = new IntersectionObserver((entries) => {
+      const shown = entries
+        .filter((entry) => entry.isIntersecting)
+        .map((entry) => entry.target)
+        .sort((a, b) => {
+          const ra = a.getBoundingClientRect();
+          const rb = b.getBoundingClientRect();
+          return (ra.top - rb.top) || (ra.left - rb.left);
+        });
+      shown.forEach((card, index) => {
+        menuRevealObserver.unobserve(card);
+        card.style.setProperty("--rd", `${index * 90}ms`);
+        card.dataset.reveal = "in";
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
+  }
+  cards.forEach((card) => {
+    card.dataset.reveal = "pending";
+    menuRevealObserver.unobserve(card);
+    menuRevealObserver.observe(card);
+  });
+}
+
+/* Lọc kiểu FLIP: thẻ bị loại thu nhỏ biến mất, thẻ ở lại trượt sang chỗ mới, thẻ mới hiện ra */
+let menuFlipToken = 0;
+function flipProducts(grid, filter) {
+  const token = ++menuFlipToken;
+  const nextIds = new Set(
+    (filter === "all" ? PRODUCTS : PRODUCTS.filter((p) => (p.tags || []).includes(filter))).map((p) => p.id)
+  );
+  const oldCards = $$(".product-card", grid);
+  const firstRects = new Map(oldCards.map((card) => [card.dataset.productId, card.getBoundingClientRect()]));
+  const startHeight = grid.getBoundingClientRect().height;
+  const leaving = oldCards.filter((card) => !nextIds.has(card.dataset.productId));
+
+  leaving.forEach((card, index) => {
+    card.animate(
+      [
+        { opacity: 1, transform: "none", filter: "blur(0)" },
+        { opacity: 0, transform: "perspective(900px) translateY(18px) rotateX(-10deg) scale(0.86)", filter: "blur(6px)" }
+      ],
+      { duration: 280, delay: index * 22, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" }
+    );
+  });
+  const wait = leaving.length ? Math.min(280 + leaving.length * 22, 460) : 0;
+
+  productFilterTimer = window.setTimeout(() => {
+    if (token !== menuFlipToken) return;
+    grid.dataset.flip = "1";
+    renderProducts(filter);
+    delete grid.dataset.flip;
+
+    const endHeight = grid.getBoundingClientRect().height;
+    if (Math.abs(endHeight - startHeight) > 1) {
+      grid.animate([{ height: `${startHeight}px` }, { height: `${endHeight}px` }], {
+        duration: 560, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)"
+      });
+    }
+
+    const newcomers = [];
+    $$(".product-card", grid).forEach((card) => {
+      const first = firstRects.get(card.dataset.productId);
+      if (!first) {
+        newcomers.push(card);
+        return;
+      }
+      const last = card.getBoundingClientRect();
+      const dx = first.left - last.left;
+      const dy = first.top - last.top;
+      const sx = first.width / last.width || 1;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      card.animate(
+        [
+          { transform: `translate(${dx}px, ${dy}px) scale(${sx})`, transformOrigin: "0 0" },
+          { transform: "none", transformOrigin: "0 0" }
+        ],
+        { duration: 680, easing: "cubic-bezier(0.2, 0.85, 0.2, 1)" }
+      );
+    });
+    armMenuReveal(newcomers);
+  }, wait);
+}
+
+/* Tách tiêu đề thành từng từ để từng từ trồi lên khỏi "khe" */
+function splitMenuTitle() {
+  const title = $("#menuTitle");
+  if (!title || title.dataset.split) return;
+  title.dataset.split = "1";
+  title.setAttribute("aria-label", title.textContent.replace(/\s+/g, " ").trim());
+  let wordIndex = 0;
+  const splitNode = (parent) => {
+    Array.from(parent.childNodes).forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const fragment = document.createDocumentFragment();
+        node.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            fragment.append(" ");
+            return;
+          }
+          const outer = document.createElement("span");
+          outer.className = "mt-w";
+          outer.setAttribute("aria-hidden", "true");
+          const inner = document.createElement("span");
+          inner.className = "mt-i";
+          inner.style.setProperty("--wi", wordIndex++);
+          inner.textContent = part;
+          outer.append(inner);
+          fragment.append(outer);
+        });
+        node.replaceWith(fragment);
+      } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName !== "BR") {
+        splitNode(node);
+      }
+    });
+  };
+  splitNode(title);
+}
+
+/* ---------- Hiệu ứng trang Menu tóc ---------- */
+const finePointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+function bumpMenuCount() {
+  const count = $("#productCount");
+  if (!count || !canAnimate()) return;
+  count.classList.remove("is-bump");
+  void count.offsetWidth;
+  count.classList.add("is-bump");
+}
+
+function moveFilterInk() {
+  const bar = $("#route-menu .filter-bar");
+  const ink = bar && $(".filter-ink", bar);
+  const active = bar && $(".filter-btn.is-active", bar);
+  if (!ink || !active || !active.offsetWidth) return;
+  ink.style.width = `${active.offsetWidth}px`;
+  ink.style.transform = `translateX(${active.offsetLeft}px)`;
+  bar.classList.add("has-ink");
+  if (bar.scrollWidth > bar.clientWidth) {
+    bar.scrollTo({
+      left: active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2,
+      behavior: canAnimate() ? "smooth" : "auto"
+    });
+  }
+}
+
+function initMenuEffects() {
+  const bar = $("#route-menu .filter-bar");
+  if (bar && !$(".filter-ink", bar)) {
+    const ink = document.createElement("span");
+    ink.className = "filter-ink";
+    ink.setAttribute("aria-hidden", "true");
+    bar.appendChild(ink);
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(moveFilterInk));
+  if (document.fonts?.ready) document.fonts.ready.then(moveFilterInk);
+  requestAnimationFrame(moveFilterInk);
+
+  const grid = $("#productGrid");
+  if (!grid) return;
+  let tiltCard = null;
+  let frame = 0;
+  let lastEvent = null;
+
+  const resetTilt = (card) => {
+    if (!card) return;
+    card.classList.remove("is-tilting");
+    card.style.removeProperty("--rx");
+    card.style.removeProperty("--ry");
+    card.style.removeProperty("--px");
+    card.style.removeProperty("--py");
+  };
+
+  const applyTilt = () => {
+    frame = 0;
+    if (!lastEvent || !tiltCard) return;
+    const rect = tiltCard.getBoundingClientRect();
+    const x = (lastEvent.clientX - rect.left) / rect.width;
+    const y = (lastEvent.clientY - rect.top) / rect.height;
+    tiltCard.style.setProperty("--ry", `${((x - 0.5) * 9).toFixed(2)}deg`);
+    tiltCard.style.setProperty("--rx", `${((0.5 - y) * 7).toFixed(2)}deg`);
+    tiltCard.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+    tiltCard.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+    tiltCard.style.setProperty("--px", (x - 0.5).toFixed(3));
+    tiltCard.style.setProperty("--py", (y - 0.5).toFixed(3));
+  };
+
+  /* Dọn trạng thái sau khi thẻ hiện xong để hover/nghiêng hoạt động bình thường */
+  grid.addEventListener("animationend", (event) => {
+    const card = event.target;
+    if (event.animationName === "menuCardIn" && card.classList.contains("product-card")) {
+      delete card.dataset.reveal;
+      card.style.removeProperty("--rd");
+    }
+  });
+
+  splitMenuTitle();
+
+  /* Đốm sáng theo chuột ở đầu trang */
+  const head = $("#route-menu .page-head");
+  if (head) {
+    head.addEventListener("pointermove", (event) => {
+      if (!canAnimate() || event.pointerType !== "mouse") return;
+      const rect = head.getBoundingClientRect();
+      head.style.setProperty("--hx", `${event.clientX - rect.left}px`);
+      head.style.setProperty("--hy", `${event.clientY - rect.top + 40}px`);
+      head.classList.add("is-lit");
+    });
+    head.addEventListener("pointerleave", () => head.classList.remove("is-lit"));
+  }
+
+  /* Nút lọc: hút nhẹ theo chuột như nam châm + gợn sóng khi bấm */
+  $$("#route-menu .filter-btn").forEach((button) => {
+    button.addEventListener("pointermove", (event) => {
+      if (!canAnimate() || !finePointerQuery.matches) return;
+      const rect = button.getBoundingClientRect();
+      const dx = event.clientX - (rect.left + rect.width / 2);
+      const dy = event.clientY - (rect.top + rect.height / 2);
+      button.style.translate = `${(dx * 0.22).toFixed(1)}px ${(dy * 0.3).toFixed(1)}px`;
+    });
+    button.addEventListener("pointerleave", () => { button.style.translate = ""; });
+    button.addEventListener("pointerdown", (event) => {
+      if (!canAnimate()) return;
+      const rect = button.getBoundingClientRect();
+      const ripple = document.createElement("span");
+      ripple.className = "menu-ripple";
+      ripple.style.left = `${event.clientX - rect.left}px`;
+      ripple.style.top = `${event.clientY - rect.top}px`;
+      button.append(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove());
+    });
+  });
+
+  grid.addEventListener("pointermove", (event) => {
+    if (!canAnimate() || !finePointerQuery.matches || event.pointerType !== "mouse") return;
+    const card = event.target.closest(".product-card");
+    if (card !== tiltCard) {
+      resetTilt(tiltCard);
+      tiltCard = card;
+      if (card) card.classList.add("is-tilting");
+    }
+    lastEvent = event;
+    if (card && !frame) frame = requestAnimationFrame(applyTilt);
+  });
+  grid.addEventListener("pointerleave", () => {
+    resetTilt(tiltCard);
+    tiltCard = null;
+  });
 }
 
 function renderFeaturedProducts() {
@@ -10491,13 +12268,16 @@ function setProductFilter(filter) {
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", String(active));
   });
+  moveFilterInk();
 
   const grid = $("#productGrid");
   if (!grid) return;
 
   if (productFilterTimer) window.clearTimeout(productFilterTimer);
 
-  if (canAnimate()) {
+  if (canAnimate() && grid.offsetParent && "animate" in grid) {
+    flipProducts(grid, filter);
+  } else if (canAnimate()) {
     grid.classList.add("is-updating");
     productFilterTimer = window.setTimeout(() => {
       renderProducts(filter);
@@ -10650,9 +12430,10 @@ function updateDialogSelection() {
   });
 }
 
-function openProductDialog(productId) {
+function openProductDialog(productId, sourceCard = null) {
   const product = PRODUCTS.find((item) => item.id === productId);
   if (!product) return;
+  finishDialogClose();
 
   const isCareProduct = product.type === "care";
   currentProduct = product;
@@ -10714,14 +12495,164 @@ function openProductDialog(productId) {
 
   updateDialogSelection();
 
-  if (!dialog.open) dialog.showModal();
+  const wasOpen = dialog.open;
+  if (!wasOpen) dialog.showModal();
   document.body.classList.add("dialog-open");
+  if (!wasOpen) animateDialogOpen(dialog, sourceCard);
 }
 
-function closeProductDialog() {
+/* ---------- Hiệu ứng mở / đóng hộp chi tiết sản phẩm ----------
+   Ảnh trên thẻ "bay" đến khung ảnh trong hộp (shared element),
+   khung hộp mở ra như vén màn, nội dung bên phải hiện lần lượt.
+   Khi đóng, mọi thứ thu lại và ảnh bay về đúng thẻ đã bấm. */
+const DIALOG_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+let dialogSourceCard = null;
+let dialogCloseTimer = 0;
+
+function dialogStaggerTargets(dialog) {
+  return [
+    ...$$(".product-dialog__copy > :not([hidden])", dialog),
+    ...$$(".product-gallery__thumbs, .product-dialog__close", dialog)
+  ];
+}
+
+function makeDialogGhost(dialog, card) {
+  const cardImg = card && $(".product-card__media .media__img", card);
+  const cardMedia = card && $(".product-card__media", card);
+  if (!cardImg || !cardMedia || cardMedia.classList.contains("is-missing")) return null;
+  const rect = cardMedia.getBoundingClientRect();
+  if (rect.bottom < 0 || rect.top > window.innerHeight || !rect.width) return null;
+  const ghost = document.createElement("div");
+  ghost.className = "dialog-ghost";
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.style.backgroundImage = `url("${(cardImg.currentSrc || cardImg.src).replace(/"/g, "%22")}")`;
+  ghost.style.backgroundPosition = getComputedStyle(cardImg).objectPosition;
+  dialog.append(ghost);
+  return { ghost, rect };
+}
+
+function rectKeyframe(rect, radius) {
+  return {
+    left: `${rect.left}px`, top: `${rect.top}px`,
+    width: `${rect.width}px`, height: `${rect.height}px`,
+    borderRadius: `${radius}px`
+  };
+}
+
+function animateDialogOpen(dialog, card) {
+  dialogSourceCard = card || null;
+  if (!canAnimate() || !("animate" in dialog)) return;
+  const panel = $(".product-dialog__panel", dialog);
+  const media = $(".product-dialog__media", dialog);
+  dialog.classList.remove("is-closing");
+  dialog.classList.add("is-opening");
+
+  panel.animate(
+    [
+      { opacity: 0, transform: "translateY(28px) scale(0.94)", clipPath: "inset(6% 8% 6% 8% round 40px)" },
+      { opacity: 1, transform: "none", clipPath: "inset(0 0 0 0 round 32px)" }
+    ],
+    { duration: 720, easing: DIALOG_EASE }
+  );
+
+  dialogStaggerTargets(dialog).forEach((el, index) => {
+    el.animate(
+      [
+        { opacity: 0, transform: "translate3d(0, 16px, 0)", filter: "blur(4px)" },
+        { opacity: 1, transform: "none", filter: "blur(0)" }
+      ],
+      { duration: 620, delay: 200 + index * 55, easing: DIALOG_EASE, fill: "backwards" }
+    );
+  });
+
+  const flight = makeDialogGhost(dialog, card);
+  if (flight && media) {
+    const target = media.getBoundingClientRect();
+    media.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: 820, easing: "ease-out" });
+    const anim = flight.ghost.animate(
+      [
+        { ...rectKeyframe(flight.rect, 10), opacity: 1 },
+        { ...rectKeyframe(target, 22), opacity: 1, offset: 0.78 },
+        { ...rectKeyframe(target, 22), opacity: 0 }
+      ],
+      { duration: 820, easing: DIALOG_EASE, fill: "forwards" }
+    );
+    card.classList.add("is-dialog-source");
+    anim.finished.catch(() => {}).finally(() => flight.ghost.remove());
+    window.setTimeout(() => flight.ghost.remove(), 900);
+  } else if (media) {
+    media.animate(
+      [{ opacity: 0, transform: "scale(1.06)" }, { opacity: 1, transform: "none" }],
+      { duration: 800, delay: 80, easing: DIALOG_EASE, fill: "backwards" }
+    );
+  }
+  window.setTimeout(() => dialog.classList.remove("is-opening"), 820);
+}
+
+function finishDialogClose() {
   const dialog = $("#productDialog");
-  if (dialog?.open) dialog.close();
+  window.clearTimeout(dialogCloseTimer);
+  dialogCloseTimer = 0;
+  if (!dialog) return;
+  $$(".dialog-ghost", dialog).forEach((ghost) => ghost.remove());
+  dialog.getAnimations({ subtree: true }).forEach((anim) => anim.cancel());
+  dialog.classList.remove("is-closing", "is-opening");
+  $$(".product-card.is-dialog-source").forEach((card) => card.classList.remove("is-dialog-source"));
+  if (dialog.open) dialog.close();
   document.body.classList.remove("dialog-open");
+}
+
+function closeProductDialog(options = {}) {
+  const dialog = $("#productDialog");
+  if (!dialog?.open) {
+    document.body.classList.remove("dialog-open");
+    return;
+  }
+  if (options.instant || !canAnimate() || !("animate" in dialog) || dialog.classList.contains("is-closing")) {
+    finishDialogClose();
+    return;
+  }
+
+  dialog.classList.add("is-closing");
+  const panel = $(".product-dialog__panel", dialog);
+  const media = $(".product-dialog__media", dialog);
+  const card = dialogSourceCard && document.contains(dialogSourceCard) ? dialogSourceCard : null;
+  const DURATION = 520;
+
+  dialogStaggerTargets(dialog).reverse().forEach((el, index) => {
+    el.animate(
+      [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translate3d(0, 10px, 0)" }],
+      { duration: 220, delay: index * 18, easing: "ease-in", fill: "forwards" }
+    );
+  });
+
+  const cardMedia = card && $(".product-card__media", card);
+  const back = cardMedia && cardMedia.getBoundingClientRect();
+  const visible = back && back.width && back.bottom > 0 && back.top < window.innerHeight;
+  if (visible && media) {
+    const from = media.getBoundingClientRect();
+    const flight = makeDialogGhost(dialog, card);
+    if (flight) {
+      media.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" });
+      flight.ghost.animate(
+        [
+          { ...rectKeyframe(from, 22), opacity: 1 },
+          { ...rectKeyframe(back, 10), opacity: 1 }
+        ],
+        { duration: DURATION, delay: 60, easing: DIALOG_EASE, fill: "forwards" }
+      );
+    }
+  }
+
+  panel.animate(
+    [
+      { opacity: 1, transform: "none", clipPath: "inset(0 0 0 0 round 32px)" },
+      { opacity: 0, transform: "translateY(18px) scale(0.96)", clipPath: "inset(4% 6% 4% 6% round 40px)" }
+    ],
+    { duration: 360, delay: 60, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" }
+  );
+
+  dialogCloseTimer = window.setTimeout(finishDialogClose, (visible ? DURATION + 60 : 420));
 }
 
 function applyProductToDesign(product, colorId, asCatalog) {
@@ -10815,6 +12746,97 @@ function populateContactInfo() {
       `<a class="social-link" href="${escapeHTML(item.href)}" target="_blank" rel="noopener">${escapeHTML(item.label)}</a>`
     )).join("");
   }
+
+  /* Chân trang dùng chung nguồn thông tin liên hệ */
+  const footerPhone = $("#footerPhone");
+  const footerEmail = $("#footerEmail");
+  const footerHours = $("#footerHours");
+  const footerAddress = $("#footerAddress");
+  const footerSocials = $("#footerSocials");
+  if (footerPhone) {
+    footerPhone.textContent = CONTACT_INFO.phone;
+    footerPhone.href = `tel:${CONTACT_INFO.phone.replace(/[^\d+]/g, "")}`;
+  }
+  if (footerEmail) {
+    footerEmail.textContent = CONTACT_INFO.email;
+    footerEmail.href = `mailto:${CONTACT_INFO.email}`;
+  }
+  if (footerHours) footerHours.textContent = CONTACT_INFO.hours;
+  if (footerAddress) footerAddress.textContent = CONTACT_INFO.address;
+  if (footerSocials) {
+    footerSocials.innerHTML = (CONTACT_INFO.social || []).map((item) => (
+      `<li><a href="${escapeHTML(item.href)}" target="_blank" rel="noopener">${escapeHTML(item.label)}</a></li>`
+    )).join("");
+  }
+  const footerYear = $("#footerYear");
+  if (footerYear) footerYear.textContent = String(new Date().getFullYear());
+  initVisitStats();
+}
+
+/* Bộ đếm lượt truy cập ở chân trang — số liệu lấy từ server.ps1 (/api/visits) */
+function initVisitStats() {
+  const box = document.getElementById("visitStats");
+  if (!box) return;
+  if (location.protocol === "file:") { box.hidden = true; return; }
+
+  const makeId = () => (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : `v${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  let visitorId = "";
+  try {
+    visitorId = localStorage.getItem("tm_visitor_id") || "";
+    if (!/^[A-Za-z0-9-]{8,64}$/.test(visitorId)) {
+      visitorId = makeId();
+      localStorage.setItem("tm_visitor_id", visitorId);
+    }
+  } catch (_) { visitorId = makeId(); }
+
+  let needHit = true;
+  try { needHit = !sessionStorage.getItem("tm_visit_counted"); } catch (_) {}
+
+  const numberFmt = new Intl.NumberFormat("vi-VN");
+  const fields = {};
+  box.querySelectorAll("[data-visit]").forEach((el) => { fields[el.dataset.visit] = el; });
+
+  const render = (data) => {
+    ["online", "today", "week", "month", "prevMonth", "total"].forEach((key) => {
+      if (fields[key] && Number.isFinite(Number(data[key]))) fields[key].textContent = numberFmt.format(Number(data[key]));
+    });
+    if (fields.since && /^\d{4}-\d{2}-\d{2}$/.test(data.since || "")) {
+      const [y, m, d] = data.since.split("-");
+      fields.since.textContent = `${d}/${m}/${y}`;
+    }
+  };
+
+  let busy = false;
+  const ping = async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      const res = await fetch("/api/visits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: visitorId, hit: needHit }),
+        cache: "no-store"
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !data.ok) return;
+      if (needHit) {
+        needHit = false;
+        try { sessionStorage.setItem("tm_visit_counted", "1"); } catch (_) {}
+      }
+      render(data);
+    } catch (_) {
+      /* Mở bằng server tĩnh không có API: giữ dấu — */
+    } finally {
+      busy = false;
+    }
+  };
+
+  ping();
+  setInterval(() => { if (document.visibilityState === "visible") ping(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") ping(); });
 }
 
 function initFaq() {
@@ -12141,11 +14163,13 @@ function initShowcase() {
   let timer = null;
   let paused = false;
   let pointerStartX = null;
+  let revealed = false;
 
   const render = () => {
     track.style.transform = `translate3d(-${index * 100}%, 0, 0)`;
     slides.forEach((slide, slideIndex) => {
       const active = slideIndex === index;
+      slide.classList.toggle("is-active", active && revealed);
       slide.setAttribute("aria-hidden", String(!active));
       slide.tabIndex = active ? 0 : -1;
     });
@@ -12226,7 +14250,13 @@ function initShowcase() {
     }
   });
 
+  /* Bật hiệu ứng chữ vào: chờ một nhịp để trạng thái ẩn ban đầu được vẽ trước */
+  track.closest(".showcase")?.classList.add("is-armed");
   render();
+  window.setTimeout(() => {
+    revealed = true;
+    render();
+  }, 80);
   schedule();
 }
 
@@ -12273,7 +14303,11 @@ function initNeedsRotation() {
 
   const schedule = () => {
     window.clearInterval(timer);
-    if (reduced.matches || paused) return;
+    /* Vòng đếm giờ quanh nút số: tắt rồi bật lại để chạy lại từ đầu cùng nhịp với timer */
+    stage.classList.remove("is-timing");
+    if (reduced.matches || paused || document.hidden) return;
+    void stage.offsetWidth;
+    stage.classList.add("is-timing");
     timer = window.setInterval(() => activate(index + 1), DURATION);
   };
 
@@ -12304,6 +14338,7 @@ function initNeedsRotation() {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       window.clearInterval(timer);
+      stage.classList.remove("is-timing");
     } else {
       schedule();
     }
@@ -12475,47 +14510,499 @@ function initChatWidget() {
   const panel = $("#chatPanel");
   const toggle = $("#chatToggle");
   const close = $("#chatClose");
+  const clearBtn = $("#chatClear");
+  const statusEl = $("#chatStatusText");
   const messages = $("#chatMessages");
+  const quickWrap = $("#chatQuickActions");
   const form = $("#chatForm");
   const input = $("#chatInput");
+  const sendBtn = $("#chatSend") || form?.querySelector(".chat-panel__send");
   if (!widget || !panel || !toggle || !messages || !form || !input) return;
 
-  const addMessage = (text, role) => {
-    const bubble = document.createElement("div");
-    bubble.className = `chat-message${role === "user" ? " chat-message--user" : ""}`;
-    bubble.textContent = text;
-    messages.appendChild(bubble);
+  const STORAGE_KEY = "tocmay.chat.history.v1";
+  const WELCOME_TEXT = "Chào bạn, mình là trợ lý Tóc Mây. Bạn muốn hỏi về kiểu tóc, màu tóc hay giao hàng?";
+  const MAX_HISTORY = 10;
+
+  let history = [];
+  let isBusy = false;
+  let aiStatus = { checked: false, running: false, loaded: false };
+
+  const formatChatPrice = (amount) => {
+    const num = Number(amount || 0);
+    return `${new Intl.NumberFormat("vi-VN").format(num)}đ`;
+  };
+
+  const scrollBottom = () => {
     messages.scrollTop = messages.scrollHeight;
   };
 
-  const sendMessage = (value) => {
-    const text = String(value || "").trim();
-    if (!text) return;
-    addMessage(text, "user");
-    input.value = "";
-    window.setTimeout(() => addMessage(chatBotReply(text), "bot"), canAnimate() ? 260 : 0);
+  const saveHistory = () => {
+    try {
+      const trimmed = history.slice(-MAX_HISTORY);
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+    } catch {}
   };
 
-  if (!messages.children.length) {
-    addMessage("Chào bạn, mình là trợ lý Tóc Mây. Bạn muốn hỏi về kiểu tóc, màu tóc hay giao hàng?", "bot");
+  const loadHistory = () => {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string").slice(-MAX_HISTORY);
+    } catch {
+      return [];
+    }
+  };
+
+  const setBusy = (busy) => {
+    isBusy = busy;
+    input.disabled = busy;
+    if (sendBtn) sendBtn.disabled = busy;
+    quickWrap?.querySelectorAll(".chat-quick").forEach((btn) => {
+      btn.disabled = busy;
+    });
+  };
+
+  const appendEnrichments = (bubble, productIds, actions, note) => {
+    if (Array.isArray(productIds) && productIds.length && typeof PRODUCTS !== "undefined") {
+      const cardsWrap = document.createElement("div");
+      cardsWrap.className = "chat-cards";
+      let added = 0;
+      productIds.forEach((pid) => {
+        const prod = PRODUCTS.find((p) => p.id === pid);
+        if (!prod) return;
+        const card = document.createElement("div");
+        card.className = "chat-card";
+
+        const img = document.createElement("img");
+        img.className = "chat-card__img";
+        img.src = prod.image || "";
+        img.alt = prod.name || "";
+        img.loading = "lazy";
+
+        const info = document.createElement("div");
+        info.className = "chat-card__info";
+        const nameEl = document.createElement("span");
+        nameEl.className = "chat-card__name";
+        nameEl.textContent = prod.name || "";
+        const priceEl = document.createElement("span");
+        priceEl.className = "chat-card__price";
+        priceEl.textContent = formatChatPrice(prod.price);
+        info.appendChild(nameEl);
+        info.appendChild(priceEl);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chat-card__btn";
+        btn.textContent = "Xem";
+        btn.addEventListener("click", () => {
+          if (typeof openProductDialog === "function") {
+            openProductDialog(prod.id);
+          }
+        });
+
+        card.appendChild(img);
+        card.appendChild(info);
+        card.appendChild(btn);
+        cardsWrap.appendChild(card);
+        added++;
+      });
+      if (added > 0) bubble.appendChild(cardsWrap);
+    }
+
+    if (Array.isArray(actions) && actions.length) {
+      const actWrap = document.createElement("div");
+      actWrap.className = "chat-actions";
+      actions.forEach((act) => {
+        if (!act || !act.label || !act.route) return;
+        const link = document.createElement("a");
+        link.className = "chat-action-btn";
+        link.href = act.route;
+        link.textContent = act.label;
+        actWrap.appendChild(link);
+      });
+      if (actWrap.children.length) bubble.appendChild(actWrap);
+    }
+
+    if (note) {
+      const noteEl = document.createElement("div");
+      noteEl.className = "chat-message__note";
+      noteEl.textContent = note;
+      bubble.appendChild(noteEl);
+    }
+  };
+
+  const addMessage = (text, role, opts = {}) => {
+    const bubble = document.createElement("div");
+    bubble.className = `chat-message${role === "user" ? " chat-message--user" : ""}`;
+    const textEl = document.createElement("div");
+    textEl.className = "chat-message__text";
+    textEl.textContent = text;
+    bubble.appendChild(textEl);
+    if (role !== "user") {
+      appendEnrichments(bubble, opts.productIds, opts.actions, opts.note);
+    }
+    messages.appendChild(bubble);
+    scrollBottom();
+    return { bubble, textEl };
+  };
+
+  const addTypingIndicator = (label) => {
+    const bubble = document.createElement("div");
+    bubble.className = "chat-message chat-message--typing";
+    const dots = document.createElement("span");
+    dots.className = "chat-typing-dots";
+    dots.setAttribute("aria-hidden", "true");
+    dots.appendChild(document.createElement("span"));
+    dots.appendChild(document.createElement("span"));
+    dots.appendChild(document.createElement("span"));
+    const txt = document.createElement("span");
+    txt.textContent = label || "Đang soạn câu trả lời…";
+    bubble.appendChild(dots);
+    bubble.appendChild(txt);
+    messages.appendChild(bubble);
+    scrollBottom();
+    return { bubble, labelEl: txt };
+  };
+
+  const renderAllMessages = () => {
+    messages.textContent = "";
+    addMessage(WELCOME_TEXT, "bot");
+    history.forEach((item) => {
+      addMessage(item.content, item.role === "user" ? "user" : "bot", {
+        productIds: item.productIds,
+        actions: item.actions,
+        note: item.note
+      });
+    });
+  };
+
+  const checkAiStatus = async () => {
+    if (window.location.protocol === "file:") {
+      aiStatus = { checked: true, running: false, loaded: false };
+      if (statusEl) statusEl.textContent = "Chế độ trả lời nhanh (mở qua server để dùng AI)";
+      return;
+    }
+    try {
+      const resp = await fetch("/api/chat/status", { cache: "no-store" });
+      if (!resp.ok) throw new Error("status");
+      const data = await resp.json();
+      aiStatus = {
+        checked: true,
+        running: Boolean(data.ollamaRunning && data.modelInstalled),
+        loaded: Boolean(data.modelLoaded)
+      };
+      if (statusEl) {
+        if (aiStatus.running) {
+          statusEl.textContent = aiStatus.loaded
+            ? "Trợ lý AI sẵn sàng · Hỏi về kiểu tóc, giá, giao hàng"
+            : "Trợ lý AI sẵn sàng (câu đầu sẽ khởi động model vài giây)";
+        } else {
+          statusEl.textContent = "Chế độ trả lời nhanh (AI local chưa bật)";
+        }
+      }
+    } catch {
+      aiStatus = { checked: true, running: false, loaded: false };
+      if (statusEl) statusEl.textContent = "Chế độ trả lời nhanh (AI local chưa bật)";
+    }
+  };
+
+  const replyWithFallback = (userText, reasonNote) => {
+    const reply = chatBotReply(userText);
+    const note = reasonNote || "Đang dùng chế độ trả lời nhanh (AI local chưa bật).";
+    addMessage(reply, "bot", { note });
+    history.push({ role: "assistant", content: reply, note });
+    saveHistory();
+  };
+
+  const sendMessage = async (value) => {
+    const text = String(value || "").trim();
+    if (!text || isBusy) return;
+
+    addMessage(text, "user");
+    input.value = "";
+    history.push({ role: "user", content: text });
+    if (history.length > MAX_HISTORY) history = history.slice(-MAX_HISTORY);
+    saveHistory();
+
+    if (window.location.protocol === "file:") {
+      window.setTimeout(() => replyWithFallback(text), canAnimate() ? 220 : 0);
+      return;
+    }
+
+    setBusy(true);
+    const waitLabel = (aiStatus.running && !aiStatus.loaded)
+      ? "Đang khởi động model AI, bạn đợi chút nhé…"
+      : "Đang soạn câu trả lời…";
+    const typing = addTypingIndicator(waitLabel);
+
+    const payloadMessages = history.slice(-MAX_HISTORY).map((m) => ({
+      role: m.role,
+      content: m.content
+    }));
+
+    try {
+      const resp = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: payloadMessages,
+          page: window.location.hash || "#/ve-tui-minh",
+          stream: true
+        })
+      });
+
+      if (resp.status === 429) {
+        let msg = "Bạn gửi tin nhắn hơi nhanh, vui lòng đợi một lát rồi thử lại nhé.";
+        try {
+          const errData = await resp.json();
+          if (errData?.error) msg = errData.error;
+        } catch {}
+        typing.bubble.remove();
+        addMessage(msg, "bot");
+        history.push({ role: "assistant", content: msg });
+        saveHistory();
+        return;
+      }
+
+      if (!resp.ok) {
+        typing.bubble.remove();
+        aiStatus.running = false;
+        aiStatus.loaded = false;
+        if (statusEl) statusEl.textContent = "Chế độ trả lời nhanh (AI local chưa bật)";
+        replyWithFallback(text);
+        return;
+      }
+
+      const contentType = resp.headers.get("content-type") || "";
+      if (contentType.includes("application/x-ndjson") && resp.body) {
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+        let streamedText = "";
+        let botMsg = null;
+        let finalProductIds = [];
+        let finalActions = [];
+
+        while (true) {
+          const { value: chunk, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(chunk, { stream: true });
+          let nlIdx;
+          while ((nlIdx = buffer.indexOf("\n")) >= 0) {
+            const line = buffer.slice(0, nlIdx).trim();
+            buffer = buffer.slice(nlIdx + 1);
+            if (!line) continue;
+            let ev = null;
+            try { ev = JSON.parse(line); } catch { continue; }
+            if (ev.type === "token" && typeof ev.text === "string") {
+              if (!botMsg) {
+                typing.bubble.remove();
+                botMsg = addMessage("", "bot");
+              }
+              streamedText += ev.text;
+              botMsg.textEl.textContent = streamedText;
+              scrollBottom();
+            } else if (ev.type === "done") {
+              if (typeof ev.reply === "string" && ev.reply.trim()) {
+                streamedText = ev.reply.trim();
+              }
+              finalProductIds = Array.isArray(ev.productIds) ? ev.productIds : [];
+              finalActions = Array.isArray(ev.actions) ? ev.actions : [];
+            }
+          }
+        }
+
+        if (!botMsg) {
+          typing.bubble.remove();
+          if (streamedText.trim()) {
+            botMsg = addMessage(streamedText.trim(), "bot");
+          } else {
+            replyWithFallback(text);
+            return;
+          }
+        } else {
+          botMsg.textEl.textContent = streamedText.trim();
+        }
+
+        appendEnrichments(botMsg.bubble, finalProductIds, finalActions, "");
+        scrollBottom();
+        aiStatus.running = true;
+        aiStatus.loaded = true;
+        if (statusEl) statusEl.textContent = "Trợ lý AI sẵn sàng · Hỏi về kiểu tóc, giá, giao hàng";
+        history.push({
+          role: "assistant",
+          content: streamedText.trim(),
+          productIds: finalProductIds,
+          actions: finalActions
+        });
+        saveHistory();
+      } else {
+        const data = await resp.json();
+        typing.bubble.remove();
+        if (data?.ok && data.reply) {
+          aiStatus.running = true;
+          aiStatus.loaded = true;
+          addMessage(data.reply, "bot", {
+            productIds: data.productIds,
+            actions: data.actions
+          });
+          history.push({
+            role: "assistant",
+            content: data.reply,
+            productIds: data.productIds || [],
+            actions: data.actions || []
+          });
+          saveHistory();
+        } else {
+          replyWithFallback(text);
+        }
+      }
+    } catch {
+      typing.bubble.remove();
+      aiStatus.running = false;
+      aiStatus.loaded = false;
+      replyWithFallback(text);
+    } finally {
+      setBusy(false);
+      if (!panel.hidden) {
+        window.setTimeout(() => input.focus({ preventScroll: true }), 40);
+      }
+    }
+  };
+
+  history = loadHistory();
+  renderAllMessages();
+
+  /* Tùy chỉnh kích cỡ khung chat: kéo góc trên-trái hoặc bấm nút phóng to/thu nhỏ */
+  const SIZE_KEY = "tocmay.chat.size.v1";
+  const expandBtn = $("#chatExpand");
+  const resizer = $("#chatResizer");
+  const EXPAND_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+  const SHRINK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>';
+
+  const getBounds = () => ({
+    minW: 300,
+    maxW: Math.max(320, Math.min(760, window.innerWidth - 28)),
+    minH: 360,
+    maxH: Math.max(380, Math.min(820, window.innerHeight - 104))
+  });
+
+  const applyPanelSize = (w, h, persist = false) => {
+    const b = getBounds();
+    const cw = Math.round(Math.max(b.minW, Math.min(b.maxW, w)));
+    const ch = Math.round(Math.max(b.minH, Math.min(b.maxH, h)));
+    panel.style.width = `${cw}px`;
+    panel.style.height = `${ch}px`;
+    const isWide = cw >= 450;
+    panel.classList.toggle("is-wide", isWide);
+    if (expandBtn) {
+      expandBtn.innerHTML = isWide ? SHRINK_SVG : EXPAND_SVG;
+      const lbl = isWide ? "Thu nhỏ khung chat" : "Phóng to khung chat";
+      expandBtn.title = lbl;
+      expandBtn.setAttribute("aria-label", lbl);
+    }
+    if (persist) {
+      try { localStorage.setItem(SIZE_KEY, JSON.stringify({ w: cw, h: ch })); } catch {}
+    }
+  };
+
+  const restorePanelSize = () => {
+    if (window.innerWidth <= 540) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(SIZE_KEY) || "null");
+      if (saved && Number.isFinite(saved.w) && Number.isFinite(saved.h)) {
+        applyPanelSize(saved.w, saved.h, false);
+      }
+    } catch {}
+  };
+  restorePanelSize();
+
+  expandBtn?.addEventListener("click", () => {
+    const isCurrentlyWide = panel.classList.contains("is-wide");
+    if (isCurrentlyWide) {
+      applyPanelSize(370, 540, true);
+    } else {
+      applyPanelSize(560, 680, true);
+    }
+    scrollBottom();
+  });
+
+  if (resizer) {
+    let dragState = null;
+    resizer.addEventListener("pointerdown", (event) => {
+      if (window.innerWidth <= 540) return;
+      event.preventDefault();
+      const rect = panel.getBoundingClientRect();
+      dragState = {
+        id: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        startW: rect.width,
+        startH: rect.height
+      };
+      panel.classList.add("is-resizing");
+      resizer.setPointerCapture(event.pointerId);
+    });
+    resizer.addEventListener("pointermove", (event) => {
+      if (!dragState || event.pointerId !== dragState.id) return;
+      const nextW = dragState.startW + (dragState.startX - event.clientX);
+      const nextH = dragState.startH + (dragState.startY - event.clientY);
+      applyPanelSize(nextW, nextH, false);
+    });
+    const endDrag = (event) => {
+      if (!dragState || event.pointerId !== dragState.id) return;
+      const rect = panel.getBoundingClientRect();
+      applyPanelSize(rect.width, rect.height, true);
+      panel.classList.remove("is-resizing");
+      try { resizer.releasePointerCapture(event.pointerId); } catch {}
+      dragState = null;
+    };
+    resizer.addEventListener("pointerup", endDrag);
+    resizer.addEventListener("pointercancel", endDrag);
   }
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth <= 540) {
+      panel.style.width = "";
+      panel.style.height = "";
+      panel.classList.remove("is-wide");
+      return;
+    }
+    if (panel.style.width && panel.style.height) {
+      applyPanelSize(parseFloat(panel.style.width), parseFloat(panel.style.height), false);
+    }
+  });
 
   const setOpen = (open) => {
     panel.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? "Đóng khung chat" : "Mở khung chat tư vấn");
-    if (open) window.setTimeout(() => input.focus({ preventScroll: true }), 80);
+    if (open) {
+      restorePanelSize();
+      scrollBottom();
+      if (!aiStatus.checked) checkAiStatus();
+      window.setTimeout(() => input.focus({ preventScroll: true }), 80);
+    }
   };
 
   toggle.addEventListener("click", () => setOpen(panel.hidden));
   close?.addEventListener("click", () => setOpen(false));
+  clearBtn?.addEventListener("click", () => {
+    if (isBusy) return;
+    history = [];
+    try { sessionStorage.removeItem(STORAGE_KEY); } catch {}
+    renderAllMessages();
+    input.focus({ preventScroll: true });
+  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     sendMessage(input.value);
   });
-  $("#chatQuickActions")?.addEventListener("click", (event) => {
+  quickWrap?.addEventListener("click", (event) => {
     const button = event.target.closest("[data-chat-question]");
-    if (button) sendMessage(button.dataset.chatQuestion);
+    if (button && !isBusy) sendMessage(button.dataset.chatQuestion);
   });
   panel.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
@@ -12673,7 +15160,7 @@ function initEvents() {
       }
 
       const card = event.target.closest("[data-product-id]");
-      if (card) openProductDialog(card.dataset.productId);
+      if (card) openProductDialog(card.dataset.productId, card.closest(".product-card"));
     });
   });
 
@@ -12709,6 +15196,12 @@ function initEvents() {
 
   $("#productDialog")?.addEventListener("click", (event) => {
     if (event.target === $("#productDialog")) closeProductDialog();
+  });
+
+  /* Phím Esc: đóng có hiệu ứng thay vì tắt phụt */
+  $("#productDialog")?.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeProductDialog();
   });
 
   $("#productDialog")?.addEventListener("close", () => {
@@ -12795,21 +15288,21 @@ function initEvents() {
    PHÒNG THỬ TÓC AI — HUGGING FACE SPACES (CÁCH A: TỰ ĐỘNG DỰ PHÒNG)
    ============================================================ */
 const TRYON_PRODUCT_PROMPTS = {
-  "wig-01": "long voluminous Korean mermaid S-wave women's hairstyle cascading past the chest to mid-torso, with defined soft rippling waves from ear level downward flowing over both shoulders, airy wispy see-through full bangs grazing the eyebrows and longer tapered cheek-framing side tendrils, natural hair only with no hair clips or accessories",
-  "wig-02": "long sleek straight heavily-layered Korean hush-cut women's hairstyle reaching below the bust, featuring feathered face-framing layers cascading from cheekbones to chest with wispy tapered ends curving softly inward, paired with straight airy wispy see-through full bangs skimming the eyebrows and neat sides tucked around the ears",
-  "wig-03": "extra-long voluminous glossy loose big S-wave goddess-wave women's hairstyle cascading past the chest down toward the waist, crisp center parting with no front bangs, soft swept-out curtain-like waves framing the cheekbones and lush glamorous bouncy waves draping symmetrically over both shoulders",
-  "wig-04": "collarbone-length layered Korean bob women's hairstyle with light airy volume at the crown, natural center parting with no front bangs, feathery curtain face-framing layers hugging the cheekbones and jawline, and tapered wispy ends curving gently around the neck with subtle outward-flicked tips",
-  "wig-05": "long ultra-sleek pin-straight glossy women's hairstyle falling past the chest, silky straight texture with zero waves or curls, delicate thin airy see-through Korean wispy bangs across the forehead and slim cheek-framing side strands while the remaining hair drapes smoothly past the ears and shoulders",
-  "wig-07": "chin-to-neck-length Korean outward-flipped bob women's hairstyle with smooth natural volume around the crown and cheeks, clearly flared wispy feathered ends flipping outward at the jawline and nape, paired with airy wispy see-through full bangs across the forehead and delicate side locks framing the cheeks",
-  "wig-08": "short Korean two-block layered men's hairstyle with rounded airy volume on top, soft feathered textured layers brushed lightly forward from a subtle off-center crown part, thin airy see-through wispy fringe skimming the eyebrows, and clean neatly tapered sides above the ears",
-  "wig-09": "short fluffy Korean curly perm men's hairstyle with full natural coverage, bouncy defined medium-tight S-curls and textured curly locks piled with airy volume across the crown, soft curly fringe tendrils dipping lightly onto the upper forehead above the eyebrows, and neatly cropped tapered sides and nape",
-  "wig-10": "short stylish Korean 6:4 side-parted wavy men's hairstyle with lifted airy root volume swept back and upward off an open forehead (no full bangs), soft sculpted S-waves flowing back over the temples, and clean neatly tapered sides around the ears and nape"
+  "wig-01": "long hair falling over both shoulders to mid-chest, soft natural mermaid S-waves from ear level down, airy see-through wispy bangs grazing the eyebrows, longer face-framing strands at the cheeks, natural hair only with no clips or accessories",
+  "wig-02": "very long straight hair falling over both shoulders and down past the chest, soft face-framing layers from the cheekbones down with wispy tapered ends, airy see-through wispy bangs skimming the eyebrows",
+  "wig-03": "extra-long hair falling over both shoulders past the chest toward the waist, loose big soft S-waves, center parting with no bangs, curtain-like waves framing the cheekbones and draping evenly over both shoulders",
+  "wig-04": "collarbone-length layered bob, center parting with no bangs, curtain face-framing layers along the cheekbones and jawline, soft natural body, wispy ends curving gently around the neck with slightly flicked-out tips",
+  "wig-05": "long straight hair falling past the shoulders to the chest, smooth straight texture with no waves or curls, thin airy see-through wispy bangs across the forehead, slim face-framing strands at the cheeks, the rest hanging naturally over the shoulders and down the back",
+  "wig-07": "chin-to-neck-length bob ending at the jawline, ends flipping outward at the jaw and nape, soft natural body around the cheeks, airy see-through full bangs across the forehead, light side locks framing the cheeks",
+  "wig-08": "short men's two-block layered haircut, soft textured layers on top brushed lightly forward from a slight off-center part, thin see-through fringe skimming the eyebrows, short neatly tapered sides above the ears",
+  "wig-09": "short men's curly perm, defined medium-tight S-curls with natural body on top, soft curly fringe on the upper forehead above the eyebrows, short tapered sides and nape",
+  "wig-10": "short men's 6:4 side-parted wavy haircut swept back and up off an open forehead with no bangs, soft S-waves flowing back over the temples, short neatly tapered sides around the ears and nape"
 };
 
 const TRYON_COLOR_PROMPTS = {
   black: "deep natural jet black",
   brownDark: "rich dark espresso chocolate brown",
-  chestnut: "medium warm chestnut caramel-brown",
+  chestnut: "medium natural chestnut brown, not red or orange",
   honey: "bright warm golden honey-blonde light brown",
   silver: "cool smoky silver-ash grey",
   wine: "vivid deep burgundy wine-red",
@@ -12819,9 +15312,9 @@ const TRYON_COLOR_PROMPTS = {
 
 const TRYON_VARIATION_HINTS = [
   "",
-  "Style the parting and soft face-framing strands slightly differently for a fresh natural look.",
-  "Add subtle airy volume at the crown and slightly softer natural stray hairs around the hairline.",
-  "Make the hair flow naturally over the shoulders with realistic studio-soft lighting reflections."
+  "Style the parting and face-framing strands slightly differently for a fresh natural look.",
+  "Let a few natural stray hairs fall around the hairline and outer silhouette.",
+  "Let the hair fall naturally over the shoulders, lit exactly like the rest of the photo."
 ];
 
 const tryonState = {
@@ -13758,12 +16251,571 @@ function initTryOn() {
   renderTryOnProducts();
 }
 
+/* ============================================================
+   HIỆU ỨNG ĐỘNG BỔ SUNG
+   ============================================================ */
+
+/* Thanh tiến độ cuộn ở đầu trang */
+function initScrollProgress() {
+  const bar = $("#scrollProgress");
+  if (!bar) return;
+  let frame = 0;
+
+  const update = () => {
+    frame = 0;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    bar.style.transform = `scaleX(${progress.toFixed(4)})`;
+  };
+  const request = () => { if (!frame) frame = requestAnimationFrame(update); };
+
+  window.addEventListener("scroll", request, { passive: true });
+  window.addEventListener("resize", request);
+  window.addEventListener("hashchange", () => window.setTimeout(request, 80));
+  update();
+}
+
+/* Nút: hút nhẹ về phía con trỏ (chuột) và gợn sóng khi bấm */
+function initButtonEffects() {
+  const MAGNET = ".btn--primary, .btn--xl, .nav-cta, .showcase-link";
+  const RIPPLE = ".btn, .nav-cta, .newsletter__submit";
+  const isDisabled = (el) => el.disabled || el.getAttribute("aria-disabled") === "true";
+
+  /* Gợn sóng */
+  document.addEventListener("pointerdown", (event) => {
+    if (!canAnimate() || event.button > 0) return;
+    const host = event.target.closest?.(RIPPLE);
+    if (!host || isDisabled(host)) return;
+
+    if (!host.dataset.fxRipple) {
+      host.dataset.fxRipple = "1";
+      if (getComputedStyle(host).position === "static") host.style.position = "relative";
+      host.style.overflow = "hidden";
+    }
+
+    const rect = host.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const size = Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y)) * 2;
+
+    const ripple = document.createElement("span");
+    ripple.className = "fx-ripple";
+    ripple.style.width = ripple.style.height = `${size}px`;
+    ripple.style.left = `${x - size / 2}px`;
+    ripple.style.top = `${y - size / 2}px`;
+    ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+    host.append(ripple);
+  });
+
+  /* Hút theo chuột: chỉ khi có chuột thật và người dùng không tắt chuyển động */
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+  const STRENGTH = 0.28;
+  const MAX_SHIFT = 12;
+  const items = new Map();
+  let frame = 0;
+
+  const tick = () => {
+    frame = 0;
+    let busy = false;
+    items.forEach((s, el) => {
+      s.x += (s.tx - s.x) * 0.2;
+      s.y += (s.ty - s.y) * 0.2;
+      const settled = Math.abs(s.tx - s.x) < 0.05 && Math.abs(s.ty - s.y) < 0.05;
+      if (settled && s.tx === 0 && s.ty === 0) {
+        el.style.translate = "";
+        items.delete(el);
+        return;
+      }
+      el.style.translate = `${s.x.toFixed(2)}px ${s.y.toFixed(2)}px`;
+      if (!settled) busy = true;
+    });
+    if (busy) frame = requestAnimationFrame(tick);
+  };
+  const start = () => { if (!frame) frame = requestAnimationFrame(tick); };
+  const releaseAll = (except) => {
+    items.forEach((s, el) => {
+      if (el === except) return;
+      s.tx = 0;
+      s.ty = 0;
+    });
+  };
+
+  document.addEventListener("pointermove", (event) => {
+    if (!canAnimate() || event.pointerType !== "mouse") return;
+    const el = event.target.closest?.(MAGNET);
+    if (!el || isDisabled(el)) {
+      if (items.size) { releaseAll(null); start(); }
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    const dx = event.clientX - (rect.left + rect.width / 2);
+    const dy = event.clientY - (rect.top + rect.height / 2);
+    const clamp = (v) => Math.max(-MAX_SHIFT, Math.min(MAX_SHIFT, v));
+    let s = items.get(el);
+    if (!s) {
+      s = { x: 0, y: 0, tx: 0, ty: 0 };
+      items.set(el, s);
+    }
+    /* rect đã gồm phần dịch hiện tại, nên bù lại để không bị dao động */
+    s.tx = clamp((dx + s.x) * STRENGTH);
+    s.ty = clamp((dy + s.y) * STRENGTH);
+    releaseAll(el);
+    start();
+  }, { passive: true });
+
+  document.documentElement.addEventListener("pointerleave", () => {
+    releaseAll(null);
+    start();
+  });
+}
+
+/* Bốn bước: đường nối vẽ dần theo vị trí cuộn, số sáng lên lần lượt */
+function initHowProgress() {
+  const grid = $(".how-grid");
+  if (!grid) return;
+  const cards = $$(".how-card", grid);
+  if (!cards.length) return;
+
+  const setCard = (card, fill) => {
+    if (card._fill === fill) return;
+    card._fill = fill;
+    card.style.setProperty("--fill", fill);
+    card.classList.toggle("is-lit", fill > 0.02);
+  };
+
+  if (!canAnimate()) {
+    cards.forEach((card) => setCard(card, 1));
+    return;
+  }
+
+  let frame = 0;
+  let columns = 4;
+  const measure = () => {
+    columns = Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(" ").length);
+  };
+
+  const update = () => {
+    frame = 0;
+    if (!grid.getClientRects().length) return;
+    const viewport = window.innerHeight;
+    const gridTop = grid.getBoundingClientRect().top;
+    cards.forEach((card, i) => {
+      /* offsetTop không bị ảnh hưởng bởi hiệu ứng reveal đang trượt */
+      const top = gridTop + card.offsetTop + 40;
+      const raw = (viewport * 0.86 - top) / (viewport * 0.22) - (i % columns) * 0.3;
+      setCard(card, Math.round(Math.min(1, Math.max(0, raw)) * 1000) / 1000);
+    });
+  };
+  const request = () => { if (!frame) frame = requestAnimationFrame(update); };
+
+  measure();
+  window.addEventListener("scroll", request, { passive: true });
+  window.addEventListener("resize", () => { measure(); request(); });
+  window.addEventListener("hashchange", () => window.setTimeout(request, 120));
+  update();
+}
+
+/* Thẻ mẫu tóc nghiêng 3D nhẹ theo chuột, ánh sáng chạy theo con trỏ */
+function initCardTilt() {
+  const grid = $("#featuredProductGrid");
+  if (!grid || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  const MAX_TILT = 7;
+
+  grid.addEventListener("pointermove", (event) => {
+    if (!canAnimate() || event.pointerType !== "mouse") return;
+    const card = event.target.closest?.(".product-card");
+    if (!card || !grid.contains(card)) return;
+    const rect = card.getBoundingClientRect();
+    const px = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    const py = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+    card.style.setProperty("--ry", `${((px - 0.5) * 2 * MAX_TILT).toFixed(2)}deg`);
+    card.style.setProperty("--rx", `${(-(py - 0.5) * 2 * MAX_TILT).toFixed(2)}deg`);
+    card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+    card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+    card.classList.add("is-tilting");
+  }, { passive: true });
+
+  grid.addEventListener("pointerout", (event) => {
+    const card = event.target.closest?.(".product-card");
+    if (!card || card.contains(event.relatedTarget)) return;
+    card.classList.remove("is-tilting");
+  });
+}
+
+/* Bài thơ: từng từ đậm dần theo vị trí cuộn, dòng đang đọc ánh sắc hồng,
+   sợi chỉ bên trái dài ra cùng một hạt sáng chạy theo dòng mới nhất */
+function initPoemFocus() {
+  const poem = $("#poem");
+  if (!poem || !canAnimate()) return;
+  const lines = $$(".poem__line", poem);
+  if (!lines.length) return;
+
+  /* Tách mỗi dòng thành các từ để mỗi từ tự tính độ đậm */
+  lines.forEach((line) => {
+    const words = line.textContent.trim().split(/\s+/);
+    line.setAttribute("aria-label", words.join(" "));
+    line.textContent = "";
+    line.style.setProperty("--wn", String(words.length));
+    words.forEach((word, index) => {
+      const span = document.createElement("span");
+      span.className = "poem__word";
+      span.setAttribute("aria-hidden", "true");
+      span.style.setProperty("--wi", String(index));
+      span.textContent = word;
+      line.append(span);
+      if (index < words.length - 1) line.append(document.createTextNode(" "));
+    });
+  });
+
+  poem.classList.add("is-live");
+  poem.closest(".poem-section")?.classList.add("is-live");
+
+  const state = lines.map(() => -1);
+  let lastBead = -1;
+  let frame = 0;
+
+  const update = () => {
+    frame = 0;
+    if (!poem.getClientRects().length) return;
+    const viewport = window.innerHeight;
+    const poemTop = poem.getBoundingClientRect().top;
+
+    /* Đọc toàn bộ vị trí trước, rồi mới ghi để tránh giật layout */
+    const rows = lines.map((line) => {
+      const rect = line.getBoundingClientRect();
+      return { line, mid: rect.top + rect.height / 2 };
+    });
+
+    const startAt = viewport * 0.86;
+    const finishAt = viewport * 0.6;
+    let lastStarted = -1;
+    let beadY = 0;
+
+    rows.forEach((row, index) => {
+      const progress = Math.min(1, Math.max(0, (startAt - row.mid) / (startAt - finishAt)));
+      const rounded = Math.round(progress * 500) / 500;
+      if (state[index] !== rounded) {
+        state[index] = rounded;
+        row.line.style.setProperty("--p", String(rounded));
+      }
+      if (rounded > 0.02) {
+        lastStarted = index;
+        beadY = row.mid - poemTop;
+      }
+    });
+
+    rows.forEach((row, index) => {
+      row.line.classList.toggle("is-current", index === lastStarted && row.mid > viewport * 0.25);
+    });
+
+    const bead = Math.round(beadY);
+    if (bead !== lastBead) {
+      lastBead = bead;
+      poem.style.setProperty("--bead", `${Math.max(0, bead)}px`);
+    }
+  };
+  const request = () => { if (!frame) frame = requestAnimationFrame(update); };
+
+  window.addEventListener("scroll", request, { passive: true });
+  window.addEventListener("resize", request);
+  window.addEventListener("hashchange", () => window.setTimeout(request, 120));
+  update();
+}
+
+/* Hoa rơi nhẹ ở phần "Bắt đầu" khi cuộn tới */
+function createPetal(colors, index) {
+  const petal = document.createElement("span");
+  petal.className = "petal";
+  petal.style.setProperty("--s", `${7 + Math.random() * 8}px`);
+  petal.style.setProperty("--c", colors[index % colors.length]);
+  return petal;
+}
+
+function initFinalPetals() {
+  const host = $("#finalPetals");
+  if (!host || !canAnimate() || !("IntersectionObserver" in window)) return;
+  const colors = ["var(--accent)", "var(--accent-soft)", "#F5D3BE"];
+  const MAX_PETALS = 12;
+  let timer = 0;
+  let count = 0;
+
+  const spawn = () => {
+    if (document.hidden || host.childElementCount >= MAX_PETALS) return;
+    const petal = createPetal(colors, count += 1);
+    petal.style.setProperty("--x", `${3 + Math.random() * 94}%`);
+    petal.style.setProperty("--dur", `${6.5 + Math.random() * 3.5}s`);
+    petal.style.setProperty("--drift", `${-60 + Math.random() * 120}px`);
+    petal.style.setProperty("--rot", `${140 + Math.random() * 320}deg`);
+    petal.addEventListener("animationend", () => petal.remove(), { once: true });
+    host.append(petal);
+  };
+
+  new IntersectionObserver(([entry]) => {
+    window.clearInterval(timer);
+    timer = 0;
+    if (!entry.isIntersecting) return;
+    spawn();
+    timer = window.setInterval(spawn, 900);
+  }, { threshold: 0.15 }).observe(host.closest(".final-cta") || host);
+}
+
+/* Ô đăng ký bản tin: kiểm tra email, lưu trên trình duyệt và rắc hoa khi thành công */
+const NEWSLETTER_KEY = "tocmay.newsletter";
+
+function burstPetals(container) {
+  if (!container || !canAnimate()) return;
+  const colors = ["var(--accent)", "var(--accent-soft)", "#F5D3BE"];
+  for (let i = 0; i < 24; i += 1) {
+    const petal = createPetal(colors, i);
+    petal.classList.add("petal--burst");
+    petal.style.setProperty("--x", `${35 + Math.random() * 30}%`);
+    petal.style.setProperty("--bx", `${-170 + Math.random() * 340}px`);
+    petal.style.setProperty("--by", `${-(70 + Math.random() * 170)}px`);
+    petal.style.setProperty("--rot", `${-260 + Math.random() * 520}deg`);
+    petal.style.setProperty("--dur", `${1.1 + Math.random() * 0.9}s`);
+    petal.style.setProperty("--delay", `${Math.random() * 0.15}s`);
+    petal.addEventListener("animationend", () => petal.remove(), { once: true });
+    container.append(petal);
+  }
+}
+
+function initNewsletter() {
+  const form = $("#newsletterForm");
+  const input = $("#newsletterEmail");
+  const status = $("#newsletterStatus");
+  if (!form || !input || !status) return;
+  const burst = $(".newsletter__burst", form);
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  const setState = (kind, message) => {
+    form.classList.remove("is-error", "is-success");
+    if (kind) {
+      void form.offsetWidth; /* chạy lại hiệu ứng rung nếu lỗi lặp lại */
+      form.classList.add(kind === "error" ? "is-error" : "is-success");
+    }
+    status.textContent = message;
+    input.setAttribute("aria-invalid", String(kind === "error"));
+  };
+
+  input.addEventListener("input", () => {
+    if (form.classList.contains("is-error")) setState("", "");
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const email = input.value.trim().toLowerCase();
+
+    if (!email) {
+      setState("error", "Bạn nhập email giúp tụi mình nhé.");
+      input.focus();
+      return;
+    }
+    if (!emailPattern.test(email)) {
+      setState("error", "Email chưa đúng định dạng, ví dụ: ten@gmail.com.");
+      input.focus();
+      return;
+    }
+
+    let list = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(NEWSLETTER_KEY) || "[]");
+      if (Array.isArray(parsed)) list = parsed;
+    } catch (error) {
+      list = [];
+    }
+
+    if (list.some((item) => item && item.email === email)) {
+      setState("success", "Email này đã đăng ký rồi, cảm ơn bạn!");
+      return;
+    }
+
+    list.push({ email, at: new Date().toISOString() });
+    try {
+      localStorage.setItem(NEWSLETTER_KEY, JSON.stringify(list));
+    } catch (error) {
+      /* Không lưu được: vẫn báo thành công để không làm khách bối rối. */
+    }
+
+    input.value = "";
+    setState("success", "Cảm ơn bạn! Tụi mình đã ghi nhận email của bạn.");
+    burstPetals(burst);
+  });
+}
+
+/* Tiêu đề các mục trang chủ: tách thành từng chữ, hiện lần lượt từ mờ sang rõ khi cuộn tới.
+   Phần <em> giữ nguyên một khối để không làm hỏng hiệu ứng ánh chữ. */
+function initTitleWords() {
+  if (!canAnimate() || !("IntersectionObserver" in window)) return;
+  const titles = $$("#route-about .section-title:not(.reveal)");
+  if (!titles.length) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-words-in");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.35 });
+
+  titles.forEach((title) => {
+    let wordIndex = 0;
+    Array.from(title.childNodes).forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const fragment = document.createDocumentFragment();
+        node.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            fragment.append(part);
+            return;
+          }
+          const word = document.createElement("span");
+          word.className = "title-word";
+          word.style.setProperty("--wi", wordIndex++);
+          word.textContent = part;
+          fragment.append(word);
+        });
+        node.replaceWith(fragment);
+      } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName !== "BR") {
+        node.classList.add("title-word", "title-word--em");
+        node.style.setProperty("--wi", wordIndex++);
+      }
+    });
+    title.classList.add("has-words");
+    observer.observe(title);
+  });
+}
+
+/* Chữ chạy ngẫu nhiên rồi dừng đúng nội dung (dùng cho nhãn "01 / CHĂM SÓC") */
+function scrambleText(element, delay = 0) {
+  const finalText = element.textContent;
+  const pool = "ABCDEGHIKLMNOPQRSTUVXY0123456789";
+  const STEPS = 16;
+  element.setAttribute("aria-label", finalText);
+  window.setTimeout(() => {
+    let step = 0;
+    const timer = window.setInterval(() => {
+      step += 1;
+      const settled = Math.floor((step / STEPS) * finalText.length);
+      element.textContent = Array.from(finalText).map((char, i) => (
+        i < settled || /[\s/]/.test(char) ? char : pool[Math.floor(Math.random() * pool.length)]
+      )).join("");
+      if (step >= STEPS) {
+        window.clearInterval(timer);
+        element.textContent = finalText;
+        element.removeAttribute("aria-label");
+      }
+    }, 45);
+  }, delay);
+}
+
+/* Thẻ mẹo nhỏ: trượt lên lần lượt, nhãn số chạy chữ khi cuộn tới */
+function initJournalCards() {
+  const grid = $(".journal-grid");
+  if (!grid || !canAnimate() || !("IntersectionObserver" in window)) return;
+  grid.classList.add("is-armed");
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      grid.classList.add("is-in");
+      $$(".journal-card__index", grid).forEach((label, i) => scrambleText(label, 180 + i * 140));
+      observer.disconnect();
+    });
+  }, { threshold: 0.25 });
+  observer.observe(grid);
+}
+
+/* Nút lên đầu trang: hiện sau khi cuộn quá một màn hình, viền tròn chạy theo tiến độ cuộn */
+function initBackToTop() {
+  const button = document.createElement("button");
+  button.className = "to-top";
+  button.type = "button";
+  button.setAttribute("aria-label", "Lên đầu trang");
+  button.innerHTML = `
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="to-top__track" cx="24" cy="24" r="21"></circle>
+      <circle class="to-top__bar" cx="24" cy="24" r="21" pathLength="100"></circle>
+    </svg>
+    <b aria-hidden="true">↑</b>`;
+  document.body.append(button);
+
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = Math.min(1, Math.max(0, window.scrollY / max));
+    button.style.setProperty("--to-top-off", (100 - progress * 100).toFixed(2));
+    button.classList.toggle("is-shown", window.scrollY > window.innerHeight * 1.1);
+  };
+  const request = () => { if (!frame) frame = requestAnimationFrame(update); };
+
+  button.addEventListener("click", () => {
+    if (canAnimate()) {
+      smoothCurrent = window.scrollY;
+      smoothTarget = 0;
+      startSmoothScroll();
+    } else {
+      scrollInstant(0);
+    }
+  });
+
+  window.addEventListener("scroll", request, { passive: true });
+  window.addEventListener("resize", request);
+  update();
+}
+
+/* Chân trang "kéo rèm": khối tối được ghim ở đáy màn hình (position: fixed) và
+   chỉ lộ ra trong khung .footer-curtain (clip-path), nên nội dung trang trượt lên
+   như kéo rèm. Chỉ bật khi nội dung khối tối vừa một màn hình. */
+function initFooterReveal() {
+  const footer = $("#siteFooter");
+  const curtain = $("#footerCurtain");
+  const panel = $("#footerPanel");
+  if (!footer || !curtain || !panel) return;
+  const stage = $(".footer-stage", panel);
+  const body = panel.lastElementChild;
+
+  /* Khối tối chỉ cao vừa nội dung, không phủ kín màn hình. */
+  let frame = 0;
+  const fit = () => {
+    frame = 0;
+    const natural = (parseFloat(getComputedStyle(stage).minHeight) || 0) + body.offsetHeight;
+    const on = body.offsetHeight > 0 && natural <= window.innerHeight;
+    footer.classList.toggle("is-curtain", on);
+    curtain.style.height = on ? `${panel.offsetHeight}px` : "";
+  };
+  const request = () => { if (!frame) frame = requestAnimationFrame(fit); };
+
+  /* Dùng phím Tab vào link chân trang khi rèm còn đóng: cuộn xuống cuối để thấy được. */
+  panel.addEventListener("focusin", () => {
+    if (!footer.classList.contains("is-curtain")) return;
+    if (curtain.getBoundingClientRect().top <= 1) return;
+    scrollInstant(document.documentElement.scrollHeight);
+  });
+
+  if ("ResizeObserver" in window) new ResizeObserver(request).observe(body);
+  window.addEventListener("resize", request);
+  fit();
+}
+
 function init() {
   initConfiguredImages();
   initMediaDropPreview();
   initRouting();
   initIntroScene();
   initReveal();
+  initScrollProgress();
+  initButtonEffects();
+  initHowProgress();
+  initCardTilt();
+  initPoemFocus();
+  initFinalPetals();
+  initNewsletter();
+  initFooterReveal();
+  initTitleWords();
+  initJournalCards();
+  initBackToTop();
   initShowcase();
   initNeedsRotation();
   initEvents();
@@ -13782,6 +16834,7 @@ function init() {
 
   /* Dữ liệu trang */
   renderProducts();
+  initMenuEffects();
   renderFeaturedProducts();
   populateContactInfo();
   initTryOn();

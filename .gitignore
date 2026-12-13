@@ -32,3 +32,6 @@ node_modules/
 .env
 .env.local
 
+
+# Dữ liệu bộ đếm lượt truy cập (server.ps1 tự tạo)
+data/

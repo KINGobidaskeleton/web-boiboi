@@ -1,0 +1,393 @@
+{
+    "generatedAt":  "2026-12-13T01:46:33+07:00",
+    "source":  "index.html",
+    "brand":  {
+                  "name":  "Tóc Mây",
+                  "summary":  "Cửa hàng tóc giả và sản phẩm chăm sóc tóc dịu nhẹ, tự nhiên, bán online và giao hàng toàn quốc.",
+                  "audience":  "Hiện chỉ bán các mẫu tóc giả cho người lớn (Nữ và Nam), chưa bán các mẫu tóc cho trẻ em.",
+                  "routes":  {
+                                 "about":  "#/ve-tui-minh",
+                                 "menu":  "#/menu-toc",
+                                 "design":  "#/tu-thiet-ke",
+                                 "tryon":  "#/thu-toc-ai",
+                                 "info":  "#/thong-tin"
+                             }
+              },
+    "shipping":  {
+                     "fee":  30000,
+                     "freeFrom":  2000000,
+                     "deliveryTime":  "Giao hàng toàn quốc. Bộ có sẵn thường gửi trong 2–4 ngày làm việc; bộ thiết kế riêng cần thêm thời gian chỉnh kiểu và màu, shop sẽ báo cụ thể khi gọi xác nhận."
+                 },
+    "policies":  {
+                     "priceNote":  "Giá hiển thị là giá tạm tính, shop sẽ gọi xác nhận lại qua điện thoại trước khi gửi.",
+                     "returnPolicy":  "Bộ có sẵn được đổi trong 3 ngày nếu chưa sử dụng và còn nguyên bao bì. Bộ thiết kế riêng không áp dụng đổi trả, nhưng Tóc Mây luôn hỗ trợ chỉnh lại nếu có vấn đề về độ vừa.",
+                     "payment":  "Shop xác nhận đơn qua điện thoại; khách thanh toán khi nhận hàng (COD)."
+                 },
+    "contact":  {
+                    "phone":  "0900 000 000",
+                    "email":  "hello@tocmay.vn",
+                    "address":  "Chỉ bán online · Giao hàng toàn quốc",
+                    "hours":  "Thứ 2 – Thứ 7 · 9:00 – 18:00"
+                },
+    "products":  [
+                     {
+                         "id":  "wig-01",
+                         "name":  "Mây Chiều",
+                         "type":  "wig",
+                         "category":  "Nữ",
+                         "price":  2490000,
+                         "description":  "Tóc dài qua vai uốn sóng lớn mềm mại, mái thưa tự nhiên, hợp mặt tròn và vuông.",
+                         "image":  "images/menu/wig-01.jpg",
+                         "length":  "Dài",
+                         "texture":  "Uốn sóng",
+                         "material":  "Tóc thật, sợi mềm mượt; lớp lót cotton êm.",
+                         "colors":  [
+                                        "Nâu hạt dẻ",
+                                        "Vàng mật ong",
+                                        "Nâu ánh tím"
+                                    ],
+                         "accessories":  [
+                                             "Lược gỡ rối",
+                                             "Lưới đội tóc"
+                                         ]
+                     },
+                     {
+                         "id":  "wig-02",
+                         "name":  "Hạt Dẻ",
+                         "type":  "wig",
+                         "category":  "Nữ",
+                         "price":  2190000,
+                         "description":  "Tóc dài thẳng mượt tỉa layer, đuôi cụp nhẹ, mái thưa tự nhiên.",
+                         "image":  "images/menu/wig-02.jpg",
+                         "length":  "Dài",
+                         "texture":  "Thẳng",
+                         "material":  "Sợi mềm, ít đường may, phù hợp da đầu nhạy cảm.",
+                         "colors":  [
+                                        "Nâu đậm",
+                                        "Nâu hạt dẻ",
+                                        "Đen tự nhiên"
+                                    ],
+                         "accessories":  [
+                                             "Lược gỡ rối",
+                                             "Lưới đội tóc"
+                                         ]
+                     },
+                     {
+                         "id":  "wig-03",
+                         "name":  "Sương Mai",
+                         "type":  "wig",
+                         "category":  "Nữ",
+                         "price":  1690000,
+                         "description":  "Tóc dài qua ngực uốn sóng lớn bồng bềnh, rẽ ngôi giữa, ôm nhẹ gương mặt.",
+                         "image":  "images/menu/wig-03.jpg",
+                         "length":  "Dài",
+                         "texture":  "Uốn sóng",
+                         "material":  "Sợi mềm mảnh, lớp lót cotton thoáng khí.",
+                         "colors":  [
+                                        "Đen tự nhiên",
+                                        "Nâu đậm",
+                                        "Bạc khói"
+                                    ],
+                         "accessories":  [
+                                             "Lược gỡ rối",
+                                             "Lưới đội tóc"
+                                         ]
+                     },
+                     {
+                         "id":  "wig-04",
+                         "name":  "Gió Nhẹ",
+                         "type":  "wig",
+                         "category":  "Nữ",
+                         "price":  2690000,
+                         "description":  "Tóc bob ngắn tỉa layer, đuôi lật phồng nhẹ, rẽ ngôi giữa ôm gọn gương mặt.",
+                         "image":  "images/menu/wig-04.jpg",
+                         "length":  "Ngắn",
+                         "texture":  "Thẳng",
+                         "material":  "Sợi tơ phồng, sợi mảnh nhẹ, dễ sấy tạo phồng tự nhiên.",
+                         "colors":  [
+                                        "Đen tự nhiên",
+                                        "Nâu đậm"
+                                    ],
+                         "accessories":  [
+                                             "Lược gỡ rối",
+                                             "Lưới đội tóc",
+                                             "Túi bảo quản",
+                                             "Móc treo tóc"
+                                         ]
+                     },
+                     {
+                         "id":  "wig-05",
+                         "name":  "Mưa Nhỏ",
+                         "type":  "wig",
+                         "category":  "Nữ",
+                         "price":  1890000,
+                         "description":  "Tóc dài thẳng mượt tự nhiên, mái thưa mỏng nhẹ, ôm gọn gương mặt.",
+                         "image":  "images/menu/wig-05.jpg",
+                         "length":  "Dài",
+                         "texture":  "Thẳng",
+                         "material":  "Sợi mềm, lớp lót thoáng, dây điều chỉnh êm.",
+                         "colors":  [
+                                        "Đen tự nhiên",
+                                        "Nâu đậm"
+                                    ],
+                         "accessories":  [
+                                             "Kẹp tóc ngọc trai",
+                                             "Khăn turban mềm"
+                                         ]
+                     },
+                     {
+                         "id":  "wig-07",
+                         "name":  "Nắng Sớm",
+                         "type":  "wig",
+                         "category":  "Nữ",
+                         "price":  1790000,
+                         "description":  "Tóc bob ngắn uốn sóng nhẹ, mái thưa tự nhiên, trẻ trung và mềm mại.",
+                         "image":  "images/menu/wig-07.jpg",
+                         "length":  "Ngắn",
+                         "texture":  "Uốn sóng",
+                         "material":  "Sợi tóc tổng hợp, tạo nếp nhẹ.",
+                         "colors":  [
+                                        "Nâu đậm",
+                                        "Đen tự nhiên",
+                                        "Bạc khói"
+                                    ],
+                         "accessories":  [
+                                             "Lược gỡ rối",
+                                             "Lưới đội tóc",
+                                             "Túi bảo quản",
+                                             "Móc treo tóc"
+                                         ]
+                     },
+                     {
+                         "id":  "wig-08",
+                         "name":  "Bình Yên",
+                         "type":  "wig",
+                         "category":  "Nam",
+                         "price":  1490000,
+                         "description":  "Tóc nam ngắn layer tỉa lớp bằng tóc thật, mái thưa mỏng nhẹ, trẻ trung và gọn gàng.",
+                         "image":  "images/menu/wig-08.jpg",
+                         "length":  "Ngắn",
+                         "texture":  "Thẳng",
+                         "material":  "Tóc thật, sợi mềm mượt và tự nhiên.",
+                         "colors":  [
+                                        "Đen tự nhiên",
+                                        "Nâu đậm",
+                                        "Bạc khói"
+                                    ],
+                         "accessories":  [
+                                             "Lược gỡ rối",
+                                             "Lưới đội tóc"
+                                         ]
+                     },
+                     {
+                         "id":  "wig-09",
+                         "name":  "An Nhiên",
+                         "type":  "wig",
+                         "category":  "Nam",
+                         "price":  1390000,
+                         "description":  "Tóc nam bán trọc xoăn lọn bồng bềnh, phủ tóc mỏng nhẹ tự nhiên, trẻ trung và thoải mái cả ngày.",
+                         "image":  "images/menu/wig-09.jpg",
+                         "length":  "Bán trọc",
+                         "texture":  "Xoăn lọn",
+                         "material":  "Tóc thật, sợi mềm mượt và tự nhiên.",
+                         "colors":  [
+                                        "Đen tự nhiên",
+                                        "Nâu đậm"
+                                    ],
+                         "accessories":  [
+                                             "Lược gỡ rối",
+                                             "Lưới đội tóc"
+                                         ]
+                     },
+                     {
+                         "id":  "wig-10",
+                         "name":  "Mây Hồng",
+                         "type":  "wig",
+                         "category":  "Nam",
+                         "price":  2290000,
+                         "description":  "Tóc nam ngắn uốn sóng nhẹ, phồng tự nhiên trên đỉnh, vuốt lệch trẻ trung và lịch lãm.",
+                         "image":  "images/menu/wig-10.jpg",
+                         "length":  "Ngắn",
+                         "texture":  "Xoăn nhẹ",
+                         "material":  "Tóc thật, sợi mềm mượt và tự nhiên.",
+                         "colors":  [
+                                        "Hồng tro",
+                                        "Nâu ánh tím",
+                                        "Đỏ rượu vang"
+                                    ],
+                         "accessories":  [
+                                             "Lược gỡ rối",
+                                             "Lưới đội tóc"
+                                         ]
+                     },
+                     {
+                         "id":  "care-shampoo-01",
+                         "name":  "Gội Dịu",
+                         "type":  "care",
+                         "category":  "Chăm sóc tóc",
+                         "price":  159000,
+                         "description":  "Dầu gội dịu nhẹ · 250 ml. Làm sạch êm dịu da đầu, bọt mịn không khô rít, giữ ẩm mượt tự nhiên mỗi ngày.",
+                         "image":  "images/care/gentle-shampoo.jpg",
+                         "careType":  "Dầu gội",
+                         "careSize":  "250 ml",
+                         "careUse":  "Làm ướt tóc, tạo bọt nhẹ rồi xả sạch.",
+                         "careSuitable":  "Dùng hằng ngày để làm sạch êm dịu, giữ ẩm mượt tự nhiên."
+                     },
+                     {
+                         "id":  "care-spray-01",
+                         "name":  "Mây Mượt",
+                         "type":  "care",
+                         "category":  "Chăm sóc tóc",
+                         "price":  129000,
+                         "description":  "Xịt dưỡng sợi tóc · 120 ml. Cấp ẩm tức thì, giảm xơ rối, sương mịn thấm nhanh không bết dính.",
+                         "image":  "images/care/hair-mist.jpg",
+                         "careType":  "Xịt dưỡng tóc",
+                         "careSize":  "120 ml",
+                         "careUse":  "Xịt lượng vừa đủ lên thân tóc rồi chải nhẹ.",
+                         "careSuitable":  "Phù hợp khi tóc xơ rối, cần cấp ẩm tức thì và suôn mượt nhẹ tênh."
+                     },
+                     {
+                         "id":  "care-comb-01",
+                         "name":  "Chải Êm",
+                         "type":  "care",
+                         "category":  "Chăm sóc tóc",
+                         "price":  79000,
+                         "description":  "Lược răng thưa chải êm. Răng bo tròn êm da đầu, gỡ rối nhẹ nhàng cả tóc ướt và khô, hạn chế kéo căng gãy rụng.",
+                         "image":  "images/care/wide-tooth-comb.jpg",
+                         "careType":  "Lược chải tóc",
+                         "careSize":  "1 chiếc",
+                         "careUse":  "Gỡ rối nhẹ từ ngọn tóc lên.",
+                         "careSuitable":  "Phù hợp gỡ rối nhẹ nhàng cho cả tóc ướt và tóc khô."
+                     }
+                 ],
+    "design":  {
+                   "basePrices":  {
+                                      "female":  1490000,
+                                      "male":  1290000
+                                  },
+                   "lengths":  {
+                                   "short":  0,
+                                   "medium":  250000,
+                                   "long":  500000,
+                                   "thin":  150000
+                               },
+                   "textures":  {
+                                    "straight":  0,
+                                    "wavy":  150000,
+                                    "curly":  250000,
+                                    "wave":  200000
+                                },
+                   "colors":  [
+                                  {
+                                      "id":  "black",
+                                      "name":  "Đen tự nhiên",
+                                      "price":  0
+                                  },
+                                  {
+                                      "id":  "brownDark",
+                                      "name":  "Nâu đậm",
+                                      "price":  50000
+                                  },
+                                  {
+                                      "id":  "chestnut",
+                                      "name":  "Nâu hạt dẻ",
+                                      "price":  50000
+                                  },
+                                  {
+                                      "id":  "honey",
+                                      "name":  "Vàng mật ong",
+                                      "price":  120000
+                                  },
+                                  {
+                                      "id":  "silver",
+                                      "name":  "Bạc khói",
+                                      "price":  180000
+                                  },
+                                  {
+                                      "id":  "wine",
+                                      "name":  "Đỏ rượu vang",
+                                      "price":  150000
+                                  },
+                                  {
+                                      "id":  "roseAsh",
+                                      "name":  "Hồng tro",
+                                      "price":  180000
+                                  },
+                                  {
+                                      "id":  "plumBrown",
+                                      "name":  "Nâu ánh tím",
+                                      "price":  180000
+                                  }
+                              ],
+                   "accessories":  [
+                                       {
+                                           "id":  "pearl",
+                                           "name":  "Kẹp tóc ngọc trai",
+                                           "desc":  "Một chiếc kẹp nhỏ, dịu dàng",
+                                           "price":  49000
+                                       },
+                                       {
+                                           "id":  "flower",
+                                           "name":  "Cài tóc hoa nhỏ",
+                                           "desc":  "Bông hoa vải thủ công",
+                                           "price":  59000
+                                       },
+                                       {
+                                           "id":  "headband",
+                                           "name":  "Băng đô lụa",
+                                           "desc":  "Mềm, nhẹ, ôm vừa đầu",
+                                           "price":  79000
+                                       },
+                                       {
+                                           "id":  "turban",
+                                           "name":  "Khăn turban mềm",
+                                           "desc":  "Một lớp khăn ấm áp đi kèm",
+                                           "price":  129000
+                                       }
+                                   ],
+                   "sizes":  [
+                                 {
+                                     "id":  "s",
+                                     "name":  "Nhỏ (S)",
+                                     "desc":  "Chu vi đầu 52 – 54 cm",
+                                     "price":  0
+                                 },
+                                 {
+                                     "id":  "m",
+                                     "name":  "Vừa (M)",
+                                     "desc":  "Chu vi đầu 55 – 57 cm",
+                                     "price":  0
+                                 },
+                                 {
+                                     "id":  "l",
+                                     "name":  "Lớn (L)",
+                                     "desc":  "Chu vi đầu 58 – 60 cm",
+                                     "price":  100000
+                                 },
+                                 {
+                                     "id":  "custom",
+                                     "name":  "Đo riêng",
+                                     "desc":  "Nhập chính xác số đo của bạn",
+                                     "price":  150000
+                                 }
+                             ]
+               },
+    "faq":  [
+                {
+                    "question":  "Cách đặt hàng như thế nào?",
+                    "answer":  "Bạn chọn một bộ trong Menu tóc hoặc tự thiết kế. Sau đó điền thông tin liên hệ và chọn thanh toán bằng tiền. Tụi mình sẽ gọi xác nhận trước khi gửi tóc."
+                },
+                {
+                    "question":  "Giao hàng mất bao lâu?",
+                    "answer":  "Tụi mình giao toàn quốc. Bộ có sẵn thường được gửi trong 2–4 ngày làm việc. Bộ thiết kế riêng cần thêm thời gian chỉnh kiểu và màu, tụi mình sẽ báo cụ thể khi xác nhận đơn."
+                },
+                {
+                    "question":  "Có được đổi trả không?",
+                    "answer":  "Bộ có sẵn được đổi trong 3 ngày nếu chưa sử dụng và còn nguyên bao bì. Bộ thiết kế riêng không áp dụng đổi trả, nhưng tụi mình luôn hỗ trợ chỉnh lại nếu có vấn đề về độ vừa."
+                },
+                {
+                    "question":  "Thanh toán bằng cách nào?",
+                    "answer":  "Tụi mình xác nhận đơn qua điện thoại; bạn thanh toán khi nhận hàng."
+                }
+            ]
+}
