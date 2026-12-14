@@ -1554,6 +1554,28 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
   position: relative;
   color: #F6EDE4;
 }
+/* Mép giấy xé giữa nội dung và footer — cùng kiểu dải tối ở trang chủ.
+   Ảnh mép (--tearplate) được vẽ bằng canvas trong initTearEdge(). */
+.site-footer {
+  --footer-night: #241A17;
+  background: var(--footer-night);
+}
+.site-footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 2px);
+  z-index: 2;
+  height: clamp(46px, 5.6vw, 92px);
+  pointer-events: none;
+  background-image: var(--tearplate, linear-gradient(transparent 55%, #241A17 55%));
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.site-footer .footer-strip__mark { color: #F6EDE4; opacity: 0.86; transition: opacity 0.3s; }
+.site-footer .footer-strip__mark:hover { opacity: 1; }
+.site-footer .footer-strip__mark svg { color: #E7B9C3; }
 .footer-strip {
   display: flex;
   align-items: center;
@@ -6490,6 +6512,168 @@ body { overflow-x: visible; }
   z-index: 2;
   background: var(--bg);
 }
+/* Trang chủ: khung bản thiết kế lấp đầy phần màn hình dưới header */
+#route-about.home-route { padding: 0; }
+.home-frame {
+  display: block;
+  width: 100%;
+  height: calc(100vh - var(--site-top-h, 136px));
+  height: calc(100svh - var(--site-top-h, 136px));
+  border: 0;
+  background: #1e1319;
+}
+html.is-home { overflow: hidden; }
+html.is-home .site-footer { display: none; }
+
+/* Menu tóc: banner + chọn nhu cầu nằm trên danh mục sản phẩm */
+#route-menu.page-route--menu { padding: 0; }
+/* Mép dưới mục "Chọn theo nhu cầu" rách như giấy, lộ bức tranh nền bên dưới.
+   Tranh kéo lên nằm dưới phần mép; lõi giấy sáng phủ dọc đường rách. */
+#route-menu { --menu-tear-h: clamp(46px, 5.6vw, 92px); }
+#route-menu .needs-section {
+  position: relative;
+  z-index: 2;
+  background: transparent;
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--menu-tear-h) + 1px) no-repeat,
+    var(--tearmask) bottom / 100% var(--menu-tear-h) no-repeat;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--menu-tear-h) + 1px) no-repeat,
+    var(--tearmask) bottom / 100% var(--menu-tear-h) no-repeat;
+}
+#route-menu .needs-section::after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  height: var(--menu-tear-h);
+  pointer-events: none;
+  background: var(--tearcore) center / 100% 100% no-repeat;
+}
+#route-menu .menu-products-bg {
+  z-index: 1;
+  margin-top: calc(var(--menu-tear-h) * -1);
+  padding-top: var(--menu-tear-h);
+}
+/* Nền tranh hoa anh đào cho phần danh mục: đứng yên khi cuộn, phủ lớp sáng mỏng để chữ dễ đọc */
+#route-menu .menu-products-bg {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(180deg, rgba(250, 244, 240, 0.62) 0%, rgba(250, 244, 240, 0.28) 22%, rgba(250, 244, 240, 0.12) 60%, rgba(250, 244, 240, 0.34) 100%),
+    url("images/backgrounds/menu-sakura.jpg") center 30% / cover no-repeat fixed;
+  background-color: #b9d0d3;
+}
+/* Điện thoại / máy tính bảng: fixed bị bỏ qua hoặc giật — cuộn theo trang */
+@media (hover: none), (max-width: 900px) {
+  #route-menu .menu-products-bg { background-attachment: scroll, scroll; }
+}
+/* Khối đầu danh mục: tiêu đề + bộ lọc + số sản phẩm chung một tấm kính,
+   bo góc và bóng đồng bộ với thẻ sản phẩm bên dưới */
+#route-menu {
+  --menu-glass: rgba(251, 246, 242, 0.8);
+  --menu-glass-strong: rgba(253, 250, 247, 0.94);
+  --menu-glass-edge: rgba(255, 255, 255, 0.66);
+  --menu-glass-shadow: 0 22px 50px -18px rgba(74, 32, 46, 0.28);
+  --menu-radius: 22px;
+  --menu-radius-card: 16px;
+}
+#route-menu .menu-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(24px, 3.2vw, 42px) clamp(22px, 3.4vw, 46px) 0;
+  border: 1px solid var(--menu-glass-edge);
+  border-radius: var(--menu-radius);
+  background: var(--menu-glass);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  box-shadow: var(--menu-glass-shadow);
+}
+#route-menu .menu-panel .page-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-areas: "kicker kicker" "title lead";
+  align-items: end;
+  gap: 14px clamp(24px, 4vw, 64px);
+  max-width: none;
+  margin: 0;
+  padding: 0 0 clamp(22px, 2.6vw, 30px);
+  border-bottom: 0;
+}
+#route-menu .menu-panel .page-kicker { grid-area: kicker; margin: 0; }
+#route-menu .menu-panel .page-title { grid-area: title; margin: 0; font-size: clamp(2.4rem, 4.2vw, 3.7rem); }
+#route-menu .menu-panel .page-lead { grid-area: lead; max-width: 440px; margin: 0 0 0.45em; justify-self: end; }
+#route-menu .menu-panel .page-head::before { inset: -40px -10% -20px; opacity: 0.55; }
+
+#route-menu .menu-panel__tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 18%, rgba(255, 255, 255, 0.5));
+}
+#route-menu .menu-panel__tools .filter-bar {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+  background: none;
+}
+#route-menu .menu-panel__tools .filter-btn { min-height: 54px; }
+#route-menu .menu-panel__tools .filter-count {
+  flex: none;
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--accent-ink);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Thẻ sản phẩm: nền sáng hơn tấm kính một bậc, cùng họ bo góc và bóng */
+#route-menu .menu-products .product-grid { margin-top: clamp(22px, 2.6vw, 32px); gap: 20px 16px; }
+#route-menu .menu-products .product-card {
+  border: 1px solid var(--menu-glass-edge);
+  border-radius: var(--menu-radius-card);
+  background: var(--menu-glass-strong);
+  box-shadow: 0 14px 34px -16px rgba(74, 32, 46, 0.3);
+}
+#route-menu .menu-products .product-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, white);
+  box-shadow: 0 24px 48px -18px rgba(74, 32, 46, 0.4);
+}
+#route-menu .menu-products .product-card__media { border-radius: calc(var(--menu-radius-card) - 1px) calc(var(--menu-radius-card) - 1px) 0 0; }
+#route-menu .menu-products .product-card__body { padding: 12px 14px 14px; }
+
+@media (max-width: 900px) {
+  #route-menu .menu-panel .page-head {
+    grid-template-columns: 1fr;
+    grid-template-areas: "kicker" "title" "lead";
+    gap: 12px;
+  }
+  #route-menu .menu-panel .page-lead { justify-self: start; max-width: none; margin: 0; }
+}
+@media (max-width: 720px) {
+  #route-menu { --menu-radius: 18px; --menu-radius-card: 14px; }
+  #route-menu .menu-panel { padding-inline: 18px; }
+  #route-menu .menu-panel__tools { flex-direction: column; align-items: stretch; gap: 0; }
+  #route-menu .menu-panel__tools .filter-count { align-self: flex-start; margin: 0 0 14px; }
+  #route-menu .menu-products .product-grid { gap: 12px 10px; }
+}
+#route-menu .menu-products {
+  padding-top: clamp(46px, 7vw, 88px);
+  padding-bottom: clamp(76px, 10vw, 122px);
+  scroll-margin-top: var(--header-h);
+}
 .after-showcase > .needs-section {
   border-radius: 0;
   box-shadow: none;
@@ -8965,6 +9149,236 @@ html.intro-pending .to-top { display: none; }
   .checkout__aside { border-left: 0; border-top: 1px solid var(--line); }
   .checkout__form .form-grid { grid-template-columns: 1fr; }
 }
+/* ==========================================================
+   MẠCH TRANG CHỦ — nối các mục thành một câu chuyện liền
+   (nền chuyển màu nối tiếp, cầu nối "sợi tóc", mục lục bên)
+   ========================================================== */
+#route-about {
+  --flow-a: var(--bg);
+  --flow-b: color-mix(in srgb, var(--bg) 42%, #fff);
+}
+.poem-section,
+.final-cta { scroll-margin-top: 90px; }
+
+/* 1) Nền: mỗi mục kết thúc đúng bằng màu mục sau bắt đầu → không còn vệt cắt */
+.story {
+  background: linear-gradient(180deg, var(--flow-a) 0%, var(--flow-b) 100%);
+}
+.poem-section {
+  border-block: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 62%),
+    var(--flow-b);
+}
+.marquee {
+  border-block-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  background: var(--flow-b);
+}
+.how {
+  background:
+    radial-gradient(ellipse at 94% 8%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 30rem),
+    linear-gradient(180deg, var(--flow-b) 0%, var(--flow-a) 100%);
+}
+.featured-section {
+  background:
+    radial-gradient(ellipse at 4% 92%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 26rem),
+    linear-gradient(180deg, var(--flow-a) 0%, var(--flow-b) 100%);
+}
+.journal-section {
+  background: linear-gradient(180deg, var(--flow-b) 0%, var(--flow-a) 100%);
+}
+.final-cta { border-top: 0; }
+
+/* 2) Cầu nối giữa hai mục: một sợi tóc thả xuống + lời dẫn sang mục sau */
+.section-bridge {
+  position: relative;
+  z-index: 5;
+  height: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  pointer-events: none;
+}
+.section-bridge__link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateY(-50%);
+  color: var(--accent-ink);
+  text-decoration: none;
+  pointer-events: auto;
+}
+.section-bridge__thread {
+  width: 1px;
+  height: 46px;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 75%, transparent));
+}
+.section-bridge__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px 7px 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 10px 28px -18px rgba(48, 30, 24, 0.55);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), border-color 0.45s var(--ease);
+}
+.section-bridge__label b {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.58rem;
+  letter-spacing: 0;
+}
+.section-bridge__arrow {
+  font-size: 0.8rem;
+  line-height: 1;
+  opacity: 0.7;
+}
+.section-bridge__link:hover .section-bridge__label,
+.section-bridge__link:focus-visible .section-bridge__label {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 16px 32px -18px rgba(48, 30, 24, 0.6);
+}
+.section-bridge__link:focus-visible { outline: none; }
+.section-bridge__link:focus-visible .section-bridge__label {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .section-bridge__arrow { animation: bridgeBob 2.4s ease-in-out infinite; }
+}
+@keyframes bridgeBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+@media (max-width: 560px) {
+  .section-bridge__thread { height: 32px; }
+  .section-bridge__label { font-size: 0.62rem; letter-spacing: 0.1em; }
+}
+
+/* 3) Mục lục bên trái: một sợi chỉ nối 7 mục, sáng dần theo vị trí đang đọc */
+.chapter-rail { display: none; }
+@media (min-width: 1320px) {
+  .chapter-rail {
+    position: fixed;
+    left: clamp(16px, 1.8vw, 30px);
+    top: 50%;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 6px 0;
+    transform: translate(-10px, -50%);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), visibility 0s linear 0.5s;
+  }
+  .chapter-rail.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), visibility 0s;
+  }
+  .chapter-rail::before,
+  .chapter-rail::after {
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 19px;
+    width: 1px;
+    height: calc(100% - 38px);
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .chapter-rail::after {
+    background: var(--accent);
+    transform-origin: top;
+    transform: scaleY(var(--rail-progress, 0));
+    transition: transform 0.35s linear;
+  }
+  .chapter-rail__item {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .chapter-rail__num {
+    display: inline-grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+    border-radius: 50%;
+    background: var(--surface);
+    font-family: var(--font-sans);
+    font-size: 0.58rem;
+    font-weight: 600;
+    transition: background 0.35s var(--ease), color 0.35s var(--ease), border-color 0.35s var(--ease), transform 0.35s var(--ease);
+  }
+  .chapter-rail__label {
+    position: absolute;
+    left: 37px;
+    top: 50%;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: 0 8px 22px -14px rgba(48, 30, 24, 0.55);
+    font-family: var(--font-sans);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--accent-ink);
+    opacity: 0;
+    transform: translate(-6px, -50%);
+    pointer-events: none;
+    transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+  .chapter-rail__item.is-passed .chapter-rail__num {
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .chapter-rail__item.is-current .chapter-rail__num {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+    transform: scale(1.12);
+  }
+  .chapter-rail__item:hover .chapter-rail__label,
+  .chapter-rail__item:focus-visible .chapter-rail__label {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+  .chapter-rail__item:focus-visible { outline: none; }
+  .chapter-rail__item:focus-visible .chapter-rail__num {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter-rail,
+  .chapter-rail::after,
+  .chapter-rail__num,
+  .chapter-rail__label,
+  .section-bridge__label { transition: none !important; }
+}
 </style>
 </head>
 
@@ -9266,627 +9680,10 @@ html.intro-pending .to-top { display: none; }
 
 <main id="main">
   <!-- ROUTE: VỀ TỤI MÌNH -->
-  <div class="route is-active" data-route="about" id="route-about">
-  <!-- ==========================================================
-       BỘ SƯU TẬP — ảnh chủ đề lớn mở đầu trang
-       ========================================================== -->
-  <section class="showcase" id="bo-suu-tap" aria-label="Bộ sưu tập nổi bật">
-    <div class="shell">
-      <div class="showcase-viewport">
-        <div class="showcase-track" id="showcaseTrack">
-          <a class="showcase-slide" href="#/menu-toc" data-menu-filter="female">
-            <div class="showcase-slide__copy">
-              <p class="showcase-kicker">Bộ sưu tập nữ</p>
-              <h1 class="showcase-title"><span class="showcase-line">Mềm như mây,</span><em>tự tin như bạn.</em></h1>
-              <p class="showcase-text">
-                Những bộ tóc dài, ngắn và uốn nhẹ với sợi mềm, lớp lót êm — chọn theo
-                khuôn mặt và cảm giác bạn muốn có mỗi ngày.
-              </p>
-              <span class="showcase-link">Xem bộ sưu tập nữ <b aria-hidden="true">→</b></span>
-            </div>
-            <figure class="showcase-slide__media">
-              <img src="images/showcase/slide-1.jpg" alt="Bộ tóc nữ dài gợn sóng nhẹ màu đen tự nhiên" data-img-fallback>
-            </figure>
-          </a>
-
-          <a class="showcase-slide" href="#/menu-toc" data-menu-filter="short">
-            <div class="showcase-slide__copy">
-              <p class="showcase-kicker">Bộ sưu tập ngắn</p>
-              <h2 class="showcase-title"><span class="showcase-line">Ngắn gọn,</span><em>vẫn thật nổi bật.</em></h2>
-              <p class="showcase-text">
-                Bob ngang cằm, tóc tém mềm và những kiểu ngắn dễ chăm — nhẹ tênh
-                cả ngày mà vẫn có nét riêng của bạn.
-              </p>
-              <span class="showcase-link">Xem kiểu tóc ngắn <b aria-hidden="true">→</b></span>
-            </div>
-            <figure class="showcase-slide__media">
-              <img src="images/showcase/slide-2.jpg" alt="Bộ tóc bob ngắn ngang cằm màu đen tự nhiên" data-img-fallback>
-            </figure>
-          </a>
-
-          <a class="showcase-slide" href="#/menu-toc" data-menu-filter="long">
-            <div class="showcase-slide__copy">
-              <p class="showcase-kicker">Bộ sưu tập dài</p>
-              <h2 class="showcase-title"><span class="showcase-line">Dài mượt,</span><em>nhẹ như sợi nắng.</em></h2>
-              <p class="showcase-text">
-                Tóc dài thẳng hoặc gợn sóng nhẹ, sợi mảnh và lớp lót thoáng — hợp cả
-                ngày thường lẫn dịp cần chỉn chu.
-              </p>
-              <span class="showcase-link">Xem tóc dài <b aria-hidden="true">→</b></span>
-            </div>
-            <figure class="showcase-slide__media">
-              <img src="images/showcase/slide-3.jpg" alt="Bộ tóc nữ dài thẳng mượt màu đen tự nhiên" data-img-fallback>
-            </figure>
-          </a>
-
-          <a class="showcase-slide" href="#/menu-toc" data-menu-filter="male">
-            <div class="showcase-slide__copy">
-              <p class="showcase-kicker">Bộ sưu tập nam</p>
-              <h2 class="showcase-title"><span class="showcase-line">Tự nhiên,</span><em>gọn gàng và trẻ trung.</em></h2>
-              <p class="showcase-text">
-                Tóc nam ngắn uốn sóng nhẹ, vuốt tự nhiên theo nếp — gọn nhẹ,
-                trẻ trung cho mỗi ngày.
-              </p>
-              <span class="showcase-link">Xem bộ sưu tập nam <b aria-hidden="true">→</b></span>
-            </div>
-            <figure class="showcase-slide__media">
-              <img src="images/showcase/slide-4.jpg" alt="Bộ tóc nam ngắn uốn sóng nhẹ màu đen tự nhiên" data-img-fallback>
-            </figure>
-          </a>
-        </div>
-      </div>
-
-      <div class="showcase-controls">
-        <div class="showcase-dots" role="tablist" aria-label="Chọn bộ sưu tập">
-          <button class="showcase-dot is-active" type="button" role="tab" aria-selected="true" aria-controls="showcaseTrack" data-showcase-dot="0" aria-label="Bộ sưu tập nữ"></button>
-          <button class="showcase-dot" type="button" role="tab" aria-selected="false" aria-controls="showcaseTrack" data-showcase-dot="1" aria-label="Bộ sưu tập ngắn"></button>
-          <button class="showcase-dot" type="button" role="tab" aria-selected="false" aria-controls="showcaseTrack" data-showcase-dot="2" aria-label="Bộ sưu tập dài"></button>
-          <button class="showcase-dot" type="button" role="tab" aria-selected="false" aria-controls="showcaseTrack" data-showcase-dot="3" aria-label="Bộ sưu tập nam"></button>
-        </div>
-        <div class="showcase-arrows">
-          <button class="showcase-arrow" id="showcasePrev" type="button" aria-label="Bộ sưu tập trước">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
-          </button>
-          <button class="showcase-arrow" id="showcaseNext" type="button" aria-label="Bộ sưu tập sau">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Nội dung phía sau trượt lên chồng lên banner khi cuộn -->
-  <div class="after-showcase">
-  <section class="section needs-section" id="chon-theo-nhu-cau" aria-labelledby="needsTitle">
-    <svg class="needs-ornament" viewBox="0 0 280 360" fill="none" aria-hidden="true">
-      <path class="needs-ornament__line" d="M22 348C72 304 79 261 117 214S177 129 209 61 235 25 252 13"/>
-      <path class="needs-ornament__leaf" d="M84 278C51 265 40 242 50 220 81 222 98 246 84 278Z"/>
-      <path class="needs-ornament__leaf" d="M119 215C148 180 176 174 197 190 180 217 151 228 119 215Z"/>
-      <path class="needs-ornament__leaf" d="M171 137C143 120 137 97 151 78 177 91 188 113 171 137Z"/>
-      <path class="needs-ornament__leaf" d="M207 64C223 42 242 35 257 44 247 64 230 72 207 64Z"/>
-      <g transform="translate(83 171)" class="needs-ornament__petal">
-        <ellipse cy="-15" rx="6" ry="11"/>
-        <ellipse cy="-15" rx="6" ry="11" transform="rotate(72)"/>
-        <ellipse cy="-15" rx="6" ry="11" transform="rotate(144)"/>
-        <ellipse cy="-15" rx="6" ry="11" transform="rotate(216)"/>
-        <ellipse cy="-15" rx="6" ry="11" transform="rotate(288)"/>
-        <circle class="needs-ornament__center" r="4"/>
-      </g>
-    </svg>
-    <div class="needs-stage" id="needsStage">
-      <img class="needs-bg is-active" data-need-image="0" src="images/menu/wig-01.jpg" alt="Mẫu tóc nữ dài gợn sóng màu nâu" data-img-fallback style="object-position: center 46%">
-      <img class="needs-bg" data-need-image="1" src="images/menu/wig-07.jpg" alt="Mẫu tóc bob ngắn uốn sóng nhẹ màu nâu đậm" data-img-fallback style="object-position: center 32%">
-      <img class="needs-bg" data-need-image="2" src="images/needs/care-banner.jpg" alt="Bộ sản phẩm chăm sóc tóc Tóc Mây gồm dầu gội Gội Dịu, xịt dưỡng Mây Mượt và lược Chải Êm" data-img-fallback style="object-position: center 40%">
-      <div class="needs-stage__scrim" aria-hidden="true"></div>
-
-      <div class="shell needs-shell">
-        <header class="needs-head">
-          <p class="section-tag">Chọn theo nhu cầu</p>
-          <h2 class="section-title" id="needsTitle">Bạn đang tìm điều gì <em>cho mái tóc?</em></h2>
-        </header>
-
-        <div class="needs-bottom">
-          <div class="needs-note">
-            <div class="needs-copies">
-              <a class="needs-copy is-active" data-need-copy="0" href="#/menu-toc" data-menu-filter="long">
-                <p class="needs-copy__kicker">Nhu cầu 01 · Tóc dài</p>
-                <h3 class="needs-copy__title">Tóc dài mềm mại</h3>
-                <p class="needs-copy__desc">Các mẫu tóc dài, suôn hoặc gợn sóng nhẹ — chọn theo khuôn mặt và cảm giác bạn muốn có mỗi ngày.</p>
-                <span class="needs-copy__link">Xem tóc dài <b aria-hidden="true">→</b></span>
-              </a>
-              <a class="needs-copy" data-need-copy="1" href="#/menu-toc" data-menu-filter="short" aria-hidden="true">
-                <p class="needs-copy__kicker">Nhu cầu 02 · Tóc ngắn</p>
-                <h3 class="needs-copy__title">Kiểu ngắn gọn gàng</h3>
-                <p class="needs-copy__desc">Tóc ngắn nhẹ nhàng, dễ phối hằng ngày mà vẫn có nét riêng của bạn.</p>
-                <span class="needs-copy__link">Xem tóc ngắn <b aria-hidden="true">→</b></span>
-              </a>
-              <a class="needs-copy" data-need-copy="2" href="#/menu-toc" data-menu-filter="care" aria-hidden="true">
-                <p class="needs-copy__kicker">Nhu cầu 03 · Chăm sóc</p>
-                <h3 class="needs-copy__title">Chăm sóc &amp; phụ kiện</h3>
-                <p class="needs-copy__desc">Dầu gội, xịt dưỡng và dụng cụ chăm tóc — những món nhỏ giúp bộ tóc bền và dễ chịu hơn.</p>
-                <span class="needs-copy__link">Xem sản phẩm <b aria-hidden="true">→</b></span>
-              </a>
-            </div>
-          </div>
-
-          <div class="needs-tabs" role="tablist" aria-label="Chọn nhu cầu">
-            <button class="needs-tab is-active" type="button" role="tab" aria-selected="true" data-need-tab="0" aria-label="Tóc dài">01</button>
-            <button class="needs-tab" type="button" role="tab" aria-selected="false" data-need-tab="1" aria-label="Tóc ngắn">02</button>
-            <button class="needs-tab" type="button" role="tab" aria-selected="false" data-need-tab="2" aria-label="Chăm sóc và phụ kiện">03</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==========================================================
-       KHỐI B — CÂU CHUYỆN THƯƠNG HIỆU
-       ========================================================== -->
-  <section class="section story" id="cau-chuyen">
-    <div class="story-sakura" aria-hidden="true"><canvas class="story-sakura__canvas"></canvas></div>
-    <div class="shell story-grid">
-      <aside class="story-aside">
-        <p class="section-tag reveal"><span>01</span> Câu chuyện</p>
-        <p class="story-kicker reveal" style="--d: 100ms">
-          <span class="story-line" style="--l: 0"><span>Chọn tóc,</span></span>
-          <span class="story-line" style="--l: 1"><span>cũng là chọn lại</span></span>
-          <span class="story-line" style="--l: 2"><span><em>cảm giác về mình.</em></span></span>
-        </p>
-        <div class="story-photo-wrap">
-          <figure class="media media--story story-photo reveal" style="--d: 180ms" data-image-key="about.story" data-file="images/about/about-story.jpg">
-            <img class="media__img" alt="Khách hàng ngồi trước gương trong tiệm tóc ấm áp" loading="lazy" data-img-fallback>
-            <figcaption class="media__fallback">
-              <strong>Ảnh đang được chuẩn bị</strong>
-              <code>images/about/about-story.jpg</code>
-            </figcaption>
-          </figure>
-          <div class="story-badge" aria-hidden="true">
-            <svg class="story-badge__ring" viewBox="0 0 108 108">
-              <defs><path id="storyBadgePath" d="M54 54m-39 0a39 39 0 1 1 78 0a39 39 0 1 1 -78 0"/></defs>
-              <text><textPath href="#storyBadgePath" startOffset="0" textLength="240" lengthAdjust="spacing">Tóc Mây · Tự thiết kế · Tóc Mây ·</textPath></text>
-            </svg>
-            <svg class="story-badge__icon" viewBox="0 0 64 64"><use href="#brand-curl"/></svg>
-          </div>
-        </div>
-      </aside>
-
-      <div class="story-main">
-        <div class="story-quote reveal" aria-hidden="true">“</div>
-        <p class="story-text reveal" style="--d: 120ms">
-          Ai cũng có lúc <mark class="story-mark" style="--k: 0">muốn mình khác đi</mark>: người tóc thưa, người hói sớm, hay đơn giản là muốn đổi kiểu cho mới.
-          <br><br>
-          Ở Tóc Mây, bạn không phải chọn đại một bộ tóc. Bạn <mark class="story-mark" style="--k: 1">tự thiết kế mái tóc của mình, từng bước một</mark>, từ kiểu dáng, màu sắc đến món phụ kiện đi kèm, để mỗi lần soi gương là một lần <mark class="story-mark" style="--k: 2">thấy mình tự tin hơn</mark>.
-        </p>
-        <p class="story-sign reveal" style="--d: 220ms">— Tóc Mây</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==========================================================
-       KHỐI C — BÀI THƠ
-       ========================================================== -->
-  <section class="poem-section" aria-labelledby="poemTitle">
-    <!-- Nền trang trí: ngôi đền cổ toả hào quang phía sau bài thơ -->
-    <div class="temple-bg" aria-hidden="true">
-      <svg viewBox="-100 0 1400 900" preserveAspectRatio="xMidYMid meet" focusable="false">
-        <defs>
-          <!-- Cây tùng cách điệu (dùng lại cho hai bên) -->
-          <g id="templePine">
-            <path d="M20 900 Q62 770 50 650 Q40 540 92 462 Q122 402 110 330" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/>
-            <path d="M68 520 Q30 516 -10 520 M84 468 Q124 450 172 440 M64 420 L40 400 M96 570 Q112 566 128 560 M104 380 Q140 360 170 350" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-            <g class="t-pine" stroke="currentColor" stroke-width="2">
-              <ellipse cx="128" cy="330" rx="78" ry="24"/>
-              <ellipse cx="180" cy="350" rx="46" ry="16"/>
-              <ellipse cx="38" cy="398" rx="84" ry="25"/>
-              <ellipse cx="176" cy="440" rx="62" ry="19"/>
-              <ellipse cx="-12" cy="520" rx="74" ry="23"/>
-              <ellipse cx="128" cy="560" rx="56" ry="17"/>
-            </g>
-            <path d="M70 336 q14 6 28 0 q14 6 28 0 q14 6 28 0 M-20 404 q14 6 28 0 q14 6 28 0 q14 6 28 0 M140 446 q12 5 24 0 q12 5 24 0 M-56 526 q14 6 28 0 q14 6 28 0" fill="none" stroke="currentColor" stroke-width="1.4"/>
-          </g>
-          <!-- Tháp nhỏ trên đỉnh núi xa -->
-          <g id="templePagoda" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-            <path class="t-solid" d="M-6 0 V-10 H6 V0 Z"/>
-            <path class="t-solid" d="M-20 -10 Q-12 -12 -8 -18 H8 Q12 -12 20 -10 Z"/>
-            <path class="t-solid" d="M-5 -18 V-24 H5 V-18 Z"/>
-            <path class="t-solid" d="M-15 -24 Q-9 -26 -6 -31 H6 Q9 -26 15 -24 Z"/>
-            <path class="t-solid" d="M-4 -31 V-36 H4 V-31 Z"/>
-            <path class="t-solid" d="M-10 -36 Q-6 -38 -4 -42 H4 Q6 -38 10 -36 Z"/>
-            <path d="M0 -42 V-52" fill="none"/>
-          </g>
-          <radialGradient id="templeGlow" cx="50%" cy="38%" r="50%">
-            <stop offset="0" stop-color="currentColor" stop-opacity="0.55"/>
-            <stop offset="0.45" stop-color="currentColor" stop-opacity="0.16"/>
-            <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
-          </radialGradient>
-          <filter id="templeMist" x="-20%" y="-50%" width="140%" height="200%">
-            <feGaussianBlur stdDeviation="18"/>
-          </filter>
-        </defs>
-
-        <!-- Hào quang -->
-        <circle cx="600" cy="300" r="420" fill="url(#templeGlow)"/>
-        <g class="temple-bg__rays">
-          <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="600" y1="110" x2="600" y2="-260"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(10 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(20 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(30 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(40 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(50 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(60 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(70 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(80 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(90 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(100 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(110 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(120 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(130 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(140 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(150 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(160 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(170 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(180 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(190 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(200 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(210 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(220 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(230 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(240 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(250 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(260 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(270 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(280 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(290 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(300 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(310 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(320 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(330 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(340 600 300)"/>
-            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(350 600 300)"/>
-          </g>
-        </g>
-        <g class="temple-bg__halo" fill="none" stroke="currentColor">
-          <circle cx="600" cy="300" r="175" stroke-width="2"/>
-          <circle cx="600" cy="300" r="205" stroke-width="1.2" stroke-dasharray="2 10"/>
-          <circle cx="600" cy="300" r="250" stroke-width="1"/>
-        </g>
-
-        <!-- Lớp 1 (xa nhất): dãy núi mờ -->
-        <g class="temple-bg__far">
-          <path d="M-100 560 L-20 470 L60 500 L150 380 L230 450 L330 405 L420 470 L500 440 L600 480 L700 440 L790 470 L880 395 L980 455 L1060 360 L1160 440 L1240 410 L1300 480 V900 H-100 Z"/>
-          <path class="temple-bg__ridge" d="M150 380 L172 432 M150 380 L126 424 M330 405 L346 446 M880 395 L900 440 M880 395 L862 432 M1060 360 L1082 420 M1060 360 L1036 412 M1240 410 L1226 450"/>
-        </g>
-        <!-- Mây lưng chừng núi -->
-        <g class="temple-bg__mist temple-bg__cloud temple-bg__cloud--far" filter="url(#templeMist)">
-          <ellipse cx="120" cy="478" rx="280" ry="26"/>
-          <ellipse cx="1090" cy="470" rx="290" ry="30"/>
-          <ellipse cx="600" cy="505" rx="320" ry="22"/>
-        </g>
-        <!-- Lớp 2: núi gần hơn, có tháp nhỏ trên đỉnh -->
-        <g class="temple-bg__mid">
-          <path d="M-100 600 L-40 520 L40 446 L110 500 L190 470 L280 560 L360 600 H840 L920 560 L1010 470 L1090 500 L1160 436 L1240 520 L1300 590 V900 H-100 Z"/>
-          <path class="temple-bg__ridge" d="M40 446 Q60 500 30 560 M40 446 Q70 472 100 520 M190 470 Q200 520 180 570 M1010 470 Q1000 520 1020 570 M1160 436 Q1140 492 1170 560 M1160 436 Q1130 472 1100 520"/>
-        </g>
-        <use href="#templePagoda" transform="translate(40 450) scale(1.3)"/>
-        <use href="#templePagoda" transform="translate(1160 440) scale(1.3)"/>
-        <g class="temple-bg__mist temple-bg__cloud temple-bg__cloud--mid" filter="url(#templeMist)">
-          <ellipse cx="180" cy="600" rx="320" ry="32"/>
-          <ellipse cx="1020" cy="604" rx="320" ry="32"/>
-        </g>
-
-        <!-- Ngôi đền -->
-        <g class="temple-bg__temple" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-          <!-- Bệ ba bậc -->
-          <rect class="t-solid" x="220" y="660" width="760" height="42"/>
-          <rect class="t-solid" x="262" y="625" width="676" height="35"/>
-          <rect class="t-solid" x="304" y="595" width="592" height="30"/>
-          <path d="M240 681 H960 M282 642 H918" stroke-width="1" stroke-dasharray="3 9"/>
-          <!-- Bậc thang chính -->
-          <path class="t-solid" d="M528 702 L558 595 H642 L672 702 Z"/>
-          <path d="M535 680 H665 M541 659 H659 M547 638 H653 M553 616 H647" stroke-width="1.4"/>
-
-          <!-- Tầng 1: chính điện -->
-          <rect class="t-solid" x="356" y="432" width="488" height="163"/>
-          <path d="M376 440 V595 M448 440 V595 M520 440 V595 M680 440 V595 M752 440 V595 M824 440 V595" stroke-width="5"/>
-          <path class="t-solid" d="M552 595 V500 Q552 468 600 468 Q648 468 648 500 V595 Z"/>
-          <path d="M600 470 V595" stroke-width="1.4"/>
-          <path d="M370 470 H534 M666 470 H830" stroke-width="1.2"/>
-          <rect class="t-solid" x="344" y="416" width="512" height="18"/>
-          <path class="t-solid" d="M232 392 Q280 424 350 416 L850 416 Q920 424 968 392 Q904 396 834 348 L366 348 Q296 396 232 392 Z"/>
-          <path d="M300 396 L390 352 M360 412 L430 352 M430 416 L480 352 M510 416 L540 352 M600 416 V352 M690 416 L660 352 M770 416 L720 352 M840 412 L770 352 M900 396 L810 352" stroke-width="1" opacity="0.7"/>
-          <path d="M232 392 q-10 -14 4 -22 q10 -2 8 10" fill="none" stroke-width="2"/>
-          <path d="M968 392 q10 -14 -4 -22 q-10 -2 -8 10" fill="none" stroke-width="2"/>
-
-          <!-- Tầng 2 -->
-          <rect class="t-solid" x="418" y="306" width="364" height="42"/>
-          <path d="M448 312 V346 M478 312 V346 M508 312 V346 M538 312 V346 M568 312 V346 M632 312 V346 M662 312 V346 M692 312 V346 M722 312 V346 M752 312 V346" stroke-width="1.2"/>
-          <rect class="t-solid" x="572" y="314" width="56" height="26"/>
-          <path class="t-solid" d="M316 290 Q356 316 412 308 L788 308 Q844 316 884 290 Q834 294 774 250 L426 250 Q366 294 316 290 Z"/>
-          <path d="M376 296 L452 254 M460 308 L510 254 M600 308 V254 M740 308 L690 254 M824 296 L748 254" stroke-width="1" opacity="0.7"/>
-          <path d="M316 290 q-9 -12 3 -19 q9 -2 7 8" fill="none" stroke-width="2"/>
-          <path d="M884 290 q9 -12 -3 -19 q-9 -2 -7 8" fill="none" stroke-width="2"/>
-
-          <!-- Tầng 3 -->
-          <rect class="t-solid" x="482" y="214" width="236" height="36"/>
-          <circle class="t-solid" cx="600" cy="232" r="11"/>
-          <path d="M512 220 V248 M542 220 V248 M658 220 V248 M688 220 V248" stroke-width="1.2"/>
-          <path class="t-solid" d="M398 200 Q432 222 480 216 L720 216 Q768 222 802 200 Q758 202 700 158 L500 158 Q442 202 398 200 Z"/>
-          <path d="M470 206 L528 162 M600 216 V160 M730 206 L672 162" stroke-width="1" opacity="0.7"/>
-          <path d="M398 200 q-8 -11 3 -17 q8 -2 6 7" fill="none" stroke-width="2"/>
-          <path d="M802 200 q8 -11 -3 -17 q-8 -2 -6 7" fill="none" stroke-width="2"/>
-          <!-- Nóc: hai đầu rồng cách điệu và bảo châu -->
-          <path d="M486 158 H714" stroke-width="5"/>
-          <path d="M486 158 q-14 -6 -10 -22 q6 -12 18 -4" fill="none" stroke-width="2.4"/>
-          <path d="M714 158 q14 -6 10 -22 q-6 -12 -18 -4" fill="none" stroke-width="2.4"/>
-          <path class="t-solid" d="M582 158 Q600 142 618 158 Z"/>
-          <circle class="t-solid" cx="600" cy="128" r="12"/>
-          <path d="M600 116 Q590 100 600 80 Q610 100 600 116 Z" class="t-solid"/>
-          <circle cx="600" cy="128" r="4" fill="currentColor"/>
-        </g>
-
-        <!-- Đèn lồng đá hai bên -->
-        <g class="temple-bg__temple" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-          <path class="t-solid" d="M150 700 V660 H180 V700 Z M138 660 L165 640 L192 660 Z"/>
-          <rect class="t-solid" x="152" y="612" width="26" height="28"/>
-          <path class="t-solid" d="M140 612 L165 592 L190 612 Z"/>
-          <path class="t-solid" d="M1020 700 V660 H1050 V700 Z M1008 660 L1035 640 L1062 660 Z"/>
-          <rect class="t-solid" x="1022" y="612" width="26" height="28"/>
-          <path class="t-solid" d="M1010 612 L1035 592 L1060 612 Z"/>
-          <circle cx="165" cy="626" r="5" fill="currentColor" opacity="0.6"/>
-          <circle cx="1035" cy="626" r="5" fill="currentColor" opacity="0.6"/>
-        </g>
-
-        <!-- Đường đá dẫn vào đền (phối cảnh hội tụ về cửa đền) -->
-        <g class="temple-bg__temple" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-          <path class="t-solid" d="M528 702 H672 L860 900 H340 Z"/>
-          <path d="M507 722 H693 M479 748 H721 M446 780 H754 M403 820 H797 M355 866 H845" stroke-width="1.4"/>
-          <path d="M600 702 V900 M564 722 L548 748 M636 722 L652 748 M540 780 L520 820 M660 780 L680 820" stroke-width="1" opacity="0.6"/>
-        </g>
-
-        <!-- Sương mù chân đền -->
-        <g class="temple-bg__mist" filter="url(#templeMist)">
-          <ellipse cx="380" cy="712" rx="340" ry="46"/>
-          <ellipse cx="840" cy="720" rx="380" ry="50"/>
-          <ellipse cx="600" cy="752" rx="560" ry="40"/>
-        </g>
-
-        <!-- Đèn đá lớn ở tiền cảnh, hai bên đường -->
-        <g class="temple-bg__temple" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
-          <g id="templeBigLantern">
-            <rect class="t-solid" x="268" y="846" width="44" height="40"/>
-            <rect class="t-solid" x="280" y="798" width="20" height="48"/>
-            <path class="t-solid" d="M258 798 H322 L310 784 H270 Z"/>
-            <rect class="t-solid" x="272" y="744" width="36" height="40"/>
-            <rect x="282" y="754" width="16" height="20" fill="currentColor" fill-opacity="0.45"/>
-            <path class="t-solid" d="M250 746 Q272 742 282 722 H298 Q308 742 330 746 Z"/>
-            <circle class="t-solid" cx="290" cy="714" r="7"/>
-          </g>
-          <use href="#templeBigLantern" transform="translate(620 0)"/>
-        </g>
-
-        <!-- Cây tùng tiền cảnh đóng khung hai bên -->
-        <g class="temple-bg__pine">
-          <use href="#templePine" transform="translate(-110 -20)"/>
-          <use href="#templePine" transform="translate(1310 10) scale(-1 1)"/>
-        </g>
-
-        <!-- Nền đất gần nhất -->
-        <path class="temple-bg__ground" d="M-100 872 Q260 836 470 880 L730 880 Q940 836 1300 872 V900 H-100 Z"/>
-
-        <!-- Đàn chim xa -->
-        <g class="temple-bg__birds" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M170 170 q8 -7 15 0 q7 -7 15 0"/>
-          <path d="M214 146 q6 -5 11 0 q5 -5 11 0"/>
-          <path d="M240 186 q5 -4 9 0 q4 -4 9 0"/>
-          <path d="M960 132 q8 -7 15 0 q7 -7 15 0"/>
-          <path d="M1000 156 q6 -5 11 0 q5 -5 11 0"/>
-        </g>
-
-        <!-- Bụi sáng bay lên -->
-        <g class="temple-bg__motes" fill="currentColor">
-          <circle cx="430" cy="560" r="3"/>
-          <circle cx="520" cy="620" r="2"/>
-          <circle cx="690" cy="580" r="2.6"/>
-          <circle cx="780" cy="640" r="2"/>
-          <circle cx="350" cy="500" r="2.2"/>
-          <circle cx="860" cy="520" r="3"/>
-          <circle cx="600" cy="660" r="2"/>
-          <circle cx="250" cy="600" r="2.4"/>
-          <circle cx="960" cy="600" r="2.2"/>
-        </g>
-      </svg>
-    </div>
-
-    <div class="shell">
-      <p class="section-tag section-tag--center reveal" id="poemTitle"><span>02</span> Một chút gửi bạn</p>
-
-      <div class="poem" id="poem">
-        <div class="poem__thread" aria-hidden="true"><i></i></div>
-        <div class="poem__stanza">
-          <span class="poem__line" style="--i: 0">Tóc rơi theo những ngày mưa,</span>
-          <span class="poem__line" style="--i: 1">Gương soi nhìn lại, thấy chưa quen mình.</span>
-          <span class="poem__line" style="--i: 2">Không sao, mình chọn lại nhìn,</span>
-          <span class="poem__line" style="--i: 3">Từng sợi một, nhẹ như tình sớm mai.</span>
-        </div>
-
-        <div class="poem__stanza">
-          <span class="poem__line" style="--i: 4">Chọn dài hay chọn ngắn thôi,</span>
-          <span class="poem__line" style="--i: 5">Thẳng như nắng sớm, hay sôi sóng mềm.</span>
-          <span class="poem__line" style="--i: 6">Màu nâu, màu bạc, màu đêm,</span>
-          <span class="poem__line" style="--i: 7">Màu nào bạn thấy êm đềm là ưng.</span>
-        </div>
-
-        <div class="poem__stanza">
-          <span class="poem__line" style="--i: 8">Thêm chiếc kẹp nhỏ xinh xinh,</span>
-          <span class="poem__line" style="--i: 9">Như lời chúc gửi đến mình hôm nay.</span>
-          <span class="poem__line" style="--i: 10">Cài lên mái tóc hôm nay,</span>
-          <span class="poem__line" style="--i: 11">Cho ngày hôm nay dịu dàng.</span>
-        </div>
-
-        <div class="poem__stanza">
-          <span class="poem__line" style="--i: 12">Một lời chúc nhỏ xinh xinh,</span>
-          <span class="poem__line" style="--i: 13">Làm mái tóc thêm lung linh.</span>
-          <span class="poem__line" style="--i: 14">Chọn xong, bạn soi lại mình,</span>
-          <span class="poem__line" style="--i: 15">Thấy mình vẫn đó, nụ cười vẫn nguyên.</span>
-        </div>
-
-        <div class="poem__ornament" aria-hidden="true">
-          <span></span><i></i><span></span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Dải chữ chạy ngang (trang trí) -->
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee__track">
-      <span class="marquee__group">
-        <b>Mềm như mây</b><i></i><b>Tự tin như bạn</b><i></i><b>Dài mượt</b><i></i><b>Ngắn gọn</b><i></i><b>Nhẹ như sợi nắng</b><i></i><b>Tóc Mây</b><i></i>
-      </span>
-      <span class="marquee__group">
-        <b>Mềm như mây</b><i></i><b>Tự tin như bạn</b><i></i><b>Dài mượt</b><i></i><b>Ngắn gọn</b><i></i><b>Nhẹ như sợi nắng</b><i></i><b>Tóc Mây</b><i></i>
-      </span>
-    </div>
-  </div>
-
-  <!-- ==========================================================
-       KHỐI D — CÁCH HOẠT ĐỘNG
-       ========================================================== -->
-  <section class="section how" id="cach-hoat-dong">
-    <div class="shell">
-      <div class="section-head">
-        <div>
-          <p class="section-tag reveal"><span>03</span> Cách hoạt động</p>
-          <h2 class="section-title reveal" style="--d: 90ms">
-            Bốn bước nhỏ,<br><em>một mái tóc của riêng bạn.</em>
-          </h2>
-        </div>
-        <p class="section-intro reveal" style="--d: 170ms">
-          Không có danh sách dài hay quá nhiều lựa chọn. Chỉ là một cuộc trò chuyện
-          nhẹ nhàng để tìm ra điều bạn thấy thoải mái nhất.
-        </p>
-      </div>
-
-      <div class="how-grid">
-        <article class="how-card reveal" style="--d: 0ms">
-          <div class="how-card__top"><span class="how-card__number">01</span></div>
-          <h3>Chọn phong cách</h3>
-          <p>Bắt đầu với cảm giác bạn muốn: nhẹ nhàng, gọn gàng hay mềm mại.</p>
-        </article>
-
-        <article class="how-card reveal" style="--d: 150ms">
-          <div class="how-card__top"><span class="how-card__number">02</span></div>
-          <h3>Chọn kiểu &amp; màu tóc</h3>
-          <p>Độ dài, kiểu xoăn và màu sắc — tất cả đổi ngay trong phần xem trước.</p>
-        </article>
-
-        <article class="how-card reveal" style="--d: 300ms">
-          <div class="how-card__top"><span class="how-card__number">03</span></div>
-          <h3>Thêm phụ kiện</h3>
-          <p>Một chiếc kẹp, cài tóc hay khăn turban nhỏ xinh đi kèm như lời chúc.</p>
-        </article>
-
-        <article class="how-card reveal" style="--d: 450ms">
-          <div class="how-card__top"><span class="how-card__number">04</span></div>
-          <h3>Xác nhận đơn hàng</h3>
-          <p>Tụi mình liên hệ xác nhận thông tin trước khi gửi tóc.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section featured-section" id="toc-may-goi-y" aria-labelledby="featuredTitle">
-    <div class="shell">
-      <div class="section-head">
-        <div>
-          <p class="section-tag">Tóc Mây gợi ý</p>
-          <h2 class="section-title" id="featuredTitle">Một vài mẫu tóc <em>được chọn lọc.</em></h2>
-        </div>
-        <p class="section-intro">Xem nhanh những kiểu tóc tiêu biểu, rồi mở chi tiết để xem màu và phụ kiện.</p>
-      </div>
-      <div class="product-grid featured-product-grid" id="featuredProductGrid" aria-live="polite"></div>
-      <div class="featured-actions">
-        <a class="text-link" href="#/menu-toc">Xem toàn bộ menu tóc <span aria-hidden="true">→</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section journal-section" id="toc-dep-1-phut" aria-labelledby="journalTitle">
-    <div class="shell">
-      <div class="section-head">
-        <div>
-          <p class="section-tag">Tóc đẹp 1 phút</p>
-          <h2 class="section-title" id="journalTitle">Vài mẹo nhỏ, <em>dễ áp dụng.</em></h2>
-        </div>
-        <p class="section-intro">Những hướng dẫn ngắn để bạn chăm tóc và chọn kiểu phù hợp hơn.</p>
-      </div>
-      <div class="journal-grid">
-        <article class="journal-card">
-          <span class="journal-card__index">01 / CHĂM SÓC</span>
-          <h3>Gỡ rối từ phần đuôi</h3>
-          <p>Chia tóc thành lọn nhỏ, chải nhẹ từ đuôi lên để hạn chế kéo mạnh sợi tóc.</p>
-          <a class="text-link" href="#/menu-toc" data-menu-filter="care">Xem sản phẩm chăm sóc <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="journal-card">
-          <span class="journal-card__index">02 / BẢO QUẢN</span>
-          <h3>Cất tóc sau khi sử dụng</h3>
-          <p>Chải nhẹ, để tóc khô hẳn rồi cất trên giá hoặc trong túi sạch để giữ nếp.</p>
-          <a class="text-link" href="#/menu-toc" data-menu-filter="care">Xem sản phẩm chăm sóc <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="journal-card">
-          <span class="journal-card__index">03 / CHỌN KIỂU</span>
-          <h3>Bắt đầu từ cảm giác bạn muốn</h3>
-          <p>Chọn độ dài và kiểu tóc khiến bạn thấy thoải mái; mọi lựa chọn đều có thể đổi lại.</p>
-          <button class="text-link journal-card__action js-start" type="button">Thử tự thiết kế <span aria-hidden="true">→</span></button>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==========================================================
-       KHỐI F — CTA CUỐI
-       ========================================================== -->
-  <section class="final-cta">
-    <div class="shell">
-      <div class="final-inner">
-        <p class="section-tag section-tag--center reveal"><span>05</span> Bắt đầu</p>
-        <h2 class="final-title reveal" style="--d: 90ms">
-          Mái tóc tiếp theo<br>có thể là <em>của bạn.</em>
-        </h2>
-        <p class="final-copy reveal" style="--d: 170ms">
-          Cứ chọn theo điều khiến lòng bạn nhẹ nhõm. Mỗi lựa chọn như một nét vẽ,
-          có thể xóa đi vẽ lại bao nhiêu lần tùy ý, và ở đây không có đáp án nào
-          sai, chỉ có mái tóc dành cho riêng bạn.
-        </p>
-        <div class="reveal" style="--d: 250ms">
-          <button class="btn btn--primary btn--xl js-start" type="button">
-            Khám phá ngay
-            <span class="btn__arrow" aria-hidden="true">→</span>
-          </button>
-        </div>
-        <p class="final-note reveal" style="--d: 320ms">Không cần đăng ký · Mất khoảng 2 phút</p>
-
-        <form class="newsletter reveal" id="newsletterForm" style="--d: 400ms" novalidate aria-labelledby="newsletterTitle">
-          <h3 class="newsletter__title" id="newsletterTitle">Đăng Ký Nhận Bản Tin</h3>
-          <p class="newsletter__copy" id="newsletterCopy">Để nhận những thông báo về chương trình hấp dẫn nhanh nhất.</p>
-          <div class="newsletter__field">
-            <label class="sr-only" for="newsletterEmail">Email của bạn</label>
-            <input class="newsletter__input" id="newsletterEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Email..." aria-describedby="newsletterCopy newsletterStatus" required>
-            <button class="newsletter__submit" type="submit">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3.2"/><path d="m4.2 8.2 7.8 5.6 7.8-5.6"/></svg>
-              <span>Gửi</span>
-            </button>
-          </div>
-          <p class="newsletter__status" id="newsletterStatus" role="status" aria-live="polite"></p>
-          <div class="newsletter__burst" aria-hidden="true"></div>
-        </form>
-      </div>
-      <div class="final-petals" id="finalPetals" aria-hidden="true"></div>
-    </div>
-  </section>
-  </div><!-- /after-showcase -->
-
+  <!-- ROUTE: TRANG CHỦ — bản thiết kế "Hanami" Việt hoá, nằm trong home/index.html.
+       Chạy trong khung riêng để CSS/JS (Three.js, Lenis, canvas toàn màn hình) không đụng phần còn lại. -->
+  <div class="route is-active home-route" data-route="about" id="route-about">
+    <iframe class="home-frame" id="homeFrame" data-src="home/index.html" title="Trang chủ Tóc Mây" allow="fullscreen"></iframe>
   </div><!-- /route about -->
 
   <!-- ==========================================================
@@ -10283,8 +10080,161 @@ html.intro-pending .to-top { display: none; }
   <!-- ==========================================================
        ROUTE: MENU TÓC CÓ SẴN
        ========================================================== -->
-  <section class="route page-route" data-route="menu" id="route-menu" aria-labelledby="menuTitle">
+  <section class="route page-route page-route--menu" data-route="menu" id="route-menu" aria-labelledby="menuTitle">
+  <!-- ==========================================================
+       BỘ SƯU TẬP — ảnh chủ đề lớn mở đầu trang
+       ========================================================== -->
+  <section class="showcase" id="bo-suu-tap" aria-label="Bộ sưu tập nổi bật">
     <div class="shell">
+      <div class="showcase-viewport">
+        <div class="showcase-track" id="showcaseTrack">
+          <a class="showcase-slide" href="#/menu-toc" data-menu-filter="female">
+            <div class="showcase-slide__copy">
+              <p class="showcase-kicker">Bộ sưu tập nữ</p>
+              <h2 class="showcase-title"><span class="showcase-line">Mềm như mây,</span><em>tự tin như bạn.</em></h2>
+              <p class="showcase-text">
+                Những bộ tóc dài, ngắn và uốn nhẹ với sợi mềm, lớp lót êm — chọn theo
+                khuôn mặt và cảm giác bạn muốn có mỗi ngày.
+              </p>
+              <span class="showcase-link">Xem bộ sưu tập nữ <b aria-hidden="true">→</b></span>
+            </div>
+            <figure class="showcase-slide__media">
+              <img src="images/showcase/slide-1.jpg" alt="Bộ tóc nữ dài gợn sóng nhẹ màu đen tự nhiên" data-img-fallback>
+            </figure>
+          </a>
+
+          <a class="showcase-slide" href="#/menu-toc" data-menu-filter="short">
+            <div class="showcase-slide__copy">
+              <p class="showcase-kicker">Bộ sưu tập ngắn</p>
+              <h2 class="showcase-title"><span class="showcase-line">Ngắn gọn,</span><em>vẫn thật nổi bật.</em></h2>
+              <p class="showcase-text">
+                Bob ngang cằm, tóc tém mềm và những kiểu ngắn dễ chăm — nhẹ tênh
+                cả ngày mà vẫn có nét riêng của bạn.
+              </p>
+              <span class="showcase-link">Xem kiểu tóc ngắn <b aria-hidden="true">→</b></span>
+            </div>
+            <figure class="showcase-slide__media">
+              <img src="images/showcase/slide-2.jpg" alt="Bộ tóc bob ngắn ngang cằm màu đen tự nhiên" data-img-fallback>
+            </figure>
+          </a>
+
+          <a class="showcase-slide" href="#/menu-toc" data-menu-filter="long">
+            <div class="showcase-slide__copy">
+              <p class="showcase-kicker">Bộ sưu tập dài</p>
+              <h2 class="showcase-title"><span class="showcase-line">Dài mượt,</span><em>nhẹ như sợi nắng.</em></h2>
+              <p class="showcase-text">
+                Tóc dài thẳng hoặc gợn sóng nhẹ, sợi mảnh và lớp lót thoáng — hợp cả
+                ngày thường lẫn dịp cần chỉn chu.
+              </p>
+              <span class="showcase-link">Xem tóc dài <b aria-hidden="true">→</b></span>
+            </div>
+            <figure class="showcase-slide__media">
+              <img src="images/showcase/slide-3.jpg" alt="Bộ tóc nữ dài thẳng mượt màu đen tự nhiên" data-img-fallback>
+            </figure>
+          </a>
+
+          <a class="showcase-slide" href="#/menu-toc" data-menu-filter="male">
+            <div class="showcase-slide__copy">
+              <p class="showcase-kicker">Bộ sưu tập nam</p>
+              <h2 class="showcase-title"><span class="showcase-line">Tự nhiên,</span><em>gọn gàng và trẻ trung.</em></h2>
+              <p class="showcase-text">
+                Tóc nam ngắn uốn sóng nhẹ, vuốt tự nhiên theo nếp — gọn nhẹ,
+                trẻ trung cho mỗi ngày.
+              </p>
+              <span class="showcase-link">Xem bộ sưu tập nam <b aria-hidden="true">→</b></span>
+            </div>
+            <figure class="showcase-slide__media">
+              <img src="images/showcase/slide-4.jpg" alt="Bộ tóc nam ngắn uốn sóng nhẹ màu đen tự nhiên" data-img-fallback>
+            </figure>
+          </a>
+        </div>
+      </div>
+
+      <div class="showcase-controls">
+        <div class="showcase-dots" role="tablist" aria-label="Chọn bộ sưu tập">
+          <button class="showcase-dot is-active" type="button" role="tab" aria-selected="true" aria-controls="showcaseTrack" data-showcase-dot="0" aria-label="Bộ sưu tập nữ"></button>
+          <button class="showcase-dot" type="button" role="tab" aria-selected="false" aria-controls="showcaseTrack" data-showcase-dot="1" aria-label="Bộ sưu tập ngắn"></button>
+          <button class="showcase-dot" type="button" role="tab" aria-selected="false" aria-controls="showcaseTrack" data-showcase-dot="2" aria-label="Bộ sưu tập dài"></button>
+          <button class="showcase-dot" type="button" role="tab" aria-selected="false" aria-controls="showcaseTrack" data-showcase-dot="3" aria-label="Bộ sưu tập nam"></button>
+        </div>
+        <div class="showcase-arrows">
+          <button class="showcase-arrow" id="showcasePrev" type="button" aria-label="Bộ sưu tập trước">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+          </button>
+          <button class="showcase-arrow" id="showcaseNext" type="button" aria-label="Bộ sưu tập sau">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="after-showcase">
+  <section class="section needs-section" id="chon-theo-nhu-cau" aria-labelledby="needsTitle">
+    <svg class="needs-ornament" viewBox="0 0 280 360" fill="none" aria-hidden="true">
+      <path class="needs-ornament__line" d="M22 348C72 304 79 261 117 214S177 129 209 61 235 25 252 13"/>
+      <path class="needs-ornament__leaf" d="M84 278C51 265 40 242 50 220 81 222 98 246 84 278Z"/>
+      <path class="needs-ornament__leaf" d="M119 215C148 180 176 174 197 190 180 217 151 228 119 215Z"/>
+      <path class="needs-ornament__leaf" d="M171 137C143 120 137 97 151 78 177 91 188 113 171 137Z"/>
+      <path class="needs-ornament__leaf" d="M207 64C223 42 242 35 257 44 247 64 230 72 207 64Z"/>
+      <g transform="translate(83 171)" class="needs-ornament__petal">
+        <ellipse cy="-15" rx="6" ry="11"/>
+        <ellipse cy="-15" rx="6" ry="11" transform="rotate(72)"/>
+        <ellipse cy="-15" rx="6" ry="11" transform="rotate(144)"/>
+        <ellipse cy="-15" rx="6" ry="11" transform="rotate(216)"/>
+        <ellipse cy="-15" rx="6" ry="11" transform="rotate(288)"/>
+        <circle class="needs-ornament__center" r="4"/>
+      </g>
+    </svg>
+    <div class="needs-stage" id="needsStage">
+      <img class="needs-bg is-active" data-need-image="0" src="images/menu/wig-01.jpg" alt="Mẫu tóc nữ dài gợn sóng màu nâu" data-img-fallback style="object-position: center 46%">
+      <img class="needs-bg" data-need-image="1" src="images/menu/wig-07.jpg" alt="Mẫu tóc bob ngắn uốn sóng nhẹ màu nâu đậm" data-img-fallback style="object-position: center 32%">
+      <img class="needs-bg" data-need-image="2" src="images/needs/care-banner.jpg" alt="Bộ sản phẩm chăm sóc tóc Tóc Mây gồm dầu gội Gội Dịu, xịt dưỡng Mây Mượt và lược Chải Êm" data-img-fallback style="object-position: center 40%">
+      <div class="needs-stage__scrim" aria-hidden="true"></div>
+
+      <div class="shell needs-shell">
+        <header class="needs-head">
+          <p class="section-tag">Chọn theo nhu cầu</p>
+          <h2 class="section-title" id="needsTitle">Bạn đang tìm điều gì <em>cho mái tóc?</em></h2>
+        </header>
+
+        <div class="needs-bottom">
+          <div class="needs-note">
+            <div class="needs-copies">
+              <a class="needs-copy is-active" data-need-copy="0" href="#/menu-toc" data-menu-filter="long">
+                <p class="needs-copy__kicker">Nhu cầu 01 · Tóc dài</p>
+                <h3 class="needs-copy__title">Tóc dài mềm mại</h3>
+                <p class="needs-copy__desc">Các mẫu tóc dài, suôn hoặc gợn sóng nhẹ — chọn theo khuôn mặt và cảm giác bạn muốn có mỗi ngày.</p>
+                <span class="needs-copy__link">Xem tóc dài <b aria-hidden="true">→</b></span>
+              </a>
+              <a class="needs-copy" data-need-copy="1" href="#/menu-toc" data-menu-filter="short" aria-hidden="true">
+                <p class="needs-copy__kicker">Nhu cầu 02 · Tóc ngắn</p>
+                <h3 class="needs-copy__title">Kiểu ngắn gọn gàng</h3>
+                <p class="needs-copy__desc">Tóc ngắn nhẹ nhàng, dễ phối hằng ngày mà vẫn có nét riêng của bạn.</p>
+                <span class="needs-copy__link">Xem tóc ngắn <b aria-hidden="true">→</b></span>
+              </a>
+              <a class="needs-copy" data-need-copy="2" href="#/menu-toc" data-menu-filter="care" aria-hidden="true">
+                <p class="needs-copy__kicker">Nhu cầu 03 · Chăm sóc</p>
+                <h3 class="needs-copy__title">Chăm sóc &amp; phụ kiện</h3>
+                <p class="needs-copy__desc">Dầu gội, xịt dưỡng và dụng cụ chăm tóc — những món nhỏ giúp bộ tóc bền và dễ chịu hơn.</p>
+                <span class="needs-copy__link">Xem sản phẩm <b aria-hidden="true">→</b></span>
+              </a>
+            </div>
+          </div>
+
+          <div class="needs-tabs" role="tablist" aria-label="Chọn nhu cầu">
+            <button class="needs-tab is-active" type="button" role="tab" aria-selected="true" data-need-tab="0" aria-label="Tóc dài">01</button>
+            <button class="needs-tab" type="button" role="tab" aria-selected="false" data-need-tab="1" aria-label="Tóc ngắn">02</button>
+            <button class="needs-tab" type="button" role="tab" aria-selected="false" data-need-tab="2" aria-label="Chăm sóc và phụ kiện">03</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+    <div class="menu-products-bg">
+    <div class="shell menu-products" id="menuProducts">
+      <div class="menu-panel">
       <header class="page-head">
         <p class="page-kicker">Menu tóc & chăm sóc</p>
         <h1 class="page-title" id="menuTitle">Tóc giả <em>& chăm sóc tóc</em></h1>
@@ -10294,6 +10244,7 @@ html.intro-pending .to-top { display: none; }
         </p>
       </header>
 
+      <div class="menu-panel__tools">
       <div class="filter-bar" role="group" aria-label="Lọc danh mục sản phẩm">
         <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">Tất cả</button>
         <button class="filter-btn" type="button" data-filter="female" aria-pressed="false">Nữ</button>
@@ -10302,12 +10253,16 @@ html.intro-pending .to-top { display: none; }
         <button class="filter-btn" type="button" data-filter="long" aria-pressed="false">Tóc dài</button>
         <button class="filter-btn" type="button" data-filter="care" aria-pressed="false">Chăm sóc tóc</button>
       </div>
-
       <p class="filter-count" id="productCount" aria-live="polite"></p>
+      </div><!-- /menu-panel__tools -->
+      </div><!-- /menu-panel -->
+
       <div class="product-grid" id="productGrid" aria-live="polite">
         <p class="product-empty">Đang chuẩn bị danh mục sản phẩm…</p>
       </div>
     </div>
+    </div><!-- /menu-products-bg -->
+  </div><!-- /after-showcase -->
   </section>
 
   <!-- ==========================================================
@@ -12535,6 +12490,7 @@ function applyRoute(route, options = {}) {
     jumpToTop();
   }
 
+  syncHomeFrame(nextRoute);
   if (nextRoute === "info") populateContactInfo();
   if (nextRoute === "menu") {
     requestAnimationFrame(moveFilterInk);
@@ -12553,6 +12509,142 @@ function applyRoute(route, options = {}) {
         window.setTimeout(() => element.classList.add("is-visible"), 30);
       }
     });
+  });
+}
+
+/* Trang chủ nằm trong iframe: chỉ tải khi mở lần đầu, báo cho khung biết lúc bị ẩn để dừng WebGL. */
+function syncHomeFrame(route) {
+  const frame = document.getElementById("homeFrame");
+  if (!frame) return;
+  const visible = route === "about";
+  document.documentElement.classList.toggle("is-home", visible);
+  if (visible && !frame.getAttribute("src")) frame.setAttribute("src", frame.dataset.src);
+  try {
+    frame.contentWindow?.postMessage({ type: "tocmay:home-visible", visible }, location.origin);
+  } catch (error) {
+    /* file:// không có origin chung — bỏ qua. */
+  }
+}
+
+/* Mép giấy xé (theo dải tối ở trang chủ): một đường rách nhiều tầng nhiễu,
+   lõi sợi giấy sáng chạy dọc mép. Vẽ một lần, dùng qua biến CSS:
+   --tearplate  mép footer: giấy sáng phía trên, màu footer phía dưới
+   --tearmask   mặt nạ (lật dọc) cắt mép dưới của một khối ảnh
+   --tearcore   lõi giấy sáng (lật dọc) phủ lên mép đã cắt */
+function initTearEdge() {
+  try {
+    const W = 2400, H = 220;
+    let seed = 23 >>> 0;
+    const rnd = () => {
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const M = 512, tab = new Float32Array(M);
+    for (let i = 0; i < M; i++) tab[i] = rnd();
+    const mix = (a, b, t) => a + (b - a) * t;
+    const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+    const fade = (t) => t * t * (3 - 2 * t);
+    const noise = (a, off) => {
+      const i = Math.floor(a), f = fade(a - i);
+      return mix(tab[(((i + off) % M) + M) % M], tab[(((i + 1 + off) % M) + M) % M], f);
+    };
+    const edgeFor = (shift) => {
+      const edge = new Float32Array(W);
+      for (let i = 0; i < W; i++) {
+        const u = i / W;
+        let y = H * 0.5;
+        y += (noise(u * 2.6, shift) - 0.5) * H * 0.40;
+        y += (noise(u * 7, 71 + shift) - 0.5) * H * 0.24;
+        y += (noise(u * 23, 137 + shift) - 0.5) * H * 0.13;
+        y += (noise(u * 77, 211 + shift) - 0.5) * H * 0.06;
+        y += (noise(u * 220, 283 + shift) - 0.5) * H * 0.025;
+        const bite = noise(u * 13, 349 + shift);
+        if (bite > 0.8) y -= (bite - 0.8) * 5 * H * 0.10;
+        edge[i] = y;
+      }
+      return edge;
+    };
+    const NIGHT = [36, 26, 23];       /* #241A17 — màu footer */
+    const CORE = [236, 224, 216];     /* lõi giấy sáng lộ ra ở mép rách */
+    const core = H * 0.048;
+
+    /* mode: "plate" | "mask" | "core"; flip = lật dọc (phần giữ lại nằm phía trên) */
+    const paint = (edge, mode, flip) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      const img = ctx.createImageData(W, H);
+      for (let i = 0; i < W; i++) {
+        const u = i / W;
+        const fib = Math.pow(noise(u * 300, 307), 2.4) * H * 0.13 + H * 0.010;
+        for (let y = 0; y < H; y++) {
+          const k = ((flip ? H - 1 - y : y) * W + i) * 4;
+          const t = (y - edge[i]) / core;
+          let a, r = CORE[0], g = CORE[1], b = CORE[2];
+          if (t >= 0) {
+            const m = Math.min(1, t * t * (3 - 2 * Math.min(t, 1)));
+            if (mode === "plate") {
+              r = mix(CORE[0], NIGHT[0], m); g = mix(CORE[1], NIGHT[1], m); b = mix(CORE[2], NIGHT[2], m);
+              a = 1;
+            } else if (mode === "mask") {
+              a = 1;
+            } else {
+              a = 1 - m;                 /* chỉ giữ dải lõi sáng sát mép */
+            }
+          } else {
+            const up = edge[i] - y;
+            a = up < fib ? clamp01(1 - up / fib) : 0;
+            a *= a * (0.55 + 0.45 * noise(u * 640 + y * 0.8, 401));
+            if (mode === "mask") a = 0;  /* sợi giấy thuộc về lớp lõi, không cắt ảnh */
+          }
+          img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b;
+          img.data[k + 3] = Math.round(clamp01(a) * 255);
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      return `url(${canvas.toDataURL("image/png")})`;
+    };
+
+    const root = document.documentElement.style;
+    root.setProperty("--tearplate", paint(edgeFor(0), "plate", false));
+    const second = edgeFor(97);       /* đường rách khác để hai mép không giống nhau */
+    root.setProperty("--tearmask", paint(second, "mask", true));
+    root.setProperty("--tearcore", paint(second, "core", true));
+  } catch (error) {
+    /* Không vẽ được thì giữ mép thẳng dự phòng trong CSS. */
+  }
+}
+
+function initHomeFrame() {
+  const frame = document.getElementById("homeFrame");
+  const top = document.getElementById("siteTop");
+  if (top) {
+    const setTop = () => document.documentElement.style.setProperty("--site-top-h", `${top.offsetHeight}px`);
+    setTop();
+    if ("ResizeObserver" in window) new ResizeObserver(setTop).observe(top);
+    window.addEventListener("resize", setTop, { passive: true });
+  }
+  if (!frame) return;
+
+  /* Liên kết trong trang chủ gửi yêu cầu điều hướng lên trang cha */
+  window.addEventListener("message", (event) => {
+    if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+    const data = event.data || {};
+    if (data.type !== "tocmay:navigate") return;
+    if (data.action === "chat") {
+      const panel = document.getElementById("chatPanel");
+      if (panel?.hidden) document.getElementById("chatToggle")?.click();
+      return;
+    }
+    if (data.route === "design") {
+      openDesigner();
+      return;
+    }
+    if (data.route) navigateTo(data.route);
+    if (data.filter) setProductFilter(data.filter);
   });
 }
 
@@ -15944,6 +16036,27 @@ function initEvents() {
 
     if (link.dataset.menuFilter) {
       event.preventDefault();
+      /* Banner / nhu cầu nằm ngay trong Menu tóc: lọc rồi cuộn xuống danh mục */
+      if (link.closest("#route-menu")) {
+        setProductFilter(link.dataset.menuFilter);
+        const products = $("#menuProducts");
+        if (products) {
+          /* Lưới đang co/giãn theo bộ lọc nên cuộn bằng bộ cuộn quán tính của trang
+             (scrollIntoView "smooth" bị trình duyệt ngắt khi bố cục đổi giữa chừng). */
+          const margin = parseFloat(getComputedStyle(products).scrollMarginTop) || 0;
+          const top = Math.max(0, products.getBoundingClientRect().top + window.scrollY - margin);
+          if (canAnimate()) {
+            smoothCurrent = window.scrollY;
+            smoothTarget = Math.min(top, smoothScrollMax());
+            startSmoothScroll();
+          } else {
+            stopSmoothScroll();
+            scrollInstant(top);
+            syncSmoothScroll(top);
+          }
+        }
+        return;
+      }
       navigateTo("menu");
       setProductFilter(link.dataset.menuFilter);
       return;
@@ -17358,7 +17471,7 @@ function initNewsletter() {
    Phần <em> giữ nguyên một khối để không làm hỏng hiệu ứng ánh chữ. */
 function initTitleWords() {
   if (!canAnimate() || !("IntersectionObserver" in window)) return;
-  const titles = $$("#route-about .section-title:not(.reveal)");
+  const titles = $$("#route-about .section-title:not(.reveal), #route-menu .section-title:not(.reveal)");
   if (!titles.length) return;
 
   const observer = new IntersectionObserver((entries) => {
@@ -17529,6 +17642,8 @@ function init() {
   initBackToTop();
   initShowcase();
   initNeedsRotation();
+  initHomeFrame();
+  initTearEdge();
   initEvents();
   initChatWidget();
   initFaq();
@@ -18069,6 +18184,64 @@ if (document.readyState === "loading") {
     update();
   }, { rootMargin: "120px 0px" }).observe(wrap);
   document.addEventListener("visibilitychange", update);
+})();
+</script>
+<script>
+/* Mục lục bên trang chủ: dựng từ các mục có data-chapter, sáng dần theo vị trí cuộn */
+(() => {
+  const rail = document.getElementById("chapterRail");
+  const route = document.getElementById("route-about");
+  if (!rail || !route) return;
+  const sections = [...route.querySelectorAll("[data-chapter]")];
+  if (!sections.length) return;
+  /* Route có transform khi chuyển trang → đưa ra body để position: fixed bám đúng màn hình */
+  document.body.appendChild(rail);
+
+  const items = sections.map((section) => {
+    const a = document.createElement("a");
+    a.className = "chapter-rail__item";
+    a.href = "#" + section.id;
+    a.innerHTML = '<span class="chapter-rail__num"></span><span class="chapter-rail__label"></span>';
+    a.querySelector(".chapter-rail__num").textContent = section.dataset.chapter;
+    a.querySelector(".chapter-rail__label").textContent = section.dataset.chapterLabel;
+    a.setAttribute("aria-label", section.dataset.chapter + " – " + section.dataset.chapterLabel);
+    rail.appendChild(a);
+    return a;
+  });
+
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const active = route.classList.contains("is-active");
+    const vh = window.innerHeight;
+    const first = sections[0].getBoundingClientRect();
+    const last = sections[sections.length - 1].getBoundingClientRect();
+    const visible = active && first.top < vh * 0.6 && last.bottom > vh * 0.4;
+    rail.classList.toggle("is-visible", visible);
+    if (!active) return;
+
+    const probe = vh * 0.45;
+    let current = -1;
+    sections.forEach((section, i) => {
+      if (section.getBoundingClientRect().top <= probe) current = i;
+    });
+    items.forEach((item, i) => {
+      item.classList.toggle("is-current", i === current);
+      item.classList.toggle("is-passed", i < current);
+      if (i === current) item.setAttribute("aria-current", "true");
+      else item.removeAttribute("aria-current");
+    });
+    const progress = current < 0 ? 0 : current / (sections.length - 1);
+    rail.style.setProperty("--rail-progress", progress.toFixed(3));
+  }
+  function schedule() {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  window.addEventListener("hashchange", update);
+  new MutationObserver(update).observe(route, { attributes: true, attributeFilter: ["class"] });
+  update();
 })();
 </script>
 </body>
