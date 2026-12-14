@@ -980,6 +980,12 @@ function Handle-HttpRequest {
             return
         }
 
+        # --- API: Đặt hàng (lưu CSDL SQL + gửi email xác nhận) ---
+        if ($pathOnly -eq "/api/orders") {
+            Handle-OrderRequest -Ctx $Ctx -Shared $Shared
+            return
+        }
+
         # --- API: Trạng thái Chat AI (Ollama) ---
         if ($pathOnly -eq "/api/chat/status" -and $req.HttpMethod -eq "GET") {
             $st = Get-OllamaStatus -Shared $Shared
@@ -1257,6 +1263,9 @@ function Handle-HttpRequest {
     }
 }
 
+# --- Đơn hàng: CSDL SQLite + email xác nhận ---
+. (Join-Path $PSScriptRoot "scripts\orders-lib.ps1")
+
 # --- Khởi tạo cấu hình từ .env ---
 $initialEnv = Read-DotEnv -BaseDir $Root
 
@@ -1357,6 +1366,8 @@ $sharedState = [hashtable]::Synchronized(@{
     VisitStore          = $null
     VisitOnline         = @{}
     VisitLastHit        = @{}
+    OrderLock           = (New-Object object)
+    OrderRateMap        = @{}
 })
 
 # Nạp trước knowledge.json để báo rõ lúc khởi động
@@ -1370,7 +1381,9 @@ $fnNames = @(
     "Remove-Diacritics", "Format-Vnd", "Build-ChatSystemPrompt", "Get-KnowledgeBundle",
     "Resolve-ChatEnrichments", "Test-ChatRateLimit", "Get-OllamaStatus",
     "Handle-ChatRequest", "Get-VisitStore", "Save-VisitStore", "Get-VisitStats",
-    "Handle-VisitsRequest", "Handle-HttpRequest"
+    "Handle-VisitsRequest", "Handle-HttpRequest",
+    "Open-OrderDb", "Get-SmtpConfig", "Build-OrderEmailHtml", "Send-OrderEmail",
+    "New-OrderCode", "Test-OrderRateLimit", "Handle-OrderRequest"
 )
 foreach ($fn in $fnNames) {
     $def = (Get-Item "Function:$fn").Definition
@@ -1413,6 +1426,13 @@ Write-Output "  Chat AI:    $CHAT_AI_URL | Model: $CHAT_MODEL | KeepAlive: $CHAT
 Write-Output "  Ollama:     $(if ($ollamaInit.ollamaRunning) { if ($ollamaInit.modelInstalled) { 'San sang' } else { 'Dang chay (chua tai model ' + $CHAT_MODEL + ')' } } else { 'Chua bat (chat se tu dung bot luat cu)' })"
 Write-Output "  Knowledge:  $(if ($null -ne $initKnowledge) { 'Da nap (' + $initKnowledge.Data.products.Count + ' san pham)' } else { 'Chua co knowledge.json (chay scripts\build-knowledge.ps1)' })"
 Write-Output "  HF_TOKEN:   $(if ($hasTokenInit) { 'Da cau hinh' } else { 'Chua co (dan vao file .env de dung on dinh hon)' })"
+try {
+    $__db = Open-OrderDb -Root $Root; $__db.Dispose()
+    $__smtp = Get-SmtpConfig -Root $Root
+    Write-Output "  Don hang:   CSDL data\tocmay.db | Email: $(if ($__smtp.Configured) { 'Da cau hinh (' + $__smtp.Host + ')' } else { 'Chua cau hinh SMTP trong .env' })"
+} catch {
+    Write-Output "  Don hang:   LOI mo CSDL: $($_.Exception.Message)"
+}
 Write-Output "============================================================"
 [Console]::Out.Flush()
 

@@ -1161,6 +1161,23 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
   align-items: start;
 }
 .story-aside { position: sticky; top: 114px; }
+
+/* Hoa anh đào rơi phía sau mục Câu chuyện */
+.story { position: relative; isolation: isolate; }
+.story > .story-grid { position: relative; z-index: 1; }
+.story-sakura {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%);
+}
+.story-sakura.is-on { opacity: 1; }
+.story-sakura__canvas { display: block; width: 100%; height: 100%; }
 .story-kicker {
   max-width: 280px;
   margin-top: 28px;
@@ -1270,6 +1287,90 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
   height: 6px;
   border: 1px solid currentColor;
   border-radius: 50%;
+}
+
+/* Nền đền cổ toả hào quang phía sau bài thơ */
+.poem-section > .shell { position: relative; z-index: 1; }
+.temple-bg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--accent-deep);
+  -webkit-mask-image: radial-gradient(ellipse 72% 66% at 50% 52%, #000 60%, transparent 100%);
+          mask-image: radial-gradient(ellipse 72% 66% at 50% 52%, #000 60%, transparent 100%);
+}
+.temple-bg svg {
+  width: min(1480px, 130%);
+  height: auto;
+  max-height: 104%;
+  opacity: 0.2;
+  overflow: visible;
+}
+.temple-bg .t-solid { fill: #FDF5ED; }
+.temple-bg__mist { fill: #FDF5ED; }
+/* Phối cảnh khí quyển: càng xa càng nhạt, càng gần càng đậm */
+.temple-bg__far { fill: currentColor; fill-opacity: 0.09; }
+.temple-bg__mid { fill: currentColor; fill-opacity: 0.2; }
+.temple-bg__ridge { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-opacity: 0.35; stroke-linecap: round; }
+.temple-bg__pine { opacity: 0.95; }
+.temple-bg .t-pine { fill: currentColor; fill-opacity: 0.32; }
+.temple-bg__ground { fill: currentColor; fill-opacity: 0.22; }
+.temple-bg__cloud--far { animation: templeCloud 38s ease-in-out infinite alternate; }
+.temple-bg__cloud--mid { animation: templeCloud 26s ease-in-out infinite alternate-reverse; }
+.temple-bg__birds { animation: templeBirds 18s ease-in-out infinite alternate; }
+@keyframes templeCloud {
+  from { transform: translateX(-40px); }
+  to { transform: translateX(40px); }
+}
+@keyframes templeBirds {
+  from { transform: translate(0, 0); }
+  to { transform: translate(60px, -18px); }
+}
+.temple-bg__rays {
+  transform-box: view-box;
+  transform-origin: 600px 300px;
+  opacity: 0.55;
+  animation: templeRays 140s linear infinite;
+}
+.temple-bg__halo {
+  transform-box: view-box;
+  transform-origin: 600px 300px;
+  animation: templeHalo 7s ease-in-out infinite;
+}
+.temple-bg__motes circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: templeMote 11s ease-in-out infinite;
+}
+.temple-bg__motes circle:nth-child(2) { animation-delay: -1.5s; animation-duration: 13s; }
+.temple-bg__motes circle:nth-child(3) { animation-delay: -3s; }
+.temple-bg__motes circle:nth-child(4) { animation-delay: -4.5s; animation-duration: 14s; }
+.temple-bg__motes circle:nth-child(5) { animation-delay: -6s; }
+.temple-bg__motes circle:nth-child(6) { animation-delay: -7.5s; animation-duration: 12s; }
+.temple-bg__motes circle:nth-child(7) { animation-delay: -9s; }
+.temple-bg__motes circle:nth-child(8) { animation-delay: -2.2s; animation-duration: 15s; }
+.temple-bg__motes circle:nth-child(9) { animation-delay: -5.2s; animation-duration: 12.5s; }
+@keyframes templeRays { to { transform: rotate(360deg); } }
+@keyframes templeHalo {
+  0%, 100% { transform: scale(1); opacity: 0.75; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+@keyframes templeMote {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 0.8; }
+  100% { transform: translateY(-260px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .temple-bg__rays, .temple-bg__halo, .temple-bg__motes circle,
+  .temple-bg__cloud, .temple-bg__birds { animation: none; }
+  .temple-bg__motes circle { opacity: 0.6; }
+}
+@media (max-width: 720px) {
+  .temple-bg svg { width: 190%; opacity: 0.15; }
 }
 
 /* ============================================================
@@ -6439,8 +6540,8 @@ body { overflow-x: visible; }
   align-items: center;
   justify-content: flex-end;
   width: 100%;
-  min-height: max(580px, calc(100svh - var(--header-h) - var(--promo-h)));
-  padding: clamp(130px, 15vw, 210px) clamp(22px, 5vw, 78px) clamp(156px, 11vw, 180px);
+  min-height: max(540px, calc(100svh - var(--header-h) - var(--promo-h) - 50px));
+  padding: clamp(130px, 15vw, 210px) clamp(22px, 5vw, 78px) clamp(92px, 6.5vw, 108px);
   color: #FFF9F4;
   text-align: center;
 }
@@ -6537,7 +6638,7 @@ body { overflow-x: visible; }
 .showcase-controls {
   position: absolute;
   right: clamp(18px, 4vw, 52px);
-  bottom: clamp(88px, 6vw, 104px); /* chừa chỗ cho nút chat ở góc phải dưới */
+  bottom: clamp(40px, 3vw, 50px);
   left: clamp(18px, 4vw, 52px);
   z-index: 4;
   display: flex;
@@ -8581,6 +8682,289 @@ html.intro-pending .to-top { display: none; }
   45% { opacity: 0.25; filter: blur(4px) saturate(1.4); }
   100% { opacity: 1; filter: none; }
 }
+
+/* ============================================================
+   GIỎ HÀNG & THANH TOÁN
+   ============================================================ */
+.cart-btn {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--line));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--accent-ink);
+  transition: transform 0.4s var(--ease), background 0.4s var(--ease), border-color 0.4s var(--ease);
+}
+.cart-btn:hover { transform: translateY(-2px); background: var(--accent-soft); border-color: var(--accent); }
+.cart-btn svg { width: 20px; height: 20px; }
+.cart-btn__count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent-ink);
+  color: #FFFCF8;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.cart-btn__count[hidden] { display: none; }
+.cart-btn.is-bump { animation: cartBump 0.6s var(--ease); }
+@keyframes cartBump {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.18); }
+}
+@media (max-width: 720px) {
+  .cart-btn { width: 38px; height: 38px; }
+  .cart-btn svg { width: 18px; height: 18px; }
+}
+
+.cart-drawer,
+.checkout-dialog {
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  background: var(--surface);
+}
+.cart-drawer::backdrop,
+.checkout-dialog::backdrop {
+  background: rgba(56, 40, 33, 0.46);
+  backdrop-filter: blur(6px);
+}
+
+.cart-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(430px, 100vw);
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: 0;
+  box-shadow: -24px 0 70px rgba(44, 28, 21, 0.2);
+}
+.cart-drawer[open] { display: flex; flex-direction: column; animation: cartSlideIn 0.45s var(--ease); }
+@keyframes cartSlideIn {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+.cart-drawer__head,
+.checkout__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.cart-drawer__title,
+.checkout__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+.cart-close {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease);
+}
+.cart-close:hover { background: var(--accent-wash); color: var(--text); }
+
+.cart-drawer__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 22px;
+}
+.cart-list { list-style: none; margin: 0; padding: 0; }
+.cart-item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cart-item:last-child { border-bottom: 0; }
+.cart-item__img {
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: var(--accent-wash);
+}
+.cart-item__name { margin: 0 0 3px; font-weight: 600; font-size: 0.92rem; }
+.cart-item__meta { margin: 0; color: var(--muted); font-size: 0.74rem; }
+.cart-item__price { margin: 0; font-weight: 700; font-size: 0.9rem; white-space: nowrap; text-align: right; }
+.cart-item__remove {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cart-item__remove:hover { color: #A95048; }
+.qty {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+.qty button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  font-size: 1rem;
+  border-radius: 50%;
+}
+.qty button:hover:not(:disabled) { background: var(--accent-wash); }
+.qty button:disabled { opacity: 0.35; cursor: not-allowed; }
+.qty output { min-width: 26px; text-align: center; font-size: 0.82rem; font-weight: 600; }
+
+.cart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 60px 10px;
+  text-align: center;
+  color: var(--muted);
+}
+.cart-empty svg { width: 52px; height: 52px; color: var(--accent); }
+.cart-empty p { margin: 0; }
+
+.cart-drawer__foot {
+  padding: 18px 22px max(20px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--accent-wash);
+}
+.sum-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 6px;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.sum-line strong { color: var(--text); }
+.sum-line--grand { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line-strong); font-size: 1rem; color: var(--text); }
+.sum-hint { margin: 6px 0 0; font-size: 0.7rem; color: var(--muted-2); }
+.cart-drawer__foot .btn { width: 100%; margin-top: 14px; }
+
+.checkout-dialog {
+  width: min(960px, calc(100% - 24px));
+  max-width: none;
+  max-height: 94dvh;
+  border-radius: 28px;
+  box-shadow: 0 32px 90px rgba(44, 28, 21, 0.24);
+  overflow: hidden;
+}
+.checkout-dialog[open] { display: flex; flex-direction: column; animation: checkoutIn 0.45s var(--ease); }
+@keyframes checkoutIn {
+  from { opacity: 0; transform: translateY(22px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.checkout__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.checkout__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+}
+.checkout__form { padding: 24px 26px 28px; }
+.checkout__form .form-grid { margin-top: 0; }
+.checkout__section-title { margin: 0 0 14px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); }
+.checkout__pay {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 22px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 16px;
+  background: var(--accent-wash);
+  font-size: 0.82rem;
+}
+.checkout__pay input { margin-top: 3px; accent-color: var(--accent-ink); }
+.checkout__pay span { display: block; color: var(--muted); font-size: 0.74rem; margin-top: 2px; }
+.checkout__aside {
+  padding: 24px 26px 28px;
+  border-left: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+}
+.checkout__items { list-style: none; margin: 0 0 16px; padding: 0; }
+.checkout__items li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+}
+.checkout__items img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; background: var(--accent-wash); }
+.checkout__items small { display: block; color: var(--muted); font-size: 0.72rem; }
+.checkout__error {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #FBEDEA;
+  color: #A95048;
+  font-size: 0.78rem;
+}
+.checkout__error:empty { display: none; }
+.checkout__submit { width: 100%; margin-top: 18px; }
+.checkout__submit.is-loading { pointer-events: none; opacity: 0.7; }
+
+.checkout__done {
+  padding: 44px 28px 40px;
+  text-align: center;
+}
+.checkout__done-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.checkout__done-icon svg { width: 30px; height: 30px; }
+.checkout__done h3 { margin: 0 0 8px; font-family: var(--font-serif); font-size: 1.5rem; }
+.checkout__done p { margin: 0 auto 8px; max-width: 460px; color: var(--muted); line-height: 1.6; font-size: 0.88rem; }
+.checkout__code { display: inline-block; margin: 6px 0 12px; padding: 8px 16px; border-radius: 999px; background: var(--accent-wash); font-weight: 700; letter-spacing: 0.04em; color: var(--text); }
+.checkout__mail.is-warn { color: #A95048; }
+.checkout__done .btn { margin-top: 18px; }
+
+@media (max-width: 760px) {
+  .checkout-dialog { width: 100%; max-height: 100dvh; height: 100dvh; border-radius: 0; }
+  .checkout__grid { grid-template-columns: 1fr; }
+  .checkout__aside { border-left: 0; border-top: 1px solid var(--line); }
+  .checkout__form .form-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 
@@ -8869,6 +9253,13 @@ html.intro-pending .to-top { display: none; }
           <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
         </div>
       </nav>
+      <button class="cart-btn" id="cartOpenBtn" type="button" aria-label="Mở giỏ hàng" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 7h12l-1 12.2a1.9 1.9 0 0 1-1.9 1.8H8.9A1.9 1.9 0 0 1 7 19.2L6 7Z"/>
+          <path d="M9 9.5V6a3 3 0 0 1 6 0v3.5"/>
+        </svg>
+        <span class="cart-btn__count" id="cartCount" hidden>0</span>
+      </button>
     </div>
   </header>
 </div>
@@ -9032,6 +9423,7 @@ html.intro-pending .to-top { display: none; }
        KHỐI B — CÂU CHUYỆN THƯƠNG HIỆU
        ========================================================== -->
   <section class="section story" id="cau-chuyen">
+    <div class="story-sakura" aria-hidden="true"><canvas class="story-sakura__canvas"></canvas></div>
     <div class="shell story-grid">
       <aside class="story-aside">
         <p class="section-tag reveal"><span>01</span> Câu chuyện</p>
@@ -9074,6 +9466,238 @@ html.intro-pending .to-top { display: none; }
        KHỐI C — BÀI THƠ
        ========================================================== -->
   <section class="poem-section" aria-labelledby="poemTitle">
+    <!-- Nền trang trí: ngôi đền cổ toả hào quang phía sau bài thơ -->
+    <div class="temple-bg" aria-hidden="true">
+      <svg viewBox="-100 0 1400 900" preserveAspectRatio="xMidYMid meet" focusable="false">
+        <defs>
+          <!-- Cây tùng cách điệu (dùng lại cho hai bên) -->
+          <g id="templePine">
+            <path d="M20 900 Q62 770 50 650 Q40 540 92 462 Q122 402 110 330" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/>
+            <path d="M68 520 Q30 516 -10 520 M84 468 Q124 450 172 440 M64 420 L40 400 M96 570 Q112 566 128 560 M104 380 Q140 360 170 350" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            <g class="t-pine" stroke="currentColor" stroke-width="2">
+              <ellipse cx="128" cy="330" rx="78" ry="24"/>
+              <ellipse cx="180" cy="350" rx="46" ry="16"/>
+              <ellipse cx="38" cy="398" rx="84" ry="25"/>
+              <ellipse cx="176" cy="440" rx="62" ry="19"/>
+              <ellipse cx="-12" cy="520" rx="74" ry="23"/>
+              <ellipse cx="128" cy="560" rx="56" ry="17"/>
+            </g>
+            <path d="M70 336 q14 6 28 0 q14 6 28 0 q14 6 28 0 M-20 404 q14 6 28 0 q14 6 28 0 q14 6 28 0 M140 446 q12 5 24 0 q12 5 24 0 M-56 526 q14 6 28 0 q14 6 28 0" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          </g>
+          <!-- Tháp nhỏ trên đỉnh núi xa -->
+          <g id="templePagoda" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <path class="t-solid" d="M-6 0 V-10 H6 V0 Z"/>
+            <path class="t-solid" d="M-20 -10 Q-12 -12 -8 -18 H8 Q12 -12 20 -10 Z"/>
+            <path class="t-solid" d="M-5 -18 V-24 H5 V-18 Z"/>
+            <path class="t-solid" d="M-15 -24 Q-9 -26 -6 -31 H6 Q9 -26 15 -24 Z"/>
+            <path class="t-solid" d="M-4 -31 V-36 H4 V-31 Z"/>
+            <path class="t-solid" d="M-10 -36 Q-6 -38 -4 -42 H4 Q6 -38 10 -36 Z"/>
+            <path d="M0 -42 V-52" fill="none"/>
+          </g>
+          <radialGradient id="templeGlow" cx="50%" cy="38%" r="50%">
+            <stop offset="0" stop-color="currentColor" stop-opacity="0.55"/>
+            <stop offset="0.45" stop-color="currentColor" stop-opacity="0.16"/>
+            <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="templeMist" x="-20%" y="-50%" width="140%" height="200%">
+            <feGaussianBlur stdDeviation="18"/>
+          </filter>
+        </defs>
+
+        <!-- Hào quang -->
+        <circle cx="600" cy="300" r="420" fill="url(#templeGlow)"/>
+        <g class="temple-bg__rays">
+          <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="600" y1="110" x2="600" y2="-260"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(10 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(20 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(30 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(40 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(50 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(60 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(70 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(80 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(90 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(100 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(110 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(120 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(130 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(140 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(150 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(160 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(170 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(180 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(190 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(200 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(210 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(220 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(230 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(240 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(250 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(260 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(270 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(280 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(290 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(300 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(310 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(320 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(330 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-200" transform="rotate(340 600 300)"/>
+            <line x1="600" y1="110" x2="600" y2="-260" transform="rotate(350 600 300)"/>
+          </g>
+        </g>
+        <g class="temple-bg__halo" fill="none" stroke="currentColor">
+          <circle cx="600" cy="300" r="175" stroke-width="2"/>
+          <circle cx="600" cy="300" r="205" stroke-width="1.2" stroke-dasharray="2 10"/>
+          <circle cx="600" cy="300" r="250" stroke-width="1"/>
+        </g>
+
+        <!-- Lớp 1 (xa nhất): dãy núi mờ -->
+        <g class="temple-bg__far">
+          <path d="M-100 560 L-20 470 L60 500 L150 380 L230 450 L330 405 L420 470 L500 440 L600 480 L700 440 L790 470 L880 395 L980 455 L1060 360 L1160 440 L1240 410 L1300 480 V900 H-100 Z"/>
+          <path class="temple-bg__ridge" d="M150 380 L172 432 M150 380 L126 424 M330 405 L346 446 M880 395 L900 440 M880 395 L862 432 M1060 360 L1082 420 M1060 360 L1036 412 M1240 410 L1226 450"/>
+        </g>
+        <!-- Mây lưng chừng núi -->
+        <g class="temple-bg__mist temple-bg__cloud temple-bg__cloud--far" filter="url(#templeMist)">
+          <ellipse cx="120" cy="478" rx="280" ry="26"/>
+          <ellipse cx="1090" cy="470" rx="290" ry="30"/>
+          <ellipse cx="600" cy="505" rx="320" ry="22"/>
+        </g>
+        <!-- Lớp 2: núi gần hơn, có tháp nhỏ trên đỉnh -->
+        <g class="temple-bg__mid">
+          <path d="M-100 600 L-40 520 L40 446 L110 500 L190 470 L280 560 L360 600 H840 L920 560 L1010 470 L1090 500 L1160 436 L1240 520 L1300 590 V900 H-100 Z"/>
+          <path class="temple-bg__ridge" d="M40 446 Q60 500 30 560 M40 446 Q70 472 100 520 M190 470 Q200 520 180 570 M1010 470 Q1000 520 1020 570 M1160 436 Q1140 492 1170 560 M1160 436 Q1130 472 1100 520"/>
+        </g>
+        <use href="#templePagoda" transform="translate(40 450) scale(1.3)"/>
+        <use href="#templePagoda" transform="translate(1160 440) scale(1.3)"/>
+        <g class="temple-bg__mist temple-bg__cloud temple-bg__cloud--mid" filter="url(#templeMist)">
+          <ellipse cx="180" cy="600" rx="320" ry="32"/>
+          <ellipse cx="1020" cy="604" rx="320" ry="32"/>
+        </g>
+
+        <!-- Ngôi đền -->
+        <g class="temple-bg__temple" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+          <!-- Bệ ba bậc -->
+          <rect class="t-solid" x="220" y="660" width="760" height="42"/>
+          <rect class="t-solid" x="262" y="625" width="676" height="35"/>
+          <rect class="t-solid" x="304" y="595" width="592" height="30"/>
+          <path d="M240 681 H960 M282 642 H918" stroke-width="1" stroke-dasharray="3 9"/>
+          <!-- Bậc thang chính -->
+          <path class="t-solid" d="M528 702 L558 595 H642 L672 702 Z"/>
+          <path d="M535 680 H665 M541 659 H659 M547 638 H653 M553 616 H647" stroke-width="1.4"/>
+
+          <!-- Tầng 1: chính điện -->
+          <rect class="t-solid" x="356" y="432" width="488" height="163"/>
+          <path d="M376 440 V595 M448 440 V595 M520 440 V595 M680 440 V595 M752 440 V595 M824 440 V595" stroke-width="5"/>
+          <path class="t-solid" d="M552 595 V500 Q552 468 600 468 Q648 468 648 500 V595 Z"/>
+          <path d="M600 470 V595" stroke-width="1.4"/>
+          <path d="M370 470 H534 M666 470 H830" stroke-width="1.2"/>
+          <rect class="t-solid" x="344" y="416" width="512" height="18"/>
+          <path class="t-solid" d="M232 392 Q280 424 350 416 L850 416 Q920 424 968 392 Q904 396 834 348 L366 348 Q296 396 232 392 Z"/>
+          <path d="M300 396 L390 352 M360 412 L430 352 M430 416 L480 352 M510 416 L540 352 M600 416 V352 M690 416 L660 352 M770 416 L720 352 M840 412 L770 352 M900 396 L810 352" stroke-width="1" opacity="0.7"/>
+          <path d="M232 392 q-10 -14 4 -22 q10 -2 8 10" fill="none" stroke-width="2"/>
+          <path d="M968 392 q10 -14 -4 -22 q-10 -2 -8 10" fill="none" stroke-width="2"/>
+
+          <!-- Tầng 2 -->
+          <rect class="t-solid" x="418" y="306" width="364" height="42"/>
+          <path d="M448 312 V346 M478 312 V346 M508 312 V346 M538 312 V346 M568 312 V346 M632 312 V346 M662 312 V346 M692 312 V346 M722 312 V346 M752 312 V346" stroke-width="1.2"/>
+          <rect class="t-solid" x="572" y="314" width="56" height="26"/>
+          <path class="t-solid" d="M316 290 Q356 316 412 308 L788 308 Q844 316 884 290 Q834 294 774 250 L426 250 Q366 294 316 290 Z"/>
+          <path d="M376 296 L452 254 M460 308 L510 254 M600 308 V254 M740 308 L690 254 M824 296 L748 254" stroke-width="1" opacity="0.7"/>
+          <path d="M316 290 q-9 -12 3 -19 q9 -2 7 8" fill="none" stroke-width="2"/>
+          <path d="M884 290 q9 -12 -3 -19 q-9 -2 -7 8" fill="none" stroke-width="2"/>
+
+          <!-- Tầng 3 -->
+          <rect class="t-solid" x="482" y="214" width="236" height="36"/>
+          <circle class="t-solid" cx="600" cy="232" r="11"/>
+          <path d="M512 220 V248 M542 220 V248 M658 220 V248 M688 220 V248" stroke-width="1.2"/>
+          <path class="t-solid" d="M398 200 Q432 222 480 216 L720 216 Q768 222 802 200 Q758 202 700 158 L500 158 Q442 202 398 200 Z"/>
+          <path d="M470 206 L528 162 M600 216 V160 M730 206 L672 162" stroke-width="1" opacity="0.7"/>
+          <path d="M398 200 q-8 -11 3 -17 q8 -2 6 7" fill="none" stroke-width="2"/>
+          <path d="M802 200 q8 -11 -3 -17 q-8 -2 -6 7" fill="none" stroke-width="2"/>
+          <!-- Nóc: hai đầu rồng cách điệu và bảo châu -->
+          <path d="M486 158 H714" stroke-width="5"/>
+          <path d="M486 158 q-14 -6 -10 -22 q6 -12 18 -4" fill="none" stroke-width="2.4"/>
+          <path d="M714 158 q14 -6 10 -22 q-6 -12 -18 -4" fill="none" stroke-width="2.4"/>
+          <path class="t-solid" d="M582 158 Q600 142 618 158 Z"/>
+          <circle class="t-solid" cx="600" cy="128" r="12"/>
+          <path d="M600 116 Q590 100 600 80 Q610 100 600 116 Z" class="t-solid"/>
+          <circle cx="600" cy="128" r="4" fill="currentColor"/>
+        </g>
+
+        <!-- Đèn lồng đá hai bên -->
+        <g class="temple-bg__temple" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <path class="t-solid" d="M150 700 V660 H180 V700 Z M138 660 L165 640 L192 660 Z"/>
+          <rect class="t-solid" x="152" y="612" width="26" height="28"/>
+          <path class="t-solid" d="M140 612 L165 592 L190 612 Z"/>
+          <path class="t-solid" d="M1020 700 V660 H1050 V700 Z M1008 660 L1035 640 L1062 660 Z"/>
+          <rect class="t-solid" x="1022" y="612" width="26" height="28"/>
+          <path class="t-solid" d="M1010 612 L1035 592 L1060 612 Z"/>
+          <circle cx="165" cy="626" r="5" fill="currentColor" opacity="0.6"/>
+          <circle cx="1035" cy="626" r="5" fill="currentColor" opacity="0.6"/>
+        </g>
+
+        <!-- Đường đá dẫn vào đền (phối cảnh hội tụ về cửa đền) -->
+        <g class="temple-bg__temple" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <path class="t-solid" d="M528 702 H672 L860 900 H340 Z"/>
+          <path d="M507 722 H693 M479 748 H721 M446 780 H754 M403 820 H797 M355 866 H845" stroke-width="1.4"/>
+          <path d="M600 702 V900 M564 722 L548 748 M636 722 L652 748 M540 780 L520 820 M660 780 L680 820" stroke-width="1" opacity="0.6"/>
+        </g>
+
+        <!-- Sương mù chân đền -->
+        <g class="temple-bg__mist" filter="url(#templeMist)">
+          <ellipse cx="380" cy="712" rx="340" ry="46"/>
+          <ellipse cx="840" cy="720" rx="380" ry="50"/>
+          <ellipse cx="600" cy="752" rx="560" ry="40"/>
+        </g>
+
+        <!-- Đèn đá lớn ở tiền cảnh, hai bên đường -->
+        <g class="temple-bg__temple" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
+          <g id="templeBigLantern">
+            <rect class="t-solid" x="268" y="846" width="44" height="40"/>
+            <rect class="t-solid" x="280" y="798" width="20" height="48"/>
+            <path class="t-solid" d="M258 798 H322 L310 784 H270 Z"/>
+            <rect class="t-solid" x="272" y="744" width="36" height="40"/>
+            <rect x="282" y="754" width="16" height="20" fill="currentColor" fill-opacity="0.45"/>
+            <path class="t-solid" d="M250 746 Q272 742 282 722 H298 Q308 742 330 746 Z"/>
+            <circle class="t-solid" cx="290" cy="714" r="7"/>
+          </g>
+          <use href="#templeBigLantern" transform="translate(620 0)"/>
+        </g>
+
+        <!-- Cây tùng tiền cảnh đóng khung hai bên -->
+        <g class="temple-bg__pine">
+          <use href="#templePine" transform="translate(-110 -20)"/>
+          <use href="#templePine" transform="translate(1310 10) scale(-1 1)"/>
+        </g>
+
+        <!-- Nền đất gần nhất -->
+        <path class="temple-bg__ground" d="M-100 872 Q260 836 470 880 L730 880 Q940 836 1300 872 V900 H-100 Z"/>
+
+        <!-- Đàn chim xa -->
+        <g class="temple-bg__birds" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M170 170 q8 -7 15 0 q7 -7 15 0"/>
+          <path d="M214 146 q6 -5 11 0 q5 -5 11 0"/>
+          <path d="M240 186 q5 -4 9 0 q4 -4 9 0"/>
+          <path d="M960 132 q8 -7 15 0 q7 -7 15 0"/>
+          <path d="M1000 156 q6 -5 11 0 q5 -5 11 0"/>
+        </g>
+
+        <!-- Bụi sáng bay lên -->
+        <g class="temple-bg__motes" fill="currentColor">
+          <circle cx="430" cy="560" r="3"/>
+          <circle cx="520" cy="620" r="2"/>
+          <circle cx="690" cy="580" r="2.6"/>
+          <circle cx="780" cy="640" r="2"/>
+          <circle cx="350" cy="500" r="2.2"/>
+          <circle cx="860" cy="520" r="3"/>
+          <circle cx="600" cy="660" r="2"/>
+          <circle cx="250" cy="600" r="2.4"/>
+          <circle cx="960" cy="600" r="2.2"/>
+        </g>
+      </svg>
+    </div>
+
     <div class="shell">
       <p class="section-tag section-tag--center reveal" id="poemTitle"><span>02</span> Một chút gửi bạn</p>
 
@@ -10013,6 +10637,98 @@ html.intro-pending .to-top { display: none; }
         </div>
       </div>
       <p class="dialog-note" id="dialogNote">Bộ tóc có sẵn có thể được chỉnh màu hoặc phụ kiện theo yêu cầu. Tụi mình sẽ xác nhận lại trước khi làm.</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- GIỎ HÀNG -->
+<dialog class="cart-drawer" id="cartDrawer" aria-labelledby="cartTitle">
+  <header class="cart-drawer__head">
+    <h2 class="cart-drawer__title" id="cartTitle">Giỏ hàng</h2>
+    <button class="cart-close" type="button" data-cart-close aria-label="Đóng giỏ hàng">×</button>
+  </header>
+  <div class="cart-drawer__body">
+    <ul class="cart-list" id="cartList"></ul>
+    <div class="cart-empty" id="cartEmpty" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 7h12l-1 12.2a1.9 1.9 0 0 1-1.9 1.8H8.9A1.9 1.9 0 0 1 7 19.2L6 7Z"/>
+        <path d="M9 9.5V6a3 3 0 0 1 6 0v3.5"/>
+      </svg>
+      <p>Giỏ hàng của bạn đang trống.</p>
+      <a class="btn btn--soft" href="#/menu-toc" data-cart-close>Xem menu tóc</a>
+    </div>
+  </div>
+  <footer class="cart-drawer__foot" id="cartFoot">
+    <p class="sum-line"><span>Tạm tính</span><strong id="cartSubtotal">0đ</strong></p>
+    <p class="sum-line"><span>Phí giao hàng</span><strong id="cartShipping">0đ</strong></p>
+    <p class="sum-line sum-line--grand"><span>Tổng cộng</span><strong id="cartTotal">0đ</strong></p>
+    <p class="sum-hint" id="cartShipHint"></p>
+    <button class="btn btn--primary" id="cartCheckoutBtn" type="button">Thanh toán <span aria-hidden="true">→</span></button>
+  </footer>
+</dialog>
+
+<!-- THANH TOÁN -->
+<dialog class="checkout-dialog" id="checkoutDialog" aria-labelledby="checkoutTitle">
+  <header class="checkout__head">
+    <h2 class="checkout__title" id="checkoutTitle">Thanh toán</h2>
+    <button class="cart-close" type="button" data-checkout-close aria-label="Đóng thanh toán">×</button>
+  </header>
+  <div class="checkout__body">
+    <form class="checkout__grid" id="checkoutForm" novalidate>
+      <div class="checkout__form">
+        <p class="checkout__section-title">Thông tin nhận hàng</p>
+        <div class="form-grid">
+          <div class="field field--full">
+            <label for="coName">Họ và tên</label>
+            <input class="input" id="coName" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Ví dụ: Nguyễn An">
+            <p class="field-error" data-co-error="name" role="status" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="coPhone">Số điện thoại</label>
+            <input class="input" id="coPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09xx xxx xxx">
+            <p class="field-error" data-co-error="phone" role="status" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="coEmail">Email <span>(nhận xác nhận đơn)</span></label>
+            <input class="input" id="coEmail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="ban@email.com">
+            <p class="field-error" data-co-error="email" role="status" aria-live="polite"></p>
+          </div>
+          <div class="field field--full">
+            <label for="coAddress">Địa chỉ nhận hàng</label>
+            <input class="input" id="coAddress" name="address" type="text" autocomplete="street-address" maxlength="300" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành">
+            <p class="field-error" data-co-error="address" role="status" aria-live="polite"></p>
+          </div>
+          <div class="field field--full">
+            <label for="coNote">Ghi chú <span>(không bắt buộc)</span></label>
+            <textarea class="textarea" id="coNote" name="note" maxlength="500" placeholder="Ví dụ: giao giờ hành chính, gọi trước khi giao..."></textarea>
+          </div>
+        </div>
+        <label class="checkout__pay">
+          <input type="radio" name="payMethod" value="COD" checked>
+          <div><strong>Thanh toán khi nhận hàng (COD)</strong><span>Tụi mình sẽ gọi xác nhận trước khi gửi hàng.</span></div>
+        </label>
+      </div>
+      <aside class="checkout__aside" aria-label="Tóm tắt đơn hàng">
+        <p class="checkout__section-title">Đơn hàng của bạn</p>
+        <ul class="checkout__items" id="checkoutItems"></ul>
+        <p class="sum-line"><span>Tạm tính</span><strong id="coSubtotal">0đ</strong></p>
+        <p class="sum-line"><span>Phí giao hàng</span><strong id="coShipping">0đ</strong></p>
+        <p class="sum-line sum-line--grand"><span>Tổng thanh toán</span><strong id="coTotal">0đ</strong></p>
+        <p class="checkout__error" id="checkoutError" role="alert"></p>
+        <button class="btn btn--primary checkout__submit" id="checkoutSubmit" type="submit">Xác nhận đặt hàng</button>
+        <button class="btn btn--ghost checkout__submit" type="button" id="checkoutBackToCart">← Quay lại giỏ hàng</button>
+      </aside>
+    </form>
+    <div class="checkout__done" id="checkoutDone" hidden>
+      <div class="checkout__done-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19.5 6.6"/></svg>
+      </div>
+      <h3 tabindex="-1" id="checkoutDoneTitle">Đặt hàng thành công!</h3>
+      <p>Mã đơn của bạn</p>
+      <span class="checkout__code" id="checkoutDoneCode"></span>
+      <p class="checkout__mail" id="checkoutDoneMail"></p>
+      <p>Tổng thanh toán khi nhận hàng: <strong id="checkoutDoneTotal"></strong></p>
+      <button class="btn btn--primary" type="button" data-checkout-close>Tiếp tục mua sắm</button>
     </div>
   </div>
 </dialog>
@@ -12463,7 +13179,7 @@ function openProductDialog(productId, sourceCard = null) {
   $("#dialogColorSection").hidden = isCareProduct;
   $("#dialogGiftSection").hidden = isCareProduct;
   $("#dialogPrice").textContent = formatMoney(product.price);
-  $("#dialogBuy").textContent = isCareProduct ? "Liên hệ đặt mua" : "Đặt mua";
+  $("#dialogBuy").textContent = "Đặt mua";
   $("#dialogCustomize").hidden = isCareProduct;
   $("#dialogNote").textContent = isCareProduct
     ? "Tụi mình sẽ xác nhận lại đơn và phí giao hàng trước khi gửi."
@@ -15208,16 +15924,11 @@ function initEvents() {
     document.body.classList.remove("dialog-open");
   });
 
+  /* Đặt mua: thêm vào giỏ hàng rồi mở cửa sổ giỏ hàng */
   $("#dialogBuy")?.addEventListener("click", () => {
-    if (currentProduct?.type === "care") {
-      closeProductDialog();
-      navigateTo("info");
-      window.setTimeout(() => {
-        $("#contactTitle")?.scrollIntoView({ behavior: canAnimate() ? "smooth" : "auto", block: "center" });
-      }, 240);
-      return;
-    }
-    if (currentProduct) startProductOrder(currentProduct, currentProductColor);
+    if (!currentProduct) return;
+    addToCart(currentProduct, currentProductColor);
+    openCart();
   });
   $("#dialogCustomize")?.addEventListener("click", () => {
     if (currentProduct) customizeProduct(currentProduct, currentProductColor);
@@ -16838,6 +17549,7 @@ function init() {
   renderFeaturedProducts();
   populateContactInfo();
   initTryOn();
+  initCart();
 
   /* Trạng thái ban đầu */
   updatePreview();
@@ -16851,11 +17563,513 @@ function init() {
   requestScrollFrame();
 }
 
+/* ============================================================
+   GIỎ HÀNG & THANH TOÁN
+   Giỏ lưu ở localStorage; khi đặt hàng gửi lên /api/orders,
+   máy chủ tính lại giá, lưu vào CSDL SQL và gửi email xác nhận.
+   ============================================================ */
+const CART_KEY = "tocmay.cart";
+const CART_MAX_QTY = 10;
+let cart = [];
+
+function loadCart() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+    cart = (Array.isArray(raw) ? raw : [])
+      .filter((item) => item && PRODUCTS.some((p) => p.id === item.id))
+      .map((item) => ({
+        id: item.id,
+        color: typeof item.color === "string" ? item.color : "",
+        qty: Math.max(1, Math.min(CART_MAX_QTY, Number(item.qty) || 1))
+      }));
+  } catch (error) {
+    cart = [];
+  }
+}
+
+function saveCart() {
+  try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (error) { /* bỏ qua */ }
+}
+
+function cartLines() {
+  return cart.map((item, index) => {
+    const product = PRODUCTS.find((p) => p.id === item.id);
+    const color = item.color ? COLORS.find((c) => c.id === item.color) : null;
+    return {
+      index,
+      product,
+      colorName: color ? color.name : "",
+      qty: item.qty,
+      lineTotal: product.price * item.qty
+    };
+  });
+}
+
+function cartTotals() {
+  const subtotal = cartLines().reduce((sum, line) => sum + line.lineTotal, 0);
+  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE;
+  return { subtotal, shipping, total: subtotal + shipping };
+}
+
+function addToCart(product, colorId) {
+  if (!product) return;
+  const color = product.type === "care" ? "" : (colorId || product.colors?.[0] || "");
+  const existing = cart.find((item) => item.id === product.id && item.color === color);
+  if (existing) existing.qty = Math.min(CART_MAX_QTY, existing.qty + 1);
+  else cart.push({ id: product.id, color, qty: 1 });
+  saveCart();
+  renderCart();
+  const btn = $("#cartOpenBtn");
+  if (btn) {
+    btn.classList.remove("is-bump");
+    void btn.offsetWidth;
+    btn.classList.add("is-bump");
+  }
+}
+
+function syncDialogOpenClass() {
+  const anyOpen = ["#productDialog", "#cartDrawer", "#checkoutDialog"].some((sel) => $(sel)?.open);
+  document.body.classList.toggle("dialog-open", anyOpen);
+}
+
+function renderCart() {
+  const lines = cartLines();
+  const count = cart.reduce((sum, item) => sum + item.qty, 0);
+  const totals = cartTotals();
+
+  const badge = $("#cartCount");
+  if (badge) {
+    badge.textContent = count > 99 ? "99+" : String(count);
+    badge.hidden = count === 0;
+  }
+  $("#cartOpenBtn")?.setAttribute("aria-label", count ? `Mở giỏ hàng (${count} sản phẩm)` : "Mở giỏ hàng");
+  const title = $("#cartTitle");
+  if (title) title.textContent = count ? `Giỏ hàng (${count})` : "Giỏ hàng";
+
+  const list = $("#cartList");
+  if (list) {
+    list.innerHTML = lines.map((line) => `
+      <li class="cart-item">
+        <img class="cart-item__img" src="${escapeHTML(line.product.image)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+        <div>
+          <p class="cart-item__name">${escapeHTML(line.product.name)}</p>
+          <p class="cart-item__meta">${escapeHTML(line.colorName ? "Màu: " + line.colorName : (line.product.careSize || line.product.careType || ""))}</p>
+          <p class="cart-item__meta">${formatMoney(line.product.price)}</p>
+          <div class="qty" role="group" aria-label="Số lượng ${escapeHTML(line.product.name)}">
+            <button type="button" data-cart-dec="${line.index}" aria-label="Giảm số lượng" ${line.qty <= 1 ? "disabled" : ""}>−</button>
+            <output aria-live="polite">${line.qty}</output>
+            <button type="button" data-cart-inc="${line.index}" aria-label="Tăng số lượng" ${line.qty >= CART_MAX_QTY ? "disabled" : ""}>+</button>
+          </div>
+        </div>
+        <div>
+          <p class="cart-item__price">${formatMoney(line.lineTotal)}</p>
+          <button class="cart-item__remove" type="button" data-cart-remove="${line.index}">Xoá</button>
+        </div>
+      </li>
+    `).join("");
+  }
+
+  const empty = !lines.length;
+  $("#cartEmpty").hidden = !empty;
+  $("#cartFoot").hidden = empty;
+  $("#cartSubtotal").textContent = formatMoney(totals.subtotal);
+  $("#cartShipping").textContent = totals.shipping === 0 ? "Miễn phí" : formatMoney(totals.shipping);
+  $("#cartTotal").textContent = formatMoney(totals.total);
+  const hint = $("#cartShipHint");
+  if (hint) {
+    hint.textContent = totals.subtotal >= FREE_SHIPPING_FROM
+      ? "Đơn của bạn được miễn phí giao hàng."
+      : `Mua thêm ${formatMoney(FREE_SHIPPING_FROM - totals.subtotal)} để được miễn phí giao hàng.`;
+  }
+}
+
+function openCart() {
+  closeProductDialog({ instant: true });
+  renderCart();
+  const drawer = $("#cartDrawer");
+  if (drawer && !drawer.open) drawer.showModal();
+  syncDialogOpenClass();
+}
+
+function closeCart() {
+  const drawer = $("#cartDrawer");
+  if (drawer?.open) drawer.close();
+  syncDialogOpenClass();
+}
+
+function renderCheckoutSummary() {
+  const totals = cartTotals();
+  $("#checkoutItems").innerHTML = cartLines().map((line) => `
+    <li>
+      <img src="${escapeHTML(line.product.image)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      <div>${escapeHTML(line.product.name)} × ${line.qty}${line.colorName ? `<small>${escapeHTML(line.colorName)}</small>` : ""}</div>
+      <strong>${formatMoney(line.lineTotal)}</strong>
+    </li>
+  `).join("");
+  $("#coSubtotal").textContent = formatMoney(totals.subtotal);
+  $("#coShipping").textContent = totals.shipping === 0 ? "Miễn phí" : formatMoney(totals.shipping);
+  $("#coTotal").textContent = formatMoney(totals.total);
+}
+
+function openCheckout() {
+  if (!cart.length) return;
+  closeCart();
+  renderCheckoutSummary();
+  $("#checkoutForm").hidden = false;
+  $("#checkoutDone").hidden = true;
+  $("#checkoutTitle").textContent = "Thanh toán";
+  $("#checkoutError").textContent = "";
+  const dialog = $("#checkoutDialog");
+  if (dialog && !dialog.open) dialog.showModal();
+  syncDialogOpenClass();
+  window.setTimeout(() => $("#coName")?.focus(), 60);
+}
+
+function closeCheckout() {
+  const dialog = $("#checkoutDialog");
+  if (dialog?.open) dialog.close();
+  syncDialogOpenClass();
+}
+
+const CHECKOUT_FIELDS = {
+  name(value) {
+    const text = value.trim();
+    if (!text) return "Bạn nhập họ tên giúp tụi mình nhé.";
+    if (text.length < 2) return "Tên hơi ngắn, bạn kiểm tra lại nhé.";
+    return "";
+  },
+  phone(value) {
+    const digits = normalizePhone(value);
+    if (!digits) return "Bạn nhập số điện thoại để tụi mình liên hệ.";
+    if (!/^(?:0\d{9,10}|\+84\d{9,10})$/.test(digits)) return "Số điện thoại chưa đúng. Ví dụ: 0912 345 678.";
+    return "";
+  },
+  email(value) {
+    const text = value.trim();
+    if (!text) return "Bạn nhập email để nhận xác nhận đơn hàng.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text)) return "Email chưa đúng. Ví dụ: ban@gmail.com.";
+    return "";
+  },
+  address(value) {
+    const text = value.trim();
+    if (!text) return "Bạn nhập địa chỉ nhận hàng nhé.";
+    if (text.length < 10) return "Địa chỉ cần chi tiết hơn (số nhà, đường, phường/xã…).";
+    return "";
+  }
+};
+const CHECKOUT_INPUTS = { name: "#coName", phone: "#coPhone", email: "#coEmail", address: "#coAddress" };
+
+function setCheckoutFieldError(key, message) {
+  const input = $(CHECKOUT_INPUTS[key]);
+  const errorEl = $(`[data-co-error="${key}"]`);
+  if (input) {
+    input.classList.toggle("is-invalid", Boolean(message));
+    input.setAttribute("aria-invalid", message ? "true" : "false");
+  }
+  if (errorEl) errorEl.textContent = message || "";
+}
+
+function validateCheckout() {
+  let firstInvalid = null;
+  Object.entries(CHECKOUT_FIELDS).forEach(([key, validate]) => {
+    const input = $(CHECKOUT_INPUTS[key]);
+    const message = validate(input?.value || "");
+    setCheckoutFieldError(key, message);
+    if (message && !firstInvalid) firstInvalid = input;
+  });
+  if (firstInvalid) firstInvalid.focus();
+  return !firstInvalid;
+}
+
+let isPlacingOrder = false;
+async function placeOrder(event) {
+  event.preventDefault();
+  if (isPlacingOrder || !cart.length) return;
+  const errorBox = $("#checkoutError");
+  errorBox.textContent = "";
+  if (!validateCheckout()) return;
+
+  const submit = $("#checkoutSubmit");
+  isPlacingOrder = true;
+  submit.classList.add("is-loading");
+  submit.textContent = "Đang gửi đơn…";
+
+  const payload = {
+    customer: {
+      name: $("#coName").value.trim(),
+      phone: normalizePhone($("#coPhone").value),
+      email: $("#coEmail").value.trim(),
+      address: $("#coAddress").value.trim(),
+      note: $("#coNote").value.trim()
+    },
+    items: cartLines().map((line) => ({ id: line.product.id, color: line.colorName, qty: line.qty })),
+    paymentMethod: "COD"
+  };
+
+  try {
+    const response = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    let data = null;
+    try { data = await response.json(); } catch (error) { data = null; }
+    if (!response.ok || !data?.ok) {
+      if (data?.fields) Object.entries(data.fields).forEach(([key, msg]) => setCheckoutFieldError(key, msg));
+      throw new Error(data?.error || "Không gửi được đơn hàng. Bạn thử lại sau ít phút nhé.");
+    }
+
+    cart = [];
+    saveCart();
+    renderCart();
+    $("#checkoutForm").reset();
+    $("#checkoutForm").hidden = true;
+    $("#checkoutDone").hidden = false;
+    $("#checkoutTitle").textContent = "Hoàn tất";
+    $("#checkoutDoneCode").textContent = data.orderCode;
+    $("#checkoutDoneTotal").textContent = formatMoney(data.total);
+    const mail = $("#checkoutDoneMail");
+    mail.classList.toggle("is-warn", !data.emailSent);
+    mail.textContent = data.emailSent
+      ? `Email xác nhận đã được gửi tới ${data.email}. Bạn kiểm tra cả hộp thư Spam/Quảng cáo nhé.`
+      : "Đơn đã được lưu, nhưng hiện chưa gửi được email xác nhận. Tụi mình sẽ gọi điện xác nhận cho bạn.";
+    $("#checkoutDoneTitle")?.focus();
+  } catch (error) {
+    const offline = error instanceof TypeError;
+    errorBox.textContent = offline
+      ? "Không kết nối được máy chủ. Bạn mở web bằng chay-web.bat rồi thử lại nhé."
+      : error.message;
+  } finally {
+    isPlacingOrder = false;
+    submit.classList.remove("is-loading");
+    submit.textContent = "Xác nhận đặt hàng";
+  }
+}
+
+function initCart() {
+  loadCart();
+  renderCart();
+
+  $("#cartOpenBtn")?.addEventListener("click", openCart);
+  $("#cartCheckoutBtn")?.addEventListener("click", openCheckout);
+  $("#checkoutBackToCart")?.addEventListener("click", () => { closeCheckout(); openCart(); });
+  $("#checkoutForm")?.addEventListener("submit", placeOrder);
+
+  $("#cartDrawer")?.addEventListener("click", (event) => {
+    const drawer = event.currentTarget;
+    if (event.target === drawer) { closeCart(); return; }
+    if (event.target.closest("[data-cart-close]")) { closeCart(); return; }
+    const inc = event.target.closest("[data-cart-inc]");
+    const dec = event.target.closest("[data-cart-dec]");
+    const remove = event.target.closest("[data-cart-remove]");
+    if (inc) cart[Number(inc.dataset.cartInc)].qty = Math.min(CART_MAX_QTY, cart[Number(inc.dataset.cartInc)].qty + 1);
+    else if (dec) cart[Number(dec.dataset.cartDec)].qty = Math.max(1, cart[Number(dec.dataset.cartDec)].qty - 1);
+    else if (remove) cart.splice(Number(remove.dataset.cartRemove), 1);
+    else return;
+    saveCart();
+    renderCart();
+  });
+
+  $("#checkoutDialog")?.addEventListener("click", (event) => {
+    if (event.target === event.currentTarget || event.target.closest("[data-checkout-close]")) closeCheckout();
+  });
+
+  ["#cartDrawer", "#checkoutDialog"].forEach((sel) => {
+    $(sel)?.addEventListener("close", syncDialogOpenClass);
+  });
+
+  Object.entries(CHECKOUT_INPUTS).forEach(([key, sel]) => {
+    $(sel)?.addEventListener("input", () => setCheckoutFieldError(key, ""));
+  });
+
+  /* Đồng bộ giỏ giữa nhiều tab đang mở */
+  window.addEventListener("storage", (event) => {
+    if (event.key === CART_KEY) { loadCart(); renderCart(); }
+  });
+}
+
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", init);
 } else {
   init();
 }
+</script>
+
+<script>
+/* ============================================================
+   HOA ANH ĐÀO RƠI — mục Câu chuyện (#cau-chuyen)
+   Canvas 2D: cánh hoa vẽ sẵn thành sprite, lật 3D bằng scale,
+   đung đưa theo sin, gió thổi từng đợt, 3 lớp độ sâu.
+   Chỉ chạy khi mục đang hiện trên màn hình và tab đang mở.
+   ============================================================ */
+(() => {
+  const wrap = document.querySelector("#cau-chuyen .story-sakura");
+  const canvas = wrap && wrap.querySelector("canvas");
+  if (!canvas || !canvas.getContext) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const ctx = canvas.getContext("2d");
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const TAU = Math.PI * 2;
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  /* ---- Sprite cánh hoa: 3 sắc hồng × 2 độ nét (gần / xa) ---- */
+  const SPRITE = 64;
+  const palettes = [
+    ["#f9d3dc", "#f4b3c4", "#e48aa3"],
+    ["#fde4ea", "#f7c4d1", "#ea9bb0"],
+    ["#f6c1cf", "#ee9fb5", "#d9718f"]
+  ];
+
+  function makePetal(colors, blur) {
+    const c = document.createElement("canvas");
+    c.width = c.height = SPRITE;
+    const g = c.getContext("2d");
+    g.translate(SPRITE / 2, SPRITE / 2);
+    if (blur) g.filter = `blur(${blur}px)`;
+    const w = SPRITE * 0.26, h = SPRITE * 0.4;
+
+    /* Hình cánh: gốc nhọn, đầu tròn có khía hình chữ V */
+    g.beginPath();
+    g.moveTo(0, h);
+    g.bezierCurveTo(-w * 1.25, h * 0.35, -w * 1.15, -h * 0.75, -w * 0.32, -h);
+    g.quadraticCurveTo(-w * 0.12, -h * 0.98, 0, -h * 0.78);
+    g.quadraticCurveTo(w * 0.12, -h * 0.98, w * 0.32, -h);
+    g.bezierCurveTo(w * 1.15, -h * 0.75, w * 1.25, h * 0.35, 0, h);
+    g.closePath();
+
+    const grad = g.createLinearGradient(0, h, 0, -h);
+    grad.addColorStop(0, colors[2]);
+    grad.addColorStop(0.35, colors[1]);
+    grad.addColorStop(1, colors[0]);
+    g.fillStyle = grad;
+    g.fill();
+
+    /* Gân giữa mờ + ánh sáng mép */
+    g.globalAlpha = 0.22;
+    g.strokeStyle = "#ffffff";
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(0, h * 0.85);
+    g.quadraticCurveTo(w * 0.08, 0, 0, -h * 0.7);
+    g.stroke();
+    return c;
+  }
+
+  const sprites = palettes.map((p) => ({ sharp: makePetal(p, 0), soft: makePetal(p, 2.2) }));
+
+  /* ---- Trạng thái ---- */
+  let W = 0, H = 0, petals = [], running = false, visible = false, raf = 0, last = 0, time = 0;
+  let wind = 0, windTarget = 0, nextGust = 2;
+
+  /* depth 0 = xa (nhỏ, mờ, chậm) … 1 = gần (to, rõ, nhanh) */
+  function spawn(p, initial) {
+    const depth = Math.random() ** 1.6;
+    p.depth = depth;
+    p.size = 14 + depth * 22 + rand(-2, 3);
+    p.x = rand(-0.1, 1.1) * W;
+    p.y = initial ? rand(-0.1, 1) * H : rand(-60, -20);
+    p.vy = 18 + depth * 34 + rand(-4, 4);           /* px/s */
+    p.swayAmp = 14 + depth * 26 + rand(0, 12);
+    p.swayFreq = rand(0.35, 0.8);
+    p.phase = rand(0, TAU);
+    p.rot = rand(0, TAU);
+    p.rotSpeed = rand(-1.1, 1.1);
+    p.flip = rand(0, TAU);
+    p.flipSpeed = rand(1.4, 3.2) * (Math.random() < 0.5 ? -1 : 1);
+    p.tilt = rand(0, TAU);
+    p.tiltSpeed = rand(0.4, 1.1);
+    p.alpha = 0.45 + depth * 0.5;
+    const set = sprites[(Math.random() * sprites.length) | 0];
+    p.img = depth < 0.3 ? set.soft : set.sharp;
+    return p;
+  }
+
+  function resize() {
+    const r = wrap.getBoundingClientRect();
+    W = Math.max(1, r.width);
+    H = Math.max(1, r.height);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    /* Mật độ theo diện tích, ít hơn trên điện thoại */
+    const target = Math.round(Math.min(85, Math.max(22, (W * H) / 17000)));
+    while (petals.length < target) petals.push(spawn({}, true));
+    petals.length = target;
+  }
+
+  function step(dt) {
+    time += dt;
+
+    /* Gió: thỉnh thoảng nổi một đợt, rồi lặng dần */
+    nextGust -= dt;
+    if (nextGust <= 0) {
+      windTarget = rand(-10, 45);
+      nextGust = rand(3, 7);
+    }
+    windTarget *= Math.pow(0.6, dt);
+    wind += (windTarget - wind) * Math.min(1, dt * 1.2);
+
+    ctx.clearRect(0, 0, W, H);
+
+    for (const p of petals) {
+      const gust = wind * (0.5 + p.depth);
+      const sway = Math.sin(time * p.swayFreq * TAU * 0.5 + p.phase);
+      /* Rơi chậm lại khi cánh đang nằm ngang (cản gió nhiều hơn) */
+      const flat = Math.abs(Math.cos(p.flip));
+      p.y += p.vy * (0.65 + 0.35 * (1 - flat)) * dt;
+      p.x += (sway * p.swayAmp * 0.9 + gust + 8) * dt;
+      p.rot += (p.rotSpeed + sway * 0.25) * dt;
+      p.flip += p.flipSpeed * dt;
+      p.tilt += p.tiltSpeed * dt;
+
+      if (p.y > H + 40 || p.x > W + 60 || p.x < -60) spawn(p, false);
+
+      const sx = 0.55 + 0.45 * Math.abs(Math.cos(p.tilt));
+      const sy = Math.cos(p.flip);            /* lật mặt: -1 … 1 */
+      const s = p.size / (SPRITE * 0.8);
+
+      ctx.globalAlpha = p.alpha * (0.75 + 0.25 * Math.abs(sy));
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(s * sx, s * (Math.abs(sy) < 0.08 ? 0.08 * Math.sign(sy || 1) : sy));
+      ctx.drawImage(p.img, -SPRITE / 2, -SPRITE / 2);
+    }
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.globalAlpha = 1;
+  }
+
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    last = now;
+    step(dt);
+    raf = requestAnimationFrame(loop);
+  }
+
+  function update() {
+    const shouldRun = visible && !document.hidden;
+    if (shouldRun === running) return;
+    running = shouldRun;
+    if (running) {
+      wrap.classList.add("is-on");
+      last = performance.now();
+      raf = requestAnimationFrame(loop);
+    } else {
+      cancelAnimationFrame(raf);
+    }
+  }
+
+  resize();
+  new ResizeObserver(() => resize()).observe(wrap);
+  new IntersectionObserver((entries) => {
+    visible = entries[0].isIntersecting;
+    update();
+  }, { rootMargin: "120px 0px" }).observe(wrap);
+  document.addEventListener("visibilitychange", update);
+})();
 </script>
 </body>
 </html>
