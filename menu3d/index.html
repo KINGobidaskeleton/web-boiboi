@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tóc Mây · Mục sản phẩm 3D (bản mẫu)</title>
+<meta name="claude:search" content="Bản mẫu mục sản phẩm 3D cuộn theo scroll cho tiệm tóc Tóc Mây. Camera dạo qua một khu vườn anh đào kiểu Nhật có cổng torii, đèn đá, hồ nước và núi Phú Sĩ phía xa; mỗi sản phẩm treo trên một khung gỗ và được quay bằng một góc máy riêng, ánh sáng đổi từ bình minh tới đêm. Tông kem hồng, chữ Montserrat, kèm thẻ giá, màu và mô tả.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f5ece6;--paper2:#ece0da;--rose:#b5808e;--ink:#3f2c33;--heading:#8a5f6c;--blush:#e6c3c7;--accent:#b04a57;--night:#1e1319;--ease:cubic-bezier(.22,.61,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper)}
+body{font-family:'Montserrat',-apple-system,'Segoe UI',Arial,sans-serif;color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.vig{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(30,19,25,.26) 100%)}
+#spacer{position:relative;z-index:1}
+html.embed,html.embed body{overflow:hidden;height:100%}
+html.embed #spacer,html.embed .brand,html.embed .ui.note{display:none}
+.ui.top{padding-top:calc(20px + var(--inset,0px))!important;transition:padding-top .55s}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<style>
+.ui{position:fixed;z-index:5;pointer-events:none}
+.top{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(18px,4vw,48px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;letter-spacing:.28em;font-size:14px;color:var(--heading);pointer-events:auto;transition:color .6s}
+.brand img{width:38px;height:38px;display:block}
+.pill{pointer-events:auto;cursor:pointer;border:1px solid rgba(138,95,108,.35);background:rgba(255,250,245,.55);color:var(--heading);font:500 12.5px 'Montserrat',sans-serif;letter-spacing:.06em;padding:10px 18px;border-radius:999px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .3s,color .3s,border-color .3s}
+.pill:hover{background:var(--heading);color:#fff8f2;border-color:var(--heading)}
+.hero{inset:0;background:linear-gradient(90deg,rgba(248,236,230,.92) 0%,rgba(248,236,230,.7) 38%,rgba(248,236,230,0) 66%);display:flex;flex-direction:column;justify-content:center;padding:0 clamp(22px,7vw,110px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.hero.off{opacity:0;transform:translateY(-26px)}
+.hero small{font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--accent);margin-bottom:20px;font-weight:600}
+.hero h1{font-weight:300;font-size:clamp(36px,5.6vw,86px);line-height:1.04;color:var(--heading);letter-spacing:-.01em;max-width:12ch;text-shadow:0 2px 30px rgba(255,248,242,.7)}
+.hero h1 b{font-weight:600;color:var(--ink)}
+.hero p{margin-top:24px;max-width:38ch;line-height:1.7;font-size:15px;color:#5e4852;text-shadow:0 1px 16px rgba(255,248,242,.9)}
+.hint{margin-top:34px;display:flex;align-items:center;gap:14px;color:var(--heading);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.hint i{display:block;width:1px;height:46px;background:linear-gradient(var(--heading),transparent);animation:drip 1.8s var(--ease) infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+</style>
+<div class="ui top">
+  <div class="brand"><img src="assets/logo.svg" alt="">TÓC MÂY</div>
+  <button class="pill" id="btnAll">Xem tất cả</button>
+</div>
+<div class="ui hero" id="hero">
+  <small>Sản phẩm</small>
+  <h1>Mềm như mây, <b>tự tin</b> như bạn.</h1>
+  <p>Một khu vườn anh đào, mười hai sản phẩm, từ bình minh tới khi đèn lồng thắp sáng. Cuộn để dạo bước.</p>
+  <div class="hint"><i></i>Cuộn xuống</div>
+</div>
+
+<style>
+.card{left:clamp(18px,6vw,96px);top:50%;width:min(430px,40vw);transform:translateY(-50%);padding:34px 34px 28px;border:1px solid rgba(138,95,108,.22);border-radius:26px;background:linear-gradient(160deg,rgba(255,251,247,.86),rgba(245,236,230,.68));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 30px 60px -30px rgba(30,19,25,.45);transition:opacity .45s var(--ease),transform .45s var(--ease);opacity:0}
+.card.on{opacity:1}
+.card.right{left:auto;right:clamp(64px,9vw,130px)}
+.card .num{font-weight:200;font-size:64px;line-height:1;color:var(--heading);letter-spacing:-.03em}
+.card .num sup{font-size:13px;font-weight:500;letter-spacing:.1em;color:var(--rose);margin-left:8px;vertical-align:top}
+.card .cat{margin-top:16px;font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.card h2{font-weight:600;font-size:clamp(28px,3.2vw,42px);line-height:1.1;margin-top:8px;color:var(--ink)}
+.card p.d{margin-top:14px;font-size:14.5px;line-height:1.75;color:#6b5560}
+.card .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.card .tags span{font-size:11.5px;padding:6px 13px;border:1px solid rgba(138,95,108,.35);border-radius:999px;color:var(--heading);font-weight:500;letter-spacing:.04em}
+.card .meta{margin-top:14px;font-size:12px;line-height:1.7;color:#8a7480}
+.card .meta b{color:var(--heading);font-weight:600}
+.sw{display:flex;gap:10px;align-items:center;margin-top:18px;min-height:26px}
+.sw span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--rose);font-weight:500;margin-right:4px}
+.sw button{pointer-events:auto;cursor:pointer;width:24px;height:24px;border-radius:50%;border:2px solid #fff8f2;box-shadow:0 0 0 1px rgba(63,44,51,.28);transition:transform .25s,box-shadow .25s;padding:0}
+.sw button:hover{transform:scale(1.15)}
+.sw button.on{box-shadow:0 0 0 2px var(--accent)}
+.det{margin-top:18px}
+.det-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--rose);font-weight:500}
+.det-h b{font-weight:600;color:var(--heading);letter-spacing:.06em;text-transform:none;font-size:12.5px;transition:opacity .3s}
+.thumbs{display:flex;gap:8px;margin-top:10px}
+.thumbs button{pointer-events:auto;cursor:pointer;width:52px;height:52px;border-radius:10px;padding:0;border:1.5px solid rgba(138,95,108,.25);background:#f3e9e4 center/cover no-repeat;transition:transform .3s var(--ease),border-color .3s,box-shadow .3s;position:relative;overflow:hidden}
+.thumbs button:hover{transform:translateY(-2px)}
+.thumbs button.on{border-color:var(--accent);box-shadow:0 6px 16px -8px rgba(176,74,87,.8)}
+.thumbs button i{position:absolute;left:0;bottom:0;height:2px;background:var(--accent);width:0;transition:width .3s}
+.thumbs button.on i{width:100%}
+.card .row{display:flex;align-items:center;justify-content:space-between;margin-top:24px;gap:12px}
+.card .price{font-weight:600;font-size:22px;color:var(--accent)}
+.card .cta{pointer-events:auto;cursor:pointer;border:0;font:600 12.5px 'Montserrat',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff8f2;background:var(--heading);padding:14px 24px;border-radius:999px;transition:transform .3s var(--ease),background .3s}
+.card .cta--ghost{background:transparent;color:var(--heading);border:1px solid rgba(138,95,108,.45)}
+.card .cta--ghost:hover{color:#fff8f2}
+.card .row{flex-wrap:wrap;gap:10px}
+.card .cta:hover{background:var(--accent);transform:translateY(-2px)}
+.card.swap > *{animation:rise .7s var(--ease) both}
+.card.swap > *:nth-child(2){animation-delay:.04s}.card.swap > *:nth-child(3){animation-delay:.08s}.card.swap > *:nth-child(4){animation-delay:.12s}.card.swap > *:nth-child(5){animation-delay:.16s}.card.swap > *:nth-child(6){animation-delay:.2s}.card.swap > *:nth-child(7){animation-delay:.24s}.card.swap > *:nth-child(8){animation-delay:.28s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rail{right:clamp(14px,2.2vw,30px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.rail button{pointer-events:auto;cursor:pointer;border:0;background:rgba(138,95,108,.35);height:2px;width:12px;transition:width .35s var(--ease),background .3s;padding:0}
+.rail button:hover{background:var(--heading);width:22px}
+.rail button.on{width:34px;background:var(--accent)}
+.chips{left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:8px;transition:opacity .5s}
+.chips button{white-space:nowrap;pointer-events:auto;cursor:pointer;border:1px solid rgba(138,95,108,.3);background:rgba(255,250,245,.65);color:var(--heading);font:500 12px 'Montserrat',sans-serif;letter-spacing:.08em;padding:9px 16px;border-radius:999px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:all .3s}
+.chips button.on{background:var(--heading);color:#fff8f2;border-color:var(--heading)}
+.chips button:hover{border-color:var(--heading)}
+.count{left:clamp(18px,4vw,48px);bottom:26px;font-size:12px;color:var(--heading);letter-spacing:.2em;transition:opacity .5s,color .6s;line-height:1.9}
+.count b{font-weight:600;color:var(--ink)}
+.count .shot{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;opacity:.85}
+.count .shot i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:9px;vertical-align:1px;animation:rec 1.4s infinite}
+@keyframes rec{50%{opacity:.25}}
+.note{right:clamp(18px,4vw,48px);bottom:30px;font-size:10.5px;color:#a8939b;letter-spacing:.08em}
+.toast{left:50%;bottom:84px;transform:translate(-50%,12px);background:var(--ink);color:#fff8f2;padding:12px 20px;border-radius:12px;font-size:12.5px;opacity:0;transition:all .4s var(--ease);z-index:30}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+body.night .brand{color:#f3dfe4}
+body.night .pill,body.night .chips button{background:rgba(30,19,25,.45);color:#f3dfe4;border-color:rgba(243,223,228,.3)}
+body.night .chips button.on{background:#f3dfe4;color:var(--night)}
+body.night .count{color:#e6c3c7}body.night .count b{color:#fff}
+body.night .rail button{background:rgba(243,223,228,.35)}body.night .rail button.on{background:#f0a3ae}
+body.night .note{color:#8f7a84}
+@media (max-height:860px),(max-width:1000px){
+ body:not(.stack) .card{padding:22px 26px 18px}body:not(.stack) .card .num{font-size:42px}body:not(.stack) .card .cat{margin-top:10px}body:not(.stack) .card h2{font-size:28px}
+ body:not(.stack) .card p.d{font-size:13.5px;margin-top:8px;line-height:1.6}body:not(.stack) .card .tags{margin-top:12px}body:not(.stack) .card .meta{display:none}
+ body:not(.stack) .sw,body:not(.stack) .det{margin-top:12px}body:not(.stack) .thumbs button{width:44px;height:44px}body:not(.stack) .card .row{margin-top:16px}
+ body:not(.stack) .count{bottom:72px}
+}
+@media (max-width:1000px){
+ body:not(.stack) .card{left:16px;width:min(380px,42vw)}body:not(.stack) .card.right{left:auto;right:46px}
+ body:not(.stack) .card .row{flex-wrap:wrap;gap:10px}body:not(.stack) .card .cta{padding:11px 16px;font-size:11px}
+ body:not(.stack) .card h2{font-size:24px}body:not(.stack) .thumbs{flex-wrap:wrap}body:not(.stack) .thumbs button{width:40px;height:40px}
+ body:not(.stack) .count,body:not(.stack) .note{display:none}body:not(.stack) .chips button{padding:8px 12px;font-size:11px}
+}
+body.stack .card{left:14px;right:14px;top:auto;bottom:62px;width:auto;transform:none;padding:20px 20px 18px;border-radius:20px}
+body.stack .card.right{left:14px;right:14px}
+body.stack .card .num{font-size:38px}body.stack .card h2{font-size:24px}body.stack .card p.d{font-size:12.5px;margin-top:8px;line-height:1.6}body.stack .card .tags{margin-top:10px}body.stack .card .meta{display:none}
+body.stack .sw,body.stack .det{margin-top:12px}body.stack .thumbs button{width:40px;height:40px;border-radius:8px}body.stack .card .row{margin-top:14px}body.stack .card .cta{padding:12px 18px;font-size:11.5px}
+body.stack .card.close p.d,body.stack .card.close .tags{display:none}body.stack .card.close .num{font-size:30px}
+body.stack .chips{bottom:14px}body.stack .chips button{padding:8px 12px;font-size:11px}
+body.stack .count,body.stack .note,body.stack .rail{display:none}
+</style>
+<div class="ui card" id="card">
+  <div class="num"><span id="cNum">01</span><sup id="cTot">/ 12</sup></div>
+  <div class="cat" id="cCat"></div>
+  <h2 id="cName"></h2>
+  <p class="d" id="cDesc"></p>
+  <div class="tags" id="cTags"></div>
+  <div class="meta" id="cMeta"></div>
+  <div class="sw" id="cSw"></div>
+  <div class="det"><div class="det-h"><span id="dLab">Chi tiết</span><b id="dCap"></b></div><div class="thumbs" id="cTh"></div></div>
+  <div class="row"><div class="price" id="cPrice"></div><button class="cta cta--ghost" id="cBtn">Xem cận cảnh</button><button class="cta" id="cAdd" hidden>Thêm vào giỏ</button></div>
+</div>
+<div class="ui rail" id="rail"></div>
+<div class="ui chips" id="chips"></div>
+<div class="ui count" id="count"><div id="cnt"></div><div class="shot"><i></i><span id="shotl"></span></div></div>
+<div class="ui note">Bản mẫu · ảnh và dữ liệu lấy từ web Tóc Mây</div>
+
+<style>
+#ov{position:fixed;inset:0;z-index:20;background:rgba(245,236,230,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow-y:auto;padding:90px clamp(18px,5vw,64px) 48px;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+#ov.open{opacity:1;visibility:visible}
+#ov h3{font-weight:300;font-size:clamp(26px,4vw,44px);color:var(--heading);margin-bottom:28px}
+#ov h3 b{font-weight:600;color:var(--ink)}
+#ovClose{position:fixed;top:20px;right:clamp(18px,4vw,48px);z-index:21}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px 14px}
+.gc{cursor:pointer;text-align:left;font-family:inherit;color:var(--ink);border:1px solid rgba(138,95,108,.22);background:#fffaf6;border-radius:12px;overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s var(--ease);padding:0}
+.gc:hover{transform:translateY(-5px);box-shadow:0 22px 40px -22px rgba(94,56,70,.5)}
+.gc img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center 22%;background:var(--paper2)}
+.gc div{padding:11px 13px 14px}
+.gc b{display:block;font-size:14px;font-weight:600}
+.gc span{display:block;margin-top:3px;font-size:11px;color:var(--rose);letter-spacing:.14em;text-transform:uppercase}
+.gc em{display:block;margin-top:6px;font-style:normal;font-size:13px;color:var(--accent);font-weight:600}
+</style>
+<div id="ov"><button class="pill" id="ovClose">Đóng ✕</button><h3>Tất cả <b>sản phẩm</b></h3><div class="grid" id="grid"></div></div>
+
+<div id="spacer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/Pass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FXAAShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Water.js"></script>
+<script>
+const EMBED=parent!==window;if(EMBED)document.documentElement.classList.add('embed');
+let extP=0;
+
+const PRODUCTS=[{"id": "wig-01", "name": "Mây Chiều", "cat": "Nữ", "desc": "Tóc dài qua vai uốn sóng lớn mềm mại, mái thưa tự nhiên, hợp mặt tròn và vuông.", "price": 2490000, "length": "Dài", "texture": "Uốn sóng", "material": "Tóc thật, sợi mềm mượt; lớp lót cotton êm.", "colors": ["chestnut", "honey", "plumBrown"], "acc": ["Lược gỡ rối", "Lưới đội tóc"], "care": false, "careType": "", "careSize": "", "careUse": "", "aspect": 1.0, "src": "assets/wig-01.jpg", "variants": {"honey": "assets/wig-01-honey.jpg", "plumBrown": "assets/wig-01-plumBrown.jpg"}, "sets": {"_": ["assets/d/wig-01-1.jpg", "assets/d/wig-01-2.jpg", "assets/d/wig-01-3.jpg", "assets/d/wig-01-4.jpg"], "honey": ["assets/d/wig-01-honey-1.jpg", "assets/d/wig-01-honey-2.jpg", "assets/d/wig-01-honey-3.jpg", "assets/d/wig-01-honey-4.jpg"], "plumBrown": ["assets/d/wig-01-plumBrown-1.jpg", "assets/d/wig-01-plumBrown-2.jpg", "assets/d/wig-01-plumBrown-3.jpg", "assets/d/wig-01-plumBrown-4.jpg"]}, "caps": ["Người mẫu", "Mặt trước & sau", "Trong hộp & combo", "Chất liệu tóc thật"]}, {"id": "wig-02", "name": "Hạt Dẻ", "cat": "Nữ", "desc": "Tóc dài thẳng mượt tỉa layer, đuôi cụp nhẹ, mái thưa tự nhiên.", "price": 2190000, "length": "Dài", "texture": "Thẳng", "material": "Sợi mềm, ít đường may, phù hợp da đầu nhạy cảm.", "colors": ["brownDark", "chestnut", "black"], "acc": ["Lược gỡ rối", "Lưới đội tóc"], "care": false, "careType": "", "careSize": "", "careUse": "", "aspect": 1.0, "src": "assets/wig-02.jpg", "variants": {"chestnut": "assets/wig-02-chestnut.jpg", "black": "assets/wig-02-black.jpg"}, "sets": {"_": ["assets/d/wig-02-1.jpg", "assets/d/wig-02-2.jpg", "assets/d/wig-02-3.jpg", "assets/d/wig-02-4.jpg"], "chestnut": ["assets/d/wig-02-chestnut-1.jpg", "assets/d/wig-02-chestnut-2.jpg", "assets/d/wig-02-chestnut-3.jpg", "assets/d/wig-02-chestnut-4.jpg"], "black": ["assets/d/wig-02-black-1.jpg", "assets/d/wig-02-black-2.jpg", "assets/d/wig-02-black-3.jpg", "assets/d/wig-02-black-4.jpg"]}, "caps": ["Người mẫu", "Mặt trước & sau", "Trong hộp & combo", "Chất liệu tóc thật"]}, {"id": "wig-03", "name": "Sương Mai", "cat": "Nữ", "desc": "Tóc dài qua ngực uốn sóng lớn bồng bềnh, rẽ ngôi giữa, ôm nhẹ gương mặt.", "price": 1690000, "length": "Dài", "texture": "Uốn sóng", "material": "Sợi mềm mảnh, lớp lót cotton thoáng khí.", "colors": ["black", "brownDark", "silver"], "acc": ["Lược gỡ rối", "Lưới đội tóc"], "care": false, "careType": "", "careSize": "", "careUse": "", "aspect": 1.0, "src": "assets/wig-03.jpg", "variants": {"brownDark": "assets/wig-03-brownDark.jpg", "silver": "assets/wig-03-silver.jpg"}, "sets": {"_": ["assets/d/wig-03-1.jpg", "assets/d/wig-03-2.jpg", "assets/d/wig-03-3.jpg"], "brownDark": ["assets/d/wig-03-brownDark-1.jpg", "assets/d/wig-03-brownDark-2.jpg", "assets/d/wig-03-brownDark-3.jpg"], "silver": ["assets/d/wig-03-silver-1.jpg", "assets/d/wig-03-silver-2.jpg", "assets/d/wig-03-silver-3.jpg"]}, "caps": ["Người mẫu", "Trong hộp & combo", "Chất liệu tóc thật"]}, {"id": "wig-04", "name": "Gió Nhẹ", "cat": "Nữ", "desc": "Tóc bob ngắn tỉa layer, đuôi lật phồng nhẹ, rẽ ngôi giữa ôm gọn gương mặt.", "price": 2690000, "length": "Ngắn", "texture": "Thẳng", "material": "Sợi tơ phồng, sợi mảnh nhẹ, dễ sấy tạo phồng tự nhiên.", "colors": ["black", "brownDark"], "acc": ["Lược gỡ rối", "Lưới đội tóc", "Túi bảo quản", "Móc treo tóc"], "care": false, "careType": "", "careSize": "", "careUse": "", "aspect": 1.0, "src": "assets/wig-04.jpg", "variants": {"brownDark": "assets/wig-04-brownDark.jpg"}, "sets": {"_": ["assets/d/wig-04-1.jpg", "assets/d/wig-04-2.jpg", "assets/d/wig-04-3.jpg"], "brownDark": ["assets/d/wig-04-brownDark-1.jpg", "assets/d/wig-04-brownDark-2.jpg", "assets/d/wig-04-brownDark-3.jpg"]}, "caps": ["Người mẫu", "Trong hộp & combo", "Chất liệu sợi tơ phồng"]}, {"id": "wig-05", "name": "Mưa Nhỏ", "cat": "Nữ", "desc": "Tóc dài thẳng mượt tự nhiên, mái thưa mỏng nhẹ, ôm gọn gương mặt.", "price": 1890000, "length": "Dài", "texture": "Thẳng", "material": "Sợi mềm, lớp lót thoáng, dây điều chỉnh êm.", "colors": ["black", "brownDark"], "acc": ["Kẹp tóc ngọc trai", "Khăn turban mềm"], "care": false, "careType": "", "careSize": "", "careUse": "", "aspect": 1.0, "src": "assets/wig-05.jpg", "variants": {"brownDark": "assets/wig-05-brownDark.jpg"}, "sets": {"_": ["assets/d/wig-05-1.jpg", "assets/d/wig-05-2.jpg", "assets/d/wig-05-3.jpg", "assets/d/wig-05-4.jpg"], "brownDark": ["assets/d/wig-05-brownDark-1.jpg", "assets/d/wig-05-brownDark-2.jpg", "assets/d/wig-05-brownDark-3.jpg", "assets/d/wig-05-brownDark-4.jpg"]}, "caps": ["Người mẫu", "Chi tiết sợi tóc", "Đế SuperCover", "Trong hộp có gì"]}, {"id": "wig-07", "name": "Nắng Sớm", "cat": "Nữ", "desc": "Tóc bob ngắn uốn sóng nhẹ, mái thưa tự nhiên, trẻ trung và mềm mại.", "price": 1790000, "length": "Ngắn", "texture": "Uốn sóng", "material": "Sợi tóc tổng hợp, tạo nếp nhẹ.", "colors": ["brownDark", "black", "silver"], "acc": ["Lược gỡ rối", "Lưới đội tóc", "Túi bảo quản", "Móc treo tóc"], "care": false, "careType": "", "careSize": "", "careUse": "", "aspect": 1.0, "src": "assets/wig-07.jpg", "variants": {"black": "assets/wig-07-black.jpg", "silver": "assets/wig-07-silver.jpg"}, "sets": {"_": ["assets/d/wig-07-1.jpg", "assets/d/wig-07-2.jpg", "assets/d/wig-07-3.jpg"], "black": ["assets/d/wig-07-black-1.jpg", "assets/d/wig-07-black-2.jpg", "assets/d/wig-07-black-3.jpg"], "silver": ["assets/d/wig-07-silver-1.jpg", "assets/d/wig-07-silver-2.jpg", "assets/d/wig-07-silver-3.jpg"]}, "caps": ["Người mẫu", "Trong hộp & combo", "Da đầu & sợi tơ phồng"]}, {"id": "wig-08", "name": "Bình Yên", "cat": "Nam", "desc": "Tóc nam ngắn layer tỉa lớp bằng tóc thật, mái thưa mỏng nhẹ, trẻ trung và gọn gàng.", "price": 1490000, "length": "Ngắn", "texture": "Thẳng", "material": "Tóc thật, sợi mềm mượt và tự nhiên.", "colors": ["black", "brownDark", "silver"], "acc": ["Lược gỡ rối", "Lưới đội tóc"], "care": false, "careType": "", "careSize": "", "careUse": "", "aspect": 1.0, "src": "assets/wig-08.jpg", "variants": {"brownDark": "assets/wig-08-brownDark.jpg", "silver": "assets/wig-08-silver.jpg"}, "sets": {"_": ["assets/d/wig-08-1.jpg", "assets/d/wig-08-2.jpg", "assets/d/wig-08-3.jpg", "assets/d/wig-08-4.jpg"], "brownDark": ["assets/d/wig-08-brownDark-1.jpg", "assets/d/wig-08-brownDark-2.jpg", "assets/d/wig-08-brownDark-3.jpg", "assets/d/wig-08-brownDark-4.jpg"], "silver": ["assets/d/wig-08-silver-1.jpg", "assets/d/wig-08-silver-2.jpg", "assets/d/wig-08-silver-3.jpg", "assets/d/wig-08-silver-4.jpg"]}, "caps": ["Người mẫu", "Mặt trước & sau", "Trong hộp & combo", "Chất liệu tóc thật"]}, {"id": "wig-09", "name": "An Nhiên", "cat": "Nam", "desc": "Tóc nam bán trọc xoăn lọn bồng bềnh, phủ tóc mỏng nhẹ tự nhiên, trẻ trung và thoải mái cả ngày.", "price": 1390000, "length": "Bán trọc", "texture": "Xoăn lọn", "material": "Tóc thật, sợi mềm mượt và tự nhiên.", "colors": ["black", "brownDark"], "acc": ["Lược gỡ rối", "Lưới đội tóc"], "care": false, "careType": "", "careSize": "", "careUse": "", "aspect": 0.75, "src": "assets/wig-09.jpg", "variants": {"brownDark": "assets/wig-09-brownDark.jpg"}, "sets": {"_": ["assets/d/wig-09-1.jpg", "assets/d/wig-09-2.jpg", "assets/d/wig-09-3.jpg", "assets/d/wig-09-4.jpg"], "brownDark": ["assets/d/wig-09-brownDark-1.jpg", "assets/d/wig-09-brownDark-2.jpg", "assets/d/wig-09-brownDark-3.jpg", "assets/d/wig-09-brownDark-4.jpg"]}, "caps": ["Người mẫu", "Mặt trước & sau", "Trong hộp & combo", "Chất liệu tóc thật"]}, {"id": "wig-10", "name": "Mây Hồng", "cat": "Nam", "desc": "Tóc nam ngắn uốn sóng nhẹ, phồng tự nhiên trên đỉnh, vuốt lệch trẻ trung và lịch lãm.", "price": 2290000, "length": "Ngắn", "texture": "Xoăn nhẹ", "material": "Tóc thật, sợi mềm mượt và tự nhiên.", "colors": ["roseAsh", "plumBrown", "wine"], "acc": ["Lược gỡ rối", "Lưới đội tóc"], "care": false, "careType": "", "careSize": "", "careUse": "", "aspect": 0.75, "src": "assets/wig-10.jpg", "variants": {"plumBrown": "assets/wig-10-plumBrown.jpg", "wine": "assets/wig-10-wine.jpg"}, "sets": {"_": ["assets/d/wig-10-1.jpg", "assets/d/wig-10-2.jpg", "assets/d/wig-10-3.jpg", "assets/d/wig-10-4.jpg"], "plumBrown": ["assets/d/wig-10-plumBrown-1.jpg", "assets/d/wig-10-plumBrown-2.jpg", "assets/d/wig-10-plumBrown-3.jpg", "assets/d/wig-10-plumBrown-4.jpg"], "wine": ["assets/d/wig-10-wine-1.jpg", "assets/d/wig-10-wine-2.jpg", "assets/d/wig-10-wine-3.jpg", "assets/d/wig-10-wine-4.jpg"]}, "caps": ["Người mẫu", "Mặt trước & sau", "Trong hộp & combo", "Chất liệu tóc thật"]}, {"id": "care-shampoo-01", "name": "Gội Dịu", "cat": "Chăm sóc tóc", "desc": "Dầu gội dịu nhẹ · 250 ml. Làm sạch êm dịu da đầu, bọt mịn không khô rít, giữ ẩm mượt tự nhiên mỗi ngày.", "price": 159000, "length": "", "texture": "", "material": "", "colors": [], "acc": [], "care": true, "careType": "Dầu gội", "careSize": "250 ml", "careUse": "Làm ướt tóc, tạo bọt nhẹ rồi xả sạch.", "aspect": 1.0, "src": "assets/care-shampoo-01.jpg", "variants": {}, "sets": {"_": ["assets/d/care-shampoo-01-1.jpg", "assets/d/care-shampoo-01-2.jpg", "assets/d/care-shampoo-01-3.jpg", "assets/d/care-shampoo-01-4.jpg"]}, "caps": ["Toàn chai", "Góc nghiêng", "Bọt gội", "Công dụng"]}, {"id": "care-spray-01", "name": "Mây Mượt", "cat": "Chăm sóc tóc", "desc": "Xịt dưỡng sợi tóc · 120 ml. Cấp ẩm tức thì, giảm xơ rối, sương mịn thấm nhanh không bết dính.", "price": 129000, "length": "", "texture": "", "material": "", "colors": [], "acc": [], "care": true, "careType": "Xịt dưỡng tóc", "careSize": "120 ml", "careUse": "Xịt lượng vừa đủ lên thân tóc rồi chải nhẹ.", "aspect": 1.0, "src": "assets/care-spray-01.jpg", "variants": {}, "sets": {"_": ["assets/d/care-spray-01-1.jpg", "assets/d/care-spray-01-2.jpg", "assets/d/care-spray-01-3.jpg", "assets/d/care-spray-01-4.jpg"]}, "caps": ["Toàn chai", "Góc nghiêng", "Cận cảnh", "Công dụng"]}, {"id": "care-comb-01", "name": "Chải Êm", "cat": "Chăm sóc tóc", "desc": "Lược răng thưa chải êm. Răng bo tròn êm da đầu, gỡ rối nhẹ nhàng cả tóc ướt và khô, hạn chế kéo căng gãy rụng.", "price": 79000, "length": "", "texture": "", "material": "", "colors": [], "acc": [], "care": true, "careType": "Lược chải tóc", "careSize": "1 chiếc", "careUse": "Gỡ rối nhẹ từ ngọn tóc lên.", "aspect": 1.0, "src": "assets/care-comb-01.jpg", "variants": {}, "sets": {"_": ["assets/d/care-comb-01-1.jpg", "assets/d/care-comb-01-2.jpg", "assets/d/care-comb-01-3.jpg", "assets/d/care-comb-01-4.jpg"]}, "caps": ["Toàn cảnh", "Góc nghiêng", "Cận răng lược", "Công dụng"]}];
+const SWATCH={chestnut:'#8a4b2f',honey:'#c99a4b',plumBrown:'#6b3a42',brownDark:'#3b2a22',black:'#1c1717',silver:'#b9bcc4',roseAsh:'#c39a9a',wine:'#6e1f33'};
+const COLOR_VI={chestnut:'Hạt dẻ',honey:'Mật ong',plumBrown:'Nâu mận',brownDark:'Nâu đậm',black:'Đen',silver:'Bạc',roseAsh:'Hồng tro',wine:'Đỏ rượu'};
+const N=PRODUCTS.length;
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const MOBILE=matchMedia('(max-width:780px)').matches||/Mobi|Android/i.test(navigator.userAgent);
+const money=n=>n.toLocaleString('vi-VN')+'₫';
+
+/* ===== Dòng thời gian cuộn: phần mở đầu, rồi mỗi sản phẩm = giữ khung (HOLD) + chuyển cảnh ===== */
+const INTRO=0.6,HOLD=0.74,CU0=.2,CU1=.34,T=INTRO+(N-1)+HOLD;
+$('spacer').style.height=`calc(100vh + ${Math.round(T*170)}vh)`;
+$('cTot').textContent='/ '+String(N).padStart(2,'0');
+function maxScroll(){return Math.max(1,document.documentElement.scrollHeight-innerHeight)}
+function goX(x){if(EMBED){parent.postMessage({type:'tocmay:menu3d-goto',p:Math.max(0,Math.min(1,x/T))},location.origin);return}scrollTo({top:x/T*maxScroll(),behavior:reduce?'auto':'smooth'})}
+function goTo(i){goX(INTRO+i+HOLD*0.1)}
+function detailList(i){const p=PRODUCTS[i];return p.sets[chosen[p.id]]||p.sets._;}
+function goDetail(i,j){const n=detailList(i).length;goX(INTRO+i+HOLD*(CU1+(1-CU1)*(j+.5)/n));}
+
+/* ---------- UI ---------- */
+const rail=$('rail'),grid=$('grid'),chips=$('chips');
+PRODUCTS.forEach((p,i)=>{
+  const b=document.createElement('button');b.setAttribute('aria-label',p.name);b.onclick=()=>goTo(i);rail.appendChild(b);
+  const g=document.createElement('button');g.className='gc';
+  g.innerHTML=`<img src="${p.src}" alt="${p.name}" loading="lazy"><div><b>${p.name}</b><span>${p.cat}</span><em>${money(p.price)}</em></div>`;
+  g.onclick=()=>{$('ov').classList.remove('open');goTo(i);};grid.appendChild(g);
+});
+[...new Set(PRODUCTS.map(p=>p.cat))].forEach(c=>{
+  const first=PRODUCTS.findIndex(p=>p.cat===c),cnt=PRODUCTS.filter(p=>p.cat===c).length;
+  const b=document.createElement('button');b.textContent=`${c} · ${cnt}`;b.dataset.c=c;b.onclick=()=>goTo(first);chips.appendChild(b);
+});
+$('btnAll').onclick=()=>$('ov').classList.add('open');
+$('ovClose').onclick=()=>$('ov').classList.remove('open');
+$('cBtn').onclick=()=>goDetail(activeIdx,0);
+if(EMBED){const ab=$('cAdd');ab.hidden=false;let t;
+  ab.onclick=()=>{const p=PRODUCTS[activeIdx];
+    parent.postMessage({type:'tocmay:menu3d-add',id:p.id,color:chosen[p.id]||(p.colors&&p.colors[0])||''},location.origin);
+    ab.textContent='Đã thêm ✓';clearTimeout(t);t=setTimeout(()=>ab.textContent='Thêm vào giỏ',1600);};}
+let activeIdx=0;
+if(EMBED){
+  addEventListener('message',e=>{
+    if(e.origin!==location.origin||e.source!==parent)return;const d=e.data||{};
+    if(d.type==='tocmay:menu3d-progress'){extP=d.p;document.documentElement.style.setProperty('--inset',(d.inset||0)+'px');}
+    if(d.type==='tocmay:menu3d-filter'){const f=d.filter;let i=-1;
+      if(f==='female')i=PRODUCTS.findIndex(p=>p.cat==='Nữ');
+      else if(f==='male')i=PRODUCTS.findIndex(p=>p.cat==='Nam');
+      else if(f==='care')i=PRODUCTS.findIndex(p=>p.cat==='Chăm sóc tóc');
+      else if(f==='short')i=PRODUCTS.findIndex(p=>p.length==='Ngắn');
+      else if(f==='long')i=PRODUCTS.findIndex(p=>p.length==='Dài');
+      if(i>=0)goTo(i);else if(f==='all')goX(0);}
+  });
+  addEventListener('wheel',e=>{if($('ov').classList.contains('open'))return;e.preventDefault();
+    const u=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;
+    parent.postMessage({type:'tocmay:menu3d-wheel',dy:e.deltaY*u},location.origin);},{passive:false});
+  parent.postMessage({type:'tocmay:menu3d-ready'},location.origin);
+}
+addEventListener('keydown',e=>{
+  if(e.key==='Escape')$('ov').classList.remove('open');
+  if(e.key==='ArrowDown'||e.key==='ArrowRight'){goTo(Math.min(N-1,activeIdx+1));e.preventDefault();}
+  if(e.key==='ArrowUp'||e.key==='ArrowLeft'){goTo(Math.max(0,activeIdx-1));e.preventDefault();}
+});
+
+const chosen={};
+let shown=-1,detShown='';
+function buildThumbs(i){const th=$('cTh');th.innerHTML='';detShown='';
+  detailList(i).forEach((src,j)=>{const b=document.createElement('button');b.style.backgroundImage=`url(${src})`;b.title=PRODUCTS[i].caps[j]||'';b.setAttribute('aria-label',b.title);b.innerHTML='<i></i>';b.onclick=()=>goDetail(i,j);th.appendChild(b);});}
+function updateDetail(i,j,close){const key=i+':'+j+':'+close;if(key===detShown)return;detShown=key;
+  const n=detailList(i).length;$('cTh').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',close&&k===j));
+  $('dLab').textContent=close?`Cận cảnh ${j+1}/${n}`:`${n} góc chi tiết`;$('dCap').textContent=close?(PRODUCTS[i].caps[j]||''):'Cuộn để xem gần';}
+function showCard(i){
+  const card=$('card'),p=PRODUCTS[i];activeIdx=i;
+  rail.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));
+  chips.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===p.cat));
+  if(shown===i)return;shown=i;
+  $('cNum').textContent=String(i+1).padStart(2,'0');
+  $('cCat').textContent=p.cat;$('cName').textContent=p.name;$('cDesc').textContent=p.desc;
+  $('cPrice').textContent=money(p.price);
+  const tags=p.care?[p.careType,p.careSize]:[p.length,p.texture];
+  $('cTags').innerHTML=tags.filter(Boolean).map(t=>`<span>${t}</span>`).join('');
+  $('cMeta').innerHTML=p.care?(p.careUse?`<b>Cách dùng:</b> ${p.careUse}`:''):[p.material?`<b>Chất liệu:</b> ${p.material}`:'',p.acc.length?`<b>Kèm theo:</b> ${p.acc.join(', ')}`:''].filter(Boolean).join('<br>');
+  const sw=$('cSw');sw.innerHTML='';
+  if(!p.care){
+    const avail=p.colors.filter((c,k)=>k===0||p.sets[c]);
+    if(avail.length>1){
+      sw.insertAdjacentHTML('beforeend','<span>Màu</span>');
+      avail.forEach(c=>{
+        const b=document.createElement('button');b.style.background=SWATCH[c]||'#999';b.title=COLOR_VI[c]||c;b.setAttribute('aria-label',COLOR_VI[c]||c);
+        if((chosen[p.id]||p.colors[0])===c)b.classList.add('on');
+        b.onclick=()=>{chosen[p.id]=c;sw.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');setColor(i);buildThumbs(i);};
+        sw.appendChild(b);
+      });
+    }
+  }
+  buildThumbs(i);
+  card.classList.remove('swap');void card.offsetWidth;card.classList.add('swap');
+  card.classList.toggle('right',i%2===1);
+  $('cnt').innerHTML=`<b>${String(i+1).padStart(2,'0')}</b> / ${String(N).padStart(2,'0')} · ${p.name}`;
+}
+
+/* =====================================================================
+   CẢNH 3D · bản "realistic"
+   HDR tuyến tính → độ sâu trường ảnh → bloom → ACES + color grade → FXAA
+   ===================================================================== */
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:false,powerPreference:'high-performance'});}
+catch(err){document.body.insertAdjacentHTML('afterbegin','<p style="position:fixed;inset:0;display:grid;place-items:center;z-index:50;padding:30px;text-align:center;background:#f5ece6">Trình duyệt này không hỗ trợ WebGL nên không hiển thị được cảnh 3D.</p>');throw err;}
+const PR=Math.min(devicePixelRatio,MOBILE?1:1.25);
+renderer.setPixelRatio(PR);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,1,0.1,1500);
+const UP=new THREE.Vector3(0,1,0),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+scene.fog=new THREE.FogExp2(0xffffff,.006);
+
+let _s=20261215;
+function rnd(){_s|=0;_s=_s+0x6D2B79F5|0;let t=Math.imul(_s^_s>>>15,1|_s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+const R=(a,b)=>a+(b-a)*rnd();
+const sm=t=>t*t*(3-2*t),clamp01=t=>Math.max(0,Math.min(1,t)),lerp=(a,b,t)=>a+(b-a)*t;
+const lin=h=>new THREE.Color(h).convertSRGBToLinear();
+
+/* ---------------- texture thủ tục (nhiễu lặp liền mạch) ---------------- */
+const h2=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
+function vn(x,y,p){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  const m=a=>((a%p)+p)%p,a=h2(m(xi),m(yi)),b=h2(m(xi+1),m(yi)),c=h2(m(xi),m(yi+1)),d=h2(m(xi+1),m(yi+1));
+  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+function fbm(x,y,p,o=5){let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*vn(x*f,y*f,p*f);a*=.5;f*=2;}return s/(1-Math.pow(.5,o));}
+function genTex(w,h,fn,nStr=0){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),img=g.createImageData(w,h),H=new Float32Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=fn(x/w,y/h),i=(y*w+x)*4;img.data[i]=o[0];img.data[i+1]=o[1];img.data[i+2]=o[2];img.data[i+3]=255;H[y*w+x]=o[3]||0;}
+  g.putImageData(img,0,0);const map=new THREE.CanvasTexture(c);map.encoding=THREE.sRGBEncoding;map.wrapS=map.wrapT=THREE.RepeatWrapping;
+  let normalMap=null;
+  if(nStr){const c2=document.createElement('canvas');c2.width=w;c2.height=h;const g2=c2.getContext('2d'),im2=g2.createImageData(w,h);
+    const at=(x,y)=>H[((y+h)%h)*w+((x+w)%w)];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(at(x+1,y)-at(x-1,y))*nStr,dy=(at(x,y+1)-at(x,y-1))*nStr,l=Math.hypot(dx,dy,1),i=(y*w+x)*4;
+      im2.data[i]=(-dx/l*.5+.5)*255;im2.data[i+1]=(dy/l*.5+.5)*255;im2.data[i+2]=(1/l*.5+.5)*255;im2.data[i+3]=255;}
+    g2.putImageData(im2,0,0);normalMap=new THREE.CanvasTexture(c2);normalMap.wrapS=normalMap.wrapT=THREE.RepeatWrapping;}
+  return{map,normalMap};
+}
+const S=MOBILE?128:256;
+const clr=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+/* rêu */
+const TX_MOSS=genTex(S,S,(u,v)=>{const n=fbm(u*8,v*8,8),d=fbm(u*32+5,v*32,32,3),s=h2(Math.floor(u*S),Math.floor(v*S));
+  let c=clr([62,74,40],[118,128,70],n);c=clr(c,[136,146,88],d*.5);if(s>.985)c=clr(c,[230,200,205],.6);
+  return[...c.map(x=>x*(.85+.3*d)),n*.6+d*.4];},5);
+/* sỏi trắng cào */
+const TX_GRAVEL=genTex(S,S,(u,v)=>{const g=fbm(u*64,v*64,64,2),r=.5+.5*Math.sin(v*Math.PI*2*10+fbm(u*4,v*4,4,2)*1.4),k=h2(Math.floor(u*S*.5),Math.floor(v*S*.5));
+  const b=185+g*55-(1-r)*30+(k-.5)*30;return[b*1.01,b*.98,b*.95,r*.7+g*.3];},6);
+/* đá */
+const TX_STONE=genTex(S,S,(u,v)=>{const n=fbm(u*6,v*6,6),d=fbm(u*40,v*40,40,3),l=fbm(u*3+9,v*3,3,3);
+  let c=clr([118,112,108],[176,170,164],n*.7+d*.3);c=clr(c,[104,112,82],Math.max(0,l-.58)*2.2);return[...c,n*.5+d*.5];},4);
+/* vỏ cây anh đào: vằn ngang đặc trưng */
+const TX_BARK=genTex(S/2,S,(u,v)=>{const n=fbm(u*4,v*16,4),st=Math.pow(Math.abs(Math.sin((v*40+fbm(u*2,v*8,2,2)*3)*Math.PI)),6),d=fbm(u*24,v*48,24,3);
+  let c=clr([52,34,33],[96,66,62],n*.7+d*.3);c=clr(c,[140,110,104],st*.35);return[...c,n*.5+d*.3-st*.4];},5);
+/* gỗ sẫm */
+const TX_WOOD=genTex(S/4,S,(u,v)=>{const g=.5+.5*Math.sin((u*14+fbm(u*2,v*4,2,3)*3)*Math.PI*2),d=fbm(u*8,v*40,8,3);
+  const c=clr([34,22,24],[78,52,52],g*.6+d*.4);return[...c,g*.5+d*.5];},3);
+/* son đỏ torii, hơi bạc màu */
+const TX_LACQ=genTex(S/4,S/2,(u,v)=>{const n=fbm(u*6,v*12,6),d=fbm(u*30,v*60,30,2);const c=clr([150,38,30],[196,66,46],n*.7+d*.3);return[...c,d];},1.5);
+/* giấy washi */
+const TX_WASHI=genTex(256,256,(u,v)=>{const f=fbm(u*30,v*30,30,3),fl=Math.pow(fbm(u*90,v*6,90,2),3);const b=238+f*14-fl*20;return[b,b*.975,b*.95,f];},1);
+/* sóng nước */
+const TX_WATER=genTex(256,256,(u,v)=>{const n=fbm(u*8,v*8,8,4);return[n*255,n*255,n*255,n];},10).normalMap;
+
+/* canvas vẽ tay: cụm hoa anh đào, cỏ, cánh hoa */
+function drawTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;}
+function flower(g,x,y,r,rot,shade){
+  g.save();g.translate(x,y);g.rotate(rot);
+  for(let i=0;i<5;i++){g.save();g.rotate(i*Math.PI*2/5);
+    const gr=g.createLinearGradient(0,0,0,-r);gr.addColorStop(0,`rgb(${232*shade|0},${120*shade|0},${150*shade|0})`);gr.addColorStop(.35,`rgb(${250*shade|0},${200*shade|0},${214*shade|0})`);gr.addColorStop(1,`rgb(${255*shade|0},${238*shade|0},${242*shade|0})`);
+    g.fillStyle=gr;g.beginPath();g.moveTo(0,0);g.bezierCurveTo(r*.55,-r*.25,r*.5,-r*.9,r*.14,-r);g.lineTo(0,-r*.86);g.lineTo(-r*.14,-r);g.bezierCurveTo(-r*.5,-r*.9,-r*.55,-r*.25,0,0);g.fill();g.restore();}
+  g.strokeStyle=`rgba(${200*shade|0},${90*shade|0},${110*shade|0},.9)`;g.lineWidth=Math.max(.6,r*.05);
+  for(let i=0;i<9;i++){const a=R(0,6.3),l=r*R(.28,.45);g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*l,Math.sin(a)*l);g.stroke();g.fillStyle='#f3d27a';g.fillRect(Math.cos(a)*l-1,Math.sin(a)*l-1,2,2);}
+  g.restore();
+}
+const TX_BLOSSOM=drawTex(512,512,(g,w)=>{
+  g.strokeStyle='rgba(70,42,40,1)';g.lineCap='round';
+  for(let i=0;i<7;i++){g.lineWidth=R(2,5);g.beginPath();const a=R(0,6.3);g.moveTo(w/2,w/2);g.quadraticCurveTo(w/2+Math.cos(a+.4)*120,w/2+Math.sin(a+.4)*120,w/2+Math.cos(a)*230,w/2+Math.sin(a)*230);g.stroke();}
+  for(let i=0;i<420;i++){const a=R(0,6.3),d=Math.pow(rnd(),.6)*215,sh=i<220?R(.62,.82):R(.9,1.04);
+    flower(g,w/2+Math.cos(a)*d,w/2+Math.sin(a)*d,R(11,20)*(1-d/600),R(0,6.3),sh);
+    if(rnd()<.08){g.fillStyle='#b5536a';g.beginPath();g.ellipse(w/2+Math.cos(a)*d+8,w/2+Math.sin(a)*d,4,6,R(0,3),0,7);g.fill();}}
+});
+const TX_GRASS=drawTex(512,512,(g,w,h)=>{
+  for(let i=0;i<320;i++){const x=R(40,w-40),hh=R(.4,.97)*h,bend=R(-70,70),wd=R(2,4.2),t=R(0,1);
+    const gr=g.createLinearGradient(0,h,0,h-hh);gr.addColorStop(0,`rgb(${70+t*20|0},${86+t*25|0},${44|0})`);gr.addColorStop(1,`rgb(${120+t*40|0},${140+t*40|0},${70+t*20|0})`);
+    g.fillStyle=gr;g.beginPath();g.moveTo(x-wd,h);g.quadraticCurveTo(x+bend*.3,h-hh*.5,x+bend,h-hh);g.quadraticCurveTo(x+bend*.3+wd*.4,h-hh*.5,x+wd,h);g.fill();}
+});
+const TX_PETAL=drawTex(64,64,(g)=>{const gr=g.createRadialGradient(32,48,2,32,30,34);gr.addColorStop(0,'#e98aa6');gr.addColorStop(.4,'#f8cfdb');gr.addColorStop(1,'#fff3f6');
+  g.fillStyle=gr;g.beginPath();g.moveTo(32,62);g.bezierCurveTo(60,50,62,14,38,4);g.lineTo(32,10);g.lineTo(26,4);g.bezierCurveTo(2,14,4,50,32,62);g.fill();});
+const TX_SOFT=drawTex(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.3,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);});
+TX_SOFT.encoding=THREE.LinearEncoding;
+const TX_AO=drawTex(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(0,0,0,.75)');r.addColorStop(.5,'rgba(0,0,0,.35)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,128,128);});
+
+/* ---------------- lối đi & vị trí khung trưng bày ---------------- */
+const C=s=>V(Math.sin(s*0.035)*9+Math.sin(s*0.012+1)*5,0,-s);
+const TAN=s=>C(s+0.5).sub(C(s-0.5)).normalize();
+const RIGHT=s=>{const t=TAN(s);return V(-t.z,0,t.x)};
+const GAP=22,S0=14,PH=3.1,PY=0.62+PH/2;
+const ST=PRODUCTS.map((p,k)=>{const s=S0+k*GAP,sg=k%2?-1:1,c=C(s),r=RIGHT(s),t=TAN(s);
+  const O=c.clone().addScaledVector(r,sg*5.5),f=r.clone().multiplyScalar(-sg).addScaledVector(t,-1.1).normalize();
+  return{s,sg,O,yaw:Math.atan2(f.x,f.z)};});
+const END=ST[N-1].s+40;
+const toW=(k,x,y,z)=>V(x,y,z).applyAxisAngle(UP,ST[k].yaw).add(ST[k].O);
+const toL=(k,p)=>p.clone().sub(ST[k].O).applyAxisAngle(UP,-ST[k].yaw);
+
+/* ---------------- gom instancing ---------------- */
+const batches=new Map();
+function B(geo,mat,m,col,cast=true){const key=geo.uuid+mat.uuid;let b=batches.get(key);if(!b){b={geo,mat,ms:[],cols:[],cast};batches.set(key,b);}b.ms.push(m);if(col)b.cols.push(col);}
+const M=(p,ry=0,sc=[1,1,1],rx=0,rz=0)=>new THREE.Matrix4().compose(p,new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),V(sc[0],sc[1],sc[2]));
+const Ml=(k,x,y,z,sc,ry=0)=>M(toW(k,x,y,z),ST[k].yaw+ry,sc);
+const depthMats=new Map();
+function flush(){batches.forEach(b=>{const im=new THREE.InstancedMesh(b.geo,b.mat,b.ms.length);b.ms.forEach((m,i)=>im.setMatrixAt(i,m));
+  if(b.cols.length===b.ms.length)b.cols.forEach((c,i)=>im.setColorAt(i,c));
+  im.castShadow=b.cast;im.receiveShadow=true;if(depthMats.has(b.mat))im.customDepthMaterial=depthMats.get(b.mat);im.frustumCulled=false;scene.add(im);});}
+
+/* ---------------- gió cho cỏ & hoa (vertex shader) ---------------- */
+const windU={value:0};
+function windy(mat,amt){mat.onBeforeCompile=sh=>{sh.uniforms.uWind=windU;sh.vertexShader='uniform float uWind;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+  `#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  vec3 ip=vec3(instanceMatrix[3][0],instanceMatrix[3][1],instanceMatrix[3][2]);
+  float wv=sin(uWind*1.6+ip.x*.35+ip.z*.25)+.5*sin(uWind*3.1+ip.z*.7);
+  transformed.x+=wv*${amt.toFixed(3)}*max(0.,position.y+.5);transformed.z+=wv*${(amt*.6).toFixed(3)}*max(0.,position.y+.5);
+  #endif`);};
+  return mat;}
+
+/* ---------------- hình học & vật liệu ---------------- */
+const box=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeometry(.5,.5,1,20),cyl6=new THREE.CylinderGeometry(.5,.5,1,6),sph=new THREE.SphereGeometry(1,16,12);
+const roof6=new THREE.ConeGeometry(1,1,6);
+const branchG=new THREE.CylinderGeometry(.7,1,1,10,1);branchG.translate(0,.5,0);
+function rockGeo(seed){const g=new THREE.IcosahedronGeometry(1,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=V(p.getX(i),p.getY(i),p.getZ(i));const n=1+.28*(fbm(v.x*1.3+seed,v.y*1.3+v.z*.7,64,3)-.5)*2;v.multiplyScalar(n);p.setXYZ(i,v.x,v.y,v.z);}g.computeVertexNormals();return g;}
+const rocks=[rockGeo(1),rockGeo(7),rockGeo(13)];
+function stepGeo(seed){const g=new THREE.CylinderGeometry(.5,.55,1,18,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),r=Math.hypot(p.getX(i),p.getZ(i));if(r>.01){const k=1+.12*Math.sin(a*3+seed)+.06*Math.sin(a*7+seed*2);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k);}}g.computeVertexNormals();return g;}
+const steps=[stepGeo(1),stepGeo(4)];
+const card3=(()=>{const g=new THREE.BufferGeometry(),pos=[],uv=[],idx=[];for(let i=0;i<3;i++){const a=i*Math.PI/3,c=Math.cos(a),s=Math.sin(a),b=pos.length/3;
+  pos.push(-c*.5,-.5,-s*.5, c*.5,-.5,s*.5, c*.5,.5,s*.5, -c*.5,.5,-s*.5);uv.push(0,0,1,0,1,1,0,1);idx.push(b,b+1,b+2,b,b+2,b+3);}
+  const h=pos.length/3;pos.push(-.5,0,-.5,.5,0,-.5,.5,0,.5,-.5,0,.5);uv.push(0,0,1,0,1,1,0,1);idx.push(h,h+2,h+1,h,h+3,h+2);
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0);return g;})();
+const grassG=(()=>{const g=new THREE.BufferGeometry(),pos=[],uv=[],idx=[];for(let i=0;i<2;i++){const a=i*Math.PI/2,c=Math.cos(a),s=Math.sin(a),b=pos.length/3;
+  pos.push(-c*.5,0,-s*.5,c*.5,0,s*.5,c*.5,1,s*.5,-c*.5,1,-s*.5);uv.push(0,0,1,0,1,1,0,1);idx.push(b,b+1,b+2,b,b+2,b+3);}
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(new Array(pos.length).fill(0).map((_,i)=>i%3===1?1:0),3));return g;})();
+
+const Std=(o)=>new THREE.MeshStandardMaterial(Object.assign({roughness:.9,metalness:0},o));
+const rep=(t,x,y)=>{const c=t.clone();c.needsUpdate=true;c.repeat.set(x,y);return c;};
+const mStone=Std({map:TX_STONE.map,normalMap:TX_STONE.normalMap,roughness:.92});
+const mStoneLight=Std({map:TX_STONE.map,normalMap:TX_STONE.normalMap,color:lin('#ffffff').multiplyScalar(1.25),roughness:.9});
+const mWood=Std({map:TX_WOOD.map,normalMap:TX_WOOD.normalMap,roughness:.55,normalScale:new THREE.Vector2(.6,.6)});
+const mRed=Std({map:TX_LACQ.map,normalMap:TX_LACQ.normalMap,roughness:.42,normalScale:new THREE.Vector2(.3,.3)});
+const mBlack=Std({color:0x151012,roughness:.5});
+const mPaper=Std({map:TX_WASHI.map,normalMap:TX_WASHI.normalMap,roughness:.95,normalScale:new THREE.Vector2(.4,.4)});
+const mRope=Std({color:lin('#7a5a46'),roughness:1});
+const mBark=Std({map:TX_BARK.map,normalMap:TX_BARK.normalMap,roughness:.95});
+const mBloom=windy(Std({map:TX_BLOSSOM,alphaTest:.45,side:THREE.DoubleSide,roughness:.75,emissive:lin('#f2a7bb'),emissiveIntensity:.18}),.06);
+depthMats.set(mBloom,windy(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:TX_BLOSSOM,alphaTest:.45}),.06));
+const mGrass=windy(Std({map:TX_GRASS,alphaTest:.35,side:THREE.DoubleSide,roughness:.95}),.12);
+const mRock=Std({map:TX_STONE.map,normalMap:TX_STONE.normalMap,roughness:.95});
+const mStep=Std({map:TX_STONE.map,normalMap:TX_STONE.normalMap,color:lin('#ffffff').multiplyScalar(1.15),roughness:.85});
+const mFire=Std({color:lin('#f6e3cf'),map:TX_WASHI.map,emissive:lin('#ffa860'),emissiveIntensity:.3,roughness:1});
+const mChochin=Std({color:lin('#f2c9a8'),emissive:lin('#ff8a4c'),emissiveIntensity:.2,roughness:1});
+const mAO=new THREE.MeshBasicMaterial({map:TX_AO,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+const PAL=['#ffffff','#fff2f5','#ffe6ec','#f9d9e2','#ffffff'].map(c=>lin(c));
+const aoPlane=new THREE.PlaneGeometry(1,1);aoPlane.rotateX(-Math.PI/2);
+const AO=(x,z,r,y=.03)=>B(aoPlane,mAO,M(V(x,y,z),0,[r,1,r]),null,false);
+
+/* ---------------- bầu trời vật lý giả lập (tuyến tính, có mây) ---------------- */
+const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},bot:{value:new THREE.Color()},sunCol:{value:new THREE.Color()},sunDir:{value:V(0,1,0)},sunAmt:{value:1},time:{value:0},cloud:{value:.5},disc:{value:1}};
+const skyMat=new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
+  vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform vec3 top,hor,bot,sunCol,sunDir;uniform float sunAmt,time,cloud,disc;varying vec3 vP;
+  float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
+  float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+  void main(){vec3 d=normalize(vP);float h=d.y;vec3 sd=normalize(sunDir);
+    vec3 c=h>0.?mix(hor,top,pow(smoothstep(0.,.65,h),.6)):mix(hor,bot,smoothstep(0.,.12,-h));
+    float s=max(dot(d,sd),0.);
+    c+=sunCol*(pow(s,6.)*.18+pow(s,48.)*.5+pow(s,600.)*1.5)*sunAmt;
+    if(h>0.){vec2 uv=d.xz/(h+.08)*.9+vec2(time*.004,time*.0015);float n=fbm(uv*1.6);float n2=fbm(uv*1.6+vec2(.15,.1)*sd.xz);
+      float cov=smoothstep(.62-cloud*.3,.95,n)*smoothstep(.0,.2,h);
+      float lit=clamp((n-n2)*4.+.55,0.,1.);
+      vec3 cc=mix(hor*.75+top*.25,hor*1.15+sunCol*.35*sunAmt,lit)+sunCol*pow(s,5.)*.8*sunAmt;
+      c=mix(c,cc,cov*.9);}
+    c+=sunCol*smoothstep(.99955-disc*.0004,.99985-disc*.0002,s)*20.*sunAmt;
+    gl_FragColor=vec4(c,1.);
+    #include <encodings_fragment>
+  }`});
+const sky=new THREE.Mesh(new THREE.SphereGeometry(900,48,24),skyMat);sky.renderOrder=-10;scene.add(sky);
+const envScene=new THREE.Scene(),envSky=new THREE.Mesh(sky.geometry,skyMat);envScene.add(envSky);
+const envGround=new THREE.Mesh(new THREE.CircleGeometry(800,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x445533}));envGround.position.y=-2;envScene.add(envGround);
+const pmrem=new THREE.PMREMGenerator(renderer);let envRT=null,lastEnvT=-1;
+{const n=1200,a=new Float32Array(n*3);for(let i=0;i<n;i++){const u=rnd()*Math.PI*2,v=R(.04,1),r=Math.sqrt(1-v*v);a[i*3]=Math.cos(u)*r*800;a[i*3+1]=v*800;a[i*3+2]=Math.sin(u)*r*800;}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));
+ var stars=new THREE.Points(g,new THREE.PointsMaterial({color:new THREE.Color(2.2,2.2,2.4),size:1.6,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false}));stars.renderOrder=-9;scene.add(stars);}
+
+/* ---------------- núi xa (phối cảnh khí quyển) ---------------- */
+const MC=V(C(150).x,0,-150),mtns=[];
+[[440,96,0,1],[360,54,1,2],[300,34,2,2]].forEach(([rad,hgt,layer,rep2])=>{
+  const c=document.createElement('canvas');c.width=4096;c.height=512;const g=c.getContext('2d'),w=4096,h=512;
+  const pts=[];for(let x=0;x<=w;x+=4){const u=x/w;let y=[.56,.46,.42][layer]+[.16,.24,.28][layer]*((fbm(u*6*rep2,layer*3.1,6*rep2,6))-.5)*2;pts.push([x,Math.min(.97,Math.max(.1,y))*h]);}
+  const gr=g.createLinearGradient(0,h*.1,0,h);gr.addColorStop(0,'rgb(150,150,150)');gr.addColorStop(.7,'rgb(205,205,205)');gr.addColorStop(1,'rgb(255,255,255)');
+  g.fillStyle=gr;g.beginPath();g.moveTo(0,h);pts.forEach(p=>g.lineTo(p[0],p[1]));g.lineTo(w,h);g.fill();
+  if(layer===0){const cx=w*.62,pk=h*.05,bw=w*.12;g.beginPath();g.moveTo(cx-bw,h);g.bezierCurveTo(cx-bw*.45,h*.6,cx-bw*.1,pk+h*.05,cx-bw*.05,pk);g.lineTo(cx+bw*.05,pk);g.bezierCurveTo(cx+bw*.1,pk+h*.05,cx+bw*.45,h*.6,cx+bw,h);g.fill();
+    g.fillStyle='rgb(255,255,255)';g.beginPath();g.moveTo(cx-bw*.05,pk);g.lineTo(cx+bw*.05,pk);for(let i=0;i<=12;i++){const xx=cx+bw*.22-bw*.44*i/12;g.lineTo(xx,pk+h*(.17+(i%2?.06:0)+R(-.02,.02)));}g.closePath();g.fill();}
+  const tex=new THREE.CanvasTexture(c);
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,hgt,160,1,true),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,fog:false,side:THREE.BackSide}));
+  m.position.set(MC.x,hgt/2-3,MC.z);m.rotation.y=layer*1.3+2.2;m.renderOrder=-8+layer;scene.add(m);mtns.push(m);
+});
+
+/* ---------------- mặt đất rêu (biến thiên màu theo vùng) & lối sỏi ---------------- */
+{const g=new THREE.PlaneGeometry(1600,1600,160,160);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=[];
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),n=fbm(x*.02,z*.02,1e4,4),d=fbm(x*.07+3,z*.07,1e4,3);const c=new THREE.Color().setRGB(.75+n*.45,.75+n*.4,.7+n*.3);if(d>.62)c.lerp(new THREE.Color(1.25,1.08,.95),(d-.62)*2.5);col.push(c.r,c.g,c.b);}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ const ground=new THREE.Mesh(g,Std({map:rep(TX_MOSS.map,320,320),normalMap:rep(TX_MOSS.normalMap,320,320),vertexColors:true,roughness:1}));
+ ground.position.set(MC.x,0,MC.z);ground.receiveShadow=true;scene.add(ground);}
+{const pos=[],uv=[],idx=[];let n=0;
+ for(let s=-30;s<=END;s+=1){const c=C(s),r=RIGHT(s);for(const sx of[-1,1]){const q=c.clone().addScaledVector(r,sx*2.3);pos.push(q.x,.014,q.z);uv.push(sx<0?0:1.6,s*.35);}if(n)idx.push(2*n-2,2*n-1,2*n,2*n-1,2*n+1,2*n);n++;}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+ const m=new THREE.Mesh(g,Std({map:TX_GRAVEL.map,normalMap:TX_GRAVEL.normalMap,roughness:.95}));m.receiveShadow=true;scene.add(m);
+ /* viền đá nhỏ hai bên lối sỏi */
+ for(let s=-20;s<END;s+=.55)for(const sx of[-1,1]){const q=C(s).addScaledVector(RIGHT(s),sx*R(2.3,2.45)),sc=R(.12,.22);B(rocks[rnd()*3|0],mRock,M(V(q.x,sc*.35,q.z),R(0,6),[sc*1.3,sc*.7,sc]));}}
+for(let s=-20;s<END;s+=1.2){const c=C(s).addScaledVector(RIGHT(s),R(-.4,.4));c.y=.06;const sx=R(.8,1.1);B(steps[rnd()*2|0],mStep,M(c,R(0,6),[sx,.12,sx*R(.75,.95)]));AO(c.x,c.z,sx*1.5,.02);}
+
+/* ---------------- cây anh đào ---------------- */
+const trees=[];
+function grow(p,d,len,r,depth,size){
+  /* mỗi cành chia 2 đoạn hơi cong cho tự nhiên */
+  const mid=p.clone().addScaledVector(d,len*.5).add(V(R(-.12,.12),R(-.05,.08),R(-.12,.12)).multiplyScalar(len)),e=p.clone().addScaledVector(d,len);
+  for(const [a,b,ra] of[[p,mid,r],[mid,e,r*.84]]){const dd=b.clone().sub(a),l=dd.length();B(branchG,mBark,new THREE.Matrix4().compose(a,new THREE.Quaternion().setFromUnitVectors(UP,dd.normalize()),V(ra,l*1.02,ra)));}
+  if(depth<=1){const n=depth===0?3:1;for(let i=0;i<n;i++){const q=e.clone().add(V(R(-.7,.7),R(-.25,.55),R(-.7,.7)).multiplyScalar(size)),sc=R(1.5,2.3)*size;
+      B(card3,mBloom,new THREE.Matrix4().compose(q,new THREE.Quaternion().setFromEuler(new THREE.Euler(R(-.5,.5),R(0,6.3),R(-.5,.5))),V(sc,sc*R(.7,.95),sc)),PAL[rnd()*PAL.length|0]);}}
+  if(depth===0)return;
+  const kids=depth>=3?3:2+(rnd()<.45?1:0);
+  for(let i=0;i<kids;i++){const az=rnd()*Math.PI*2+i*2.1,sp=depth>=3?R(.55,.95):R(.45,.8);
+    const nd=d.clone().add(V(Math.cos(az)*sp,depth>=3?R(-.05,.2):R(.05,.35),Math.sin(az)*sp)).normalize();
+    grow(e,nd,len*R(.66,.8),r*.6,depth-1,size);}
+}
+function tree(x,z,size){
+  trees.push(V(x,0,z));
+  grow(V(x,0,z),V(R(-.18,.18),1,R(-.18,.18)).normalize(),1.9*size,.26*size,4,size);
+  AO(x,z,4.5*size);
+  for(let i=0;i<4;i++){const sc=R(.25,.5);B(rocks[rnd()*3|0],mRock,M(V(x+R(-1.2,1.2),sc*.15,z+R(-1.2,1.2)),R(0,6),[sc*1.4,sc*.5,sc]));}
+}
+function free(x,z,margin=0){
+  const c=C(-z);if(Math.abs(x-c.x)<4.6+margin)return false;
+  for(let k=0;k<N;k++){const v=toL(k,V(x,0,z));if(v.z>-1.5&&(Math.hypot(v.x,v.z)<10+margin||(v.z<25&&Math.abs(v.x)<4.5+.65*v.z)))return false;}
+  for(const t of trees)if(Math.hypot(t.x-x,t.z-z)<4.2)return false;
+  return true;
+}
+ST.forEach((st,k)=>{for(const sx of[-1,1]){const p=toW(k,sx*R(4,6.2),0,-R(2.6,6));tree(p.x,p.z,R(1.05,1.35));}});
+const want=MOBILE?[8,8]:[18,22];
+for(let n=0,a=0;n<want[0]&&a<800;a++){const s=R(-10,END-20),x=C(s).x+(rnd()<.5?-1:1)*R(5.2,10);if(free(x,-s)){tree(x,-s,R(.95,1.3));n++;}}
+for(let n=0,a=0;n<want[1]&&a<800;a++){const s=R(-20,END),x=C(s).x+(rnd()<.5?-1:1)*R(15,42);if(free(x,-s,2)){tree(x,-s,R(1.2,1.8));n++;}}
+for(let i=0;i<120;i++){const s=R(-10,END),x=C(s).x+(rnd()<.5?-1:1)*R(3,26);if(free(x,-s,-3)){const sc=R(.3,1.1);B(rocks[rnd()*3|0],mRock,M(V(x,sc*.2,-s),R(0,6),[sc*R(1,1.6),sc*R(.5,.8),sc]));AO(x,-s,sc*3);}}
+
+/* ---------------- cỏ: tập trung quanh khung trưng bày & mép lối ---------------- */
+{const n=MOBILE?2500:9000;let placed=0;
+ for(let a=0;a<n*3&&placed<n;a++){let p;
+  if(rnd()<.6){const k=rnd()*N|0;p=toW(k,R(-10,10),0,R(-8,10));const l=toL(k,p);if(Math.abs(l.x)<3.4&&l.z>-1.4&&l.z<1.4)continue;}
+  else{const s=R(-10,END);p=C(s).addScaledVector(RIGHT(s),(rnd()<.5?-1:1)*R(2.6,9));}
+  const c=C(-p.z);if(Math.abs(p.x-c.x)<2.5)continue;
+  const sc=R(.35,.75);B(grassG,mGrass,M(V(p.x,0,p.z),R(0,6),[sc*R(.8,1.3),sc,sc]),new THREE.Color().setRGB(R(.75,1.1),R(.8,1.1),R(.7,.95)),false);placed++;}}
+
+/* ---------------- đèn đá kasuga ---------------- */
+const glowA=[],glowB=[];
+function lantern(p,yaw,s=1){
+  const L=(y,g,m,sc)=>B(g,m,M(V(p.x,y*s,p.z),yaw,sc.map(v=>v*s)));
+  L(.08,cyl6,mStone,[.78,.16,.78]);L(.2,cyl6,mStone,[.6,.1,.6]);L(.62,cyl,mStone,[.24,.78,.24]);
+  L(1.06,cyl6,mStone,[.74,.1,.74]);L(1.14,cyl6,mStone,[.66,.08,.66]);
+  L(1.38,cyl6,mFire,[.46,.4,.46]);for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;B(box,mStone,M(V(p.x+Math.cos(a)*.24*s,1.38*s,p.z+Math.sin(a)*.24*s),yaw,[.06*s,.42*s,.06*s]));}
+  L(1.62,cyl6,mStone,[.7,.06,.7]);L(1.78,roof6,mStone,[.6,.28,.6]);L(1.97,sph,mStone,[.08,.1,.08]);
+  glowA.push(p.x,1.38*s,p.z);AO(p.x,p.z,1.8*s);
+}
+
+/* Ảnh sản phẩm: bù ngược tone-mapping ACES để màu ảnh hiển thị đúng như file gốc */
+const EXPU={value:1};
+const Ii=new THREE.Matrix3().fromArray([.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777]).invert();
+const Oi=new THREE.Matrix3().fromArray([1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602]).invert();
+const PHOTO_FS=`uniform sampler2D map,mapB;uniform float has,hasB,mixv,dim,exposure;uniform mat3 Ii,Oi;varying vec2 vUv;
+  vec3 s2l(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}
+  vec3 invRRT(vec3 y){vec3 A=1.-.983729*y,B=.0245786-.432951*y,C=-.000090537-.238081*y;return(-B+sqrt(max(B*B-4.*A*C,0.)))/(2.*A);}
+  void main(){vec3 c=has>.5?texture2D(map,vUv).rgb:vec3(.93,.88,.86);if(mixv>0.&&hasB>.5){vec2 q=(vUv-.5)*(1.-mixv*.04)+.5;c=mix(c,texture2D(mapB,q).rgb,smoothstep(0.,1.,mixv));}
+    vec3 y=min(s2l(c*dim),vec3(.88));vec3 v=max(Oi*y,0.);v=invRRT(v);vec3 x=max(Ii*v,0.)*.6/exposure;gl_FragColor=vec4(x,1.);}`;
+/* ---------------- khung trưng bày ---------------- */
+const photoMats=[],plaq=[];
+const loader=new THREE.TextureLoader(),texCache={};
+function getTex(src,cb){if(texCache[src]){cb(texCache[src]);return;}loader.load(src,t=>{t.anisotropy=renderer.capabilities.getMaxAnisotropy();texCache[src]=t;cb(t);});}
+ST.forEach((st,k)=>{
+  const p=PRODUCTS[k],PW=PH*Math.min(p.aspect,1),px=PW/2+.55;
+  B(box,mStoneLight,Ml(k,0,.18,0,[PW+2.4,.36,1.7]));B(box,mStoneLight,Ml(k,0,.42,0,[PW+1.5,.12,1.2]));
+  {const c=toW(k,0,0,0);AO(c.x,c.z,PW+4.5,.02);}
+  for(const sx of[-1,1]){
+    B(box,mWood,Ml(k,sx*px,2.68,0,[.18,4.4,.18]));
+    B(box,mRope,Ml(k,sx*PW*.35,3.96,0,[.02,.42,.02]),null,false);
+    B(sph,mFire,Ml(k,sx*px,3.9,.17,[.1,.13,.1]),null,false);glowA.push(...toW(k,sx*px,3.9,.17).toArray());
+    lantern(toW(k,sx*(px+1.35),0,1.5),st.yaw,.95);
+  }
+  B(box,mWood,Ml(k,0,4.72,0,[PW+2.1,.2,.3]));B(box,mBlack,Ml(k,0,4.86,0,[PW+2.4,.1,.36]));B(box,mWood,Ml(k,0,4.2,0,[PW+1.1,.13,.13]));
+  B(box,mPaper,Ml(k,0,PY,-.03,[PW+.26,PH+.26,.05]));
+  const front=new THREE.ShaderMaterial({uniforms:{map:{value:null},has:{value:0},mapB:{value:null},hasB:{value:0},mixv:{value:0},dim:{value:1},exposure:EXPU,Ii:{value:Ii},Oi:{value:Oi}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:PHOTO_FS});
+  const ph=new THREE.Mesh(new THREE.BoxGeometry(PW,PH,.06),[mPaper,mPaper,mPaper,mPaper,front,mPaper]);
+  ph.position.copy(toW(k,0,PY,.02));ph.rotation.y=st.yaw;ph.castShadow=true;ph.receiveShadow=true;scene.add(ph);photoMats.push(front);
+  getTex(p.src,t=>{front.uniforms.map.value=t;front.uniforms.has.value=1;});
+  const cv=document.createElement('canvas');cv.width=512;cv.height=96;const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;plaq.push([cv,k,tex]);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.32),new THREE.MeshStandardMaterial({map:tex,transparent:true,roughness:1}));
+  pl.position.copy(toW(k,0,.19,.856));pl.rotation.y=st.yaw;scene.add(pl);
+  for(let i=0;i<6;i++){const sc=R(.25,.6),q=toW(k,R(-4,4),0,(i%2?1:-1)*R(1.5,2.8));B(rocks[rnd()*3|0],mRock,M(V(q.x,sc*.2,q.z),R(0,6),[sc*1.4,sc*.6,sc]));AO(q.x,q.z,sc*2.6);}
+});
+function drawPlaques(){plaq.forEach(([cv,k,tex])=>{const g=cv.getContext('2d');g.clearRect(0,0,512,96);g.fillStyle='rgba(58,36,40,.85)';g.font='600 40px Montserrat, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(k+1).padStart(2,'0')+'   '+PRODUCTS[k].name.toUpperCase(),256,50);tex.needsUpdate=true;});}
+drawPlaques();if(document.fonts)document.fonts.ready.then(drawPlaques);
+const PS=PRODUCTS.map(()=>({want:null}));
+function showImg(i,src){const ps=PS[i];if(ps.want===src)return;ps.want=src;
+  getTex(src,t=>{if(ps.want!==src)return;const u=photoMats[i].uniforms;if(u.map.value===t)return;
+    u.mapB.value=u.map.value;u.hasB.value=u.has.value;u.map.value=t;u.has.value=1;u.mixv.value=u.hasB.value?1:0;});}
+function setColor(i){PS[i].want=null;}
+
+/* cành hoa tiền cảnh cho góc máy số 8 */
+if(N>7){const tip=toW(7,-1.9,3.7,5.3),a=toW(7,-4.6,4.6,6.2);
+ B(branchG,mBark,new THREE.Matrix4().compose(a,new THREE.Quaternion().setFromUnitVectors(UP,tip.clone().sub(a).normalize()),V(.09,tip.distanceTo(a),.09)));
+ for(let i=0;i<7;i++){const q=tip.clone().add(V(R(-1.2,1.2),R(-.4,.5),R(-.7,.7))),sc=R(1.2,1.8);B(card3,mBloom,M(q,R(0,6),[sc,sc*.8,sc],R(-.4,.4)),PAL[0]);}}
+
+/* ---------------- hành lang torii ---------------- */
+const TUN=new Set([3,6,9].filter(k=>k<N-1));
+TUN.forEach(k=>{
+  const s0=ST[k].s+7,s1=ST[k+1].s-9;
+  for(let s=s0;s<=s1+.01;s+=1.65){
+    const c=C(s),t=TAN(s),r=RIGHT(s),yaw=Math.atan2(t.x,t.z);
+    for(const sx of[-1,1]){const q=c.clone().addScaledVector(r,sx*2.4);
+      B(cyl,mRed,M(V(q.x,2.15,q.z),yaw,[.36,4.3,.36]));B(cyl,mBlack,M(V(q.x,.17,q.z),yaw,[.44,.34,.44]));AO(q.x,q.z,1.3);}
+    B(box,mRed,M(V(c.x,4.38,c.z),yaw,[6.3,.24,.32]));B(box,mBlack,M(V(c.x,4.56,c.z),yaw,[6.7,.13,.4]));
+    B(box,mRed,M(V(c.x,3.75,c.z),yaw,[5.4,.18,.18]));B(box,mBlack,M(V(c.x,4.06,c.z),yaw,[.22,.55,.14]));
+  }
+  for(const s of[s0-1.2,s1+1.2])for(const sx of[-1,1])lantern(C(s).addScaledVector(RIGHT(s),sx*3.3),0);
+});
+
+/* ---------------- dây đèn lồng giấy ---------------- */
+for(let k=0;k<N-1;k++){if(TUN.has(k))continue;
+  const sd=k%2?1:-1,s0=ST[k].s+7,s1=ST[k+1].s-7;let prev=null;
+  for(let s=s0;s<=s1+.01;s+=(s1-s0)/2){
+    const q=C(s).addScaledVector(RIGHT(s),sd*3.4);B(box,mWood,M(V(q.x,1.65,q.z),0,[.12,3.3,.12]));AO(q.x,q.z,.8);
+    if(prev){const d=q.clone().sub(prev),mid=prev.clone().lerp(q,.5);B(box,mRope,M(V(mid.x,3.15,mid.z),Math.atan2(d.x,d.z),[.02,.02,d.length()]),null,false);
+      const n=Math.round(d.length()/1.3);for(let i=1;i<n;i++){const w=prev.clone().lerp(q,i/n),sag=Math.sin(Math.PI*i/n)*.22;
+        B(sph,mChochin,M(V(w.x,2.82-sag,w.z),0,[.2,.27,.2]),null,false);glowB.push(w.x,2.82-sag,w.z);}}
+    prev=q;
+  }
+}
+
+/* ---------------- hồ nước phản chiếu ---------------- */
+const ponds=[];
+[[2,5.6,2.6,2.8],[7,-5.2,3.2,2.4],[10,.3,4.3,2.3]].filter(a=>a[0]<N).forEach(([k,x,z,r])=>{
+  const p=toW(k,x,0,z);
+  const w=new THREE.Water(new THREE.CircleGeometry(r,48),{textureWidth:MOBILE?256:512,textureHeight:MOBILE?256:512,waterNormals:TX_WATER,sunDirection:V(0,1,0),sunColor:0xffffff,waterColor:0x1d2a2a,distortionScale:1.2,fog:true});
+  TX_WATER.wrapS=TX_WATER.wrapT=THREE.RepeatWrapping;w.material.uniforms.size.value=6;
+  w.rotation.x=-Math.PI/2;w.position.set(p.x,.06,p.z);scene.add(w);ponds.push(w);
+  for(let i=0;i<26;i++){const a=i/26*Math.PI*2,rr=r+R(-.05,.25),sc=R(.25,.55);B(rocks[rnd()*3|0],mRock,M(V(p.x+Math.cos(a)*rr,sc*.2,p.z+Math.sin(a)*rr),R(0,6),[sc*1.3,sc*.6,sc]));}
+  AO(p.x,p.z,r*2.6,.025);
+});
+
+/* ---------------- cánh hoa ---------------- */
+const petalG=new THREE.PlaneGeometry(.2,.2);
+const petalM=Std({map:TX_PETAL,alphaTest:.4,side:THREE.DoubleSide,roughness:.7,emissive:lin('#f2a7bb'),emissiveIntensity:.15});
+{const n=MOBILE?1400:3600,im=new THREE.InstancedMesh(petalG,petalM,n),d=new THREE.Object3D();
+ for(let i=0;i<n;i++){let q;if(rnd()<.6){const k=rnd()*N|0;q=toW(k,R(-8,8),0,R(-6,9));}else{const s=R(-10,END);q=C(s).addScaledVector(RIGHT(s),R(-6,6));}
+  d.position.set(q.x,.02+rnd()*.02,q.z);d.rotation.set(-Math.PI/2+R(-.3,.3),0,R(0,6));d.scale.setScalar(R(.8,1.3));d.updateMatrix();im.setMatrixAt(i,d.matrix);}
+ im.receiveShadow=true;scene.add(im);}
+const PC=MOBILE?160:360,falling=new THREE.InstancedMesh(petalG,petalM,PC),pd=[];
+for(let i=0;i<PC;i++)pd.push({x:R(0,36),y:R(0,13),z:R(0,36),v:R(.35,.8),sw:R(0,6),sa:R(.3,.9),rx:R(0,6),ry:R(0,6),sx:R(-2,2),sy:R(-2,2),s:R(.8,1.3)});
+falling.castShadow=true;scene.add(falling);
+
+/* ---------------- đom đóm, quầng đèn, sương ---------------- */
+const FC=160,ff=new Float32Array(FC*3),ffd=[];for(let i=0;i<FC;i++)ffd.push([R(0,30),R(.3,3.2),R(0,30),R(0,6)]);
+const ffG=new THREE.BufferGeometry();ffG.setAttribute('position',new THREE.BufferAttribute(ff,3));
+const fireflies=new THREE.Points(ffG,new THREE.PointsMaterial({map:TX_SOFT,color:new THREE.Color(6,5,1.6),size:.22,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(fireflies);
+const mkGlow=(arr,size,color)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));const q=new THREE.Points(g,new THREE.PointsMaterial({map:TX_SOFT,color,size,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(q);return q;};
+const glowsA=mkGlow(glowA,1.6,new THREE.Color(3,1.5,.6)),glowsB=mkGlow(glowB,1.1,new THREE.Color(3,1.2,.45));
+const mists=[];
+for(let i=0;i<(MOBILE?14:30);i++){const s=R(-10,END),q=C(s).addScaledVector(RIGHT(s),R(-16,16));
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TX_SOFT,transparent:true,opacity:.18,depthWrite:false}));sp.position.set(q.x,R(.4,1.4),q.z);sp.scale.set(R(20,34),R(2.5,4.5),1);scene.add(sp);mists.push(sp);}
+
+/* ---------------- ánh sáng ---------------- */
+const hemi=new THREE.HemisphereLight(0xffffff,0x334422,.2);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,2);sun.castShadow=true;
+sun.shadow.mapSize.set(MOBILE?1024:4096,MOBILE?1024:4096);
+Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:180});sun.shadow.bias=-.00025;sun.shadow.normalBias=.04;
+scene.add(sun,sun.target);
+const warm=new THREE.PointLight(0xffa860,0,18,2);scene.add(warm);
+
+flush();
+
+/* ---------------- thời gian trong ngày (màu sRGB → tuyến tính) ---------------- */
+const KF=[
+ [0,  {top:'#9fb3d6',hor:'#f6d2c4',bot:'#cdb5a8',sun:'#ffc49a',si:2.6,sky:1.0,mtn:'#8d86a3',dir:[-.62,.16,.55],sa:1.2,night:0,exp:1.0,fog:.007,cloud:.45,bloom:.35}],
+ [.28,{top:'#6f9bd6',hor:'#e9eef4',bot:'#d8d2c8',sun:'#fff1de',si:3.4,sky:1.15,mtn:'#7e8aa6',dir:[.35,.85,.35],sa:.7,night:0,exp:.95,fog:.0055,cloud:.55,bloom:.25}],
+ [.55,{top:'#7d8fc0',hor:'#f7c08e',bot:'#c9a690',sun:'#ff9d55',si:3.0,sky:1.05,mtn:'#8e6f78',dir:[.85,.12,-.25],sa:1.3,night:.05,exp:1.05,fog:.0075,cloud:.6,bloom:.45}],
+ [.7, {top:'#2e2d55',hor:'#d27f72',bot:'#4c3a45',sun:'#ff7a5c',si:1.2,sky:.8,mtn:'#3c2a3c',dir:[.92,.02,-.3],sa:1.2,night:.55,exp:1.25,fog:.0075,cloud:.55,bloom:.7}],
+ [.84,{top:'#0b1024',hor:'#2b2a45',bot:'#120f18',sun:'#a9b8ff',si:.3,sky:.5,mtn:'#0b0c16',dir:[-.35,.55,-.6],sa:.55,night:1,exp:1.35,fog:.0065,cloud:.35,bloom:1}],
+ [1,null]];KF[5][1]=KF[4][1];
+const CK=['top','hor','bot','sun','mtn'],NK=['si','sky','sa','night','exp','fog','cloud','bloom'];
+KF.forEach(k=>{const o=k[1];if(o._c)return;o._c=1;CK.forEach(n=>o[n]=lin(o[n]));o.dir=V(...o.dir).normalize();});
+const K={};CK.forEach(n=>K[n]=new THREE.Color());K.dir=V();
+function sampleK(t){let i=0;while(i<KF.length-2&&t>KF[i+1][0])i++;const a=KF[i],b=KF[i+1],f=sm(clamp01((t-a[0])/(b[0]-a[0]||1)));
+  CK.forEach(n=>K[n].copy(a[1][n]).lerp(b[1][n],f));NK.forEach(n=>K[n]=lerp(a[1][n],b[1][n],f));K.dir.copy(a[1].dir).lerp(b[1].dir,f).normalize();return K;}
+const TOD=t=>t<.2?'Bình minh':t<.45?'Ban ngày':t<.66?'Hoàng hôn':t<.76?'Chạng vạng':'Đêm';
+
+/* =====================================================================
+   12 GÓC MÁY (giữ nguyên bố cục, thêm khẩu độ cho độ sâu trường ảnh)
+   ===================================================================== */
+const SHOTS=[
+ {n:'Toàn cảnh · đẩy vào',f:h=>({p:[.8,3.1,13.5-3.5*h],fov:40,ap:.8})},
+ {n:'Góc thấp ngước lên',f:h=>({p:[2.4,.35+.35*h,6.4],ly:2.75,fov:46,ap:.7})},
+ {n:'Tele nén hậu cảnh',f:h=>({p:[-1.8+3.4*h,2.2,17.5],fov:17,ap:1.6})},
+ {n:'Cần cẩu hạ xuống',f:h=>({p:[2.6,9.2-3.4*h,5.6],fov:42,ap:.8})},
+ {n:'Quay vòng quanh',f:h=>{const a=-.95+1*h;return{p:[Math.sin(a)*7.6,2.3,Math.cos(a)*7.6],fov:38,ap:1}}},
+ {n:'Nghiêng Dutch',f:h=>({p:[-3.1,2.7,7.4-1.2*h],fov:34,roll:.15-.05*h,ap:1})},
+ {n:'Dolly zoom',f:h=>{const d=5+8*h;return{p:[0,2.3,d],fov:2*Math.atan(2.4/d)*180/Math.PI,ap:.6+.8*h}}},
+ {n:'Khung tiền cảnh',f:h=>({p:[-2.2+.9*h,2.05,9.2],fov:31,ap:1.3})},
+ {n:'Lia từ cạnh bên',f:h=>{const a=1.2-.75*h;return{p:[Math.sin(a)*7.2,2.2,Math.cos(a)*7.2],fov:36,ap:1.1}}},
+ {n:'Cao ba phần tư',f:h=>({p:[5.6-1.2*h,5.4,6.6],fov:38,ap:.9})},
+ {n:'Sát mặt nước',f:h=>({p:[.4,.32,8.8-2.6*h],ly:2,fov:32,ap:1.4})},
+ {n:'Kéo lùi toàn vườn',f:h=>({p:[0,2.5+6*h,7+17*h],ly:2.2+.6*h,fov:38+8*h,ap:1-.7*h})}
+];
+let narrow=false,curves=[],introC=null;
+function sig(k,h){const S=SHOTS[k%SHOTS.length].f(h),sc=narrow?2.15:1;let y=PY+(S.p[1]-PY)*(narrow?1.2:1);y=Math.max(.26,y);
+  return{pos:toW(k,S.p[0]*sc,y,S.p[2]*sc),tgt:toW(k,0,S.ly??PY,0),fov:S.fov,roll:S.roll||0,ap:S.ap??1};}
+/* bố cục: vùng trống còn lại cho ảnh (ngoài thẻ thông tin), tính theo tỉ lệ màn hình */
+const LAY={cx:[.5,.5],rw:[1,1],cy:.5,rh:1,cardTop:0};
+function layout(){const w=innerWidth,h=innerHeight,cl=(a,x,b)=>Math.max(a,Math.min(b,x));
+  narrow=w/h<.85||w<520;document.body.classList.toggle('stack',narrow);
+  if(!narrow){const big=w>1000,lm=big?cl(18,.06*w,96):16,rm=big?cl(64,.09*w,130):46,cw=big?Math.min(430,.4*w):Math.min(380,.42*w);
+    let a=lm+cw+18,b=w-40;LAY.cx[0]=(a+b)/2/w;LAY.rw[0]=(b-a)/w;
+    a=26;b=w-rm-cw-18;LAY.cx[1]=(a+b)/2/w;LAY.rw[1]=(b-a)/w;
+    LAY.cy=(72+h-66)/2/h;LAY.rh=(h-138)/h;}
+  else{const top=78,bot=(LAY.cardTop||h*.55)-12;LAY.cx[0]=LAY.cx[1]=.5;LAY.rw[0]=LAY.rw[1]=.92;LAY.cy=(top+bot)/2/h;LAY.rh=Math.max(.2,(bot-top)/h);}}
+function closeShot(k,u){const p=PRODUCTS[k],PW=PH*Math.min(p.aspect,1),fov=narrow?34:30,tn=Math.tan(fov*Math.PI/360),s=k%2;
+  let d=Math.max(PH/(Math.min(.74,LAY.rh*.92)*2*tn),PW/(LAY.rw[s]*.9*2*tn*camera.aspect));d*=1.06-.08*u;
+  const a=((k%3)-1)*.14+(u-.5)*.07,el=.035;
+  return{pos:toW(k,Math.sin(a)*d,PY+Math.sin(el)*d,Math.cos(a)*d),tgt:toW(k,0,PY,0),fov,roll:0,ap:1.6};}
+function shot(k,h){
+  if(h<CU0)return sig(k,h/CU0);
+  const c=closeShot(k,clamp01((h-CU1)/(1-CU1)));if(h>=CU1)return c;
+  const s=sig(k,1),e=sm((h-CU0)/(CU1-CU0));
+  return{pos:s.pos.lerp(c.pos,e),tgt:s.tgt.lerp(c.tgt,e),fov:lerp(s.fov,c.fov,e),roll:lerp(s.roll,0,e),ap:lerp(s.ap,c.ap,e)};}
+function buildCurves(){curves=[];
+  for(let k=0;k<N-1;k++){const A=shot(k,1),Bs=shot(k+1,0);let pts;
+    if(TUN.has(k)){pts=[A.pos];const s0=ST[k].s+5,s1=ST[k+1].s-5;for(let i=0;i<=4;i++){const c=C(lerp(s0,s1,i/4));c.y=2.05;pts.push(c);}pts.push(Bs.pos);}
+    else{const m=A.pos.clone().lerp(Bs.pos,.5);m.y=Math.max(A.pos.y,Bs.pos.y,3)+10;pts=[A.pos,m,Bs.pos];}
+    curves.push({A,B:Bs,tun:TUN.has(k),c:new THREE.CatmullRomCurve3(pts,false,'centripetal')});}
+  const s0=shot(0,0),I=V(C(0).x+11,17,27),m=I.clone().lerp(s0.pos,.5);m.y+=3;
+  introC={c:new THREE.CatmullRomCurve3([I,m,s0.pos],false,'centripetal'),t0:V(C(40).x,0,-40),s0};}
+const VX=k=>.5-LAY.cx[k%2],VY=()=>.5-LAY.cy;
+const st={pos:V(),tgt:V(),fov:45,roll:0,vx:0,vy:0,active:0,cardOn:false,label:'',ap:1,close:false,det:0};
+function evalCam(x){
+  if(x<INTRO){const t=sm(clamp01(x/INTRO)),s0=introC.s0;
+    st.pos.copy(introC.c.getPointAt(t));st.tgt.copy(introC.t0).lerp(s0.tgt,t);st.fov=lerp(46,s0.fov,t);st.roll=0;st.ap=lerp(.15,s0.ap,t);
+    st.vx=lerp(0,VX(0),t);st.vy=lerp(0,VY(),t);st.active=0;st.cardOn=false;st.label='Mở cảnh · flycam';st.close=false;st.det=0;return st;}
+  const y=x-INTRO;let k=Math.min(N-1,Math.floor(y)),l=y-k;if(k===N-1)l=Math.min(l,HOLD);
+  if(l<HOLD||k===N-1){const h=clamp01(l/HOLD),s=shot(k,h),n=detailList(k).length,u=(h-CU1)/(1-CU1);
+    st.pos.copy(s.pos);st.tgt.copy(s.tgt);st.fov=s.fov;st.roll=s.roll;st.ap=s.ap;st.vx=VX(k);st.vy=VY();st.active=k;st.cardOn=true;
+    st.close=h>=CU0;st.det=u<0?0:Math.min(n-1,Math.floor(u*n));
+    st.label=h<CU0?SHOTS[k%SHOTS.length].n:h<CU1?'Tiến vào cận cảnh':'Cận cảnh · '+(PRODUCTS[k].caps[st.det]||'');}
+  else{const t=(l-HOLD)/(1-HOLD),e=sm(t),cv=curves[k],w=Math.pow(Math.sin(Math.PI*e),.8);
+    st.pos.copy(cv.c.getPointAt(e));st.tgt.copy(cv.A.tgt).lerp(cv.B.tgt,sm(e));let f=lerp(cv.A.fov,cv.B.fov,e);
+    if(cv.tun){const ah=cv.c.getPointAt(Math.min(1,e+.04));ah.y=2;st.tgt.lerp(ah,w*.9);f=lerp(f,58,w);st.label='Bay xuyên cổng torii';}
+    else{f+=w*6;st.label='Chuyển cảnh · cần cẩu';}
+    st.fov=f;st.roll=lerp(cv.A.roll,cv.B.roll,e);st.ap=lerp(cv.A.ap,cv.B.ap,e)*(1-w*.85);
+    st.vx=lerp(VX(k),VX(k+1),e)*(cv.tun?1-w:1);st.vy=VY();st.active=e<.5?k:k+1;st.cardOn=t<.16||t>.84;st.close=false;st.det=e<.5?detailList(k).length-1:0;}
+  return st;
+}
+
+/* =====================================================================
+   HẬU KỲ: render HDR → DOF → bloom → grade (ACES) → FXAA
+   ===================================================================== */
+const HF=renderer.capabilities.isWebGL2||renderer.extensions.has('OES_texture_half_float')?THREE.HalfFloatType:THREE.UnsignedByteType;
+const rtScene=new THREE.WebGLRenderTarget(1,1,{type:HF,depthBuffer:true});rtScene.depthTexture=new THREE.DepthTexture(1,1);rtScene.depthTexture.type=THREE.UnsignedIntType;
+const rtDof=new THREE.WebGLRenderTarget(1,1,{type:HF,depthBuffer:false});
+const rtLdr=new THREE.WebGLRenderTarget(1,1,{depthBuffer:false});
+const QV='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const dofMat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tC:{value:null},tD:{value:null},near:{value:.1},far:{value:1500},focus:{value:8},ap:{value:10},px:{value:new THREE.Vector2()}},vertexShader:QV,
+  fragmentShader:`#include <packing>
+  uniform sampler2D tC,tD;uniform float near,far,focus,ap;uniform vec2 px;varying vec2 vUv;
+  float dep(vec2 uv){return -perspectiveDepthToViewZ(texture2D(tD,uv).x,near,far);}
+  float coc(float d){return clamp(abs(d-focus)/d*ap,0.,${MOBILE?'7.':'12.'});}
+  void main(){float cd=dep(vUv),cs=coc(cd);vec3 col=texture2D(tC,vUv).rgb;float tot=1.,rad=${MOBILE?'1.2':'.9'};float ang=0.;
+    for(int i=0;i<${MOBILE?40:110};i++){if(rad>=${MOBILE?'7.':'12.'})break;vec2 tc=vUv+vec2(cos(ang),sin(ang))*px*rad;vec3 sc=texture2D(tC,tc).rgb;float sd=dep(tc),ss=coc(sd);
+      if(sd>cd)ss=clamp(ss,0.,cs*2.);float m=smoothstep(rad-.5,rad+.5,ss);col+=mix(col/tot,sc,m);tot+=1.;rad+=${MOBILE?'1.2':'.9'}/rad;ang+=2.39996;}
+    gl_FragColor=vec4(col/tot,1.);}`});
+const gradeMat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tC:{value:null},exposure:{value:1},time:{value:0},res:{value:new THREE.Vector2()},night:{value:0}},vertexShader:QV,
+  fragmentShader:`uniform sampler2D tC;uniform float exposure,time,night;uniform vec2 res;varying vec2 vUv;
+  vec3 RRT(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.4329510)+.238081;return a/b;}
+  vec3 aces(vec3 c){const mat3 I=mat3(vec3(.59719,.07600,.02840),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777));const mat3 O=mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602));c*=exposure/.6;c=I*c;c=RRT(c);c=O*c;return clamp(c,0.,1.);}
+  vec3 srgb(vec3 c){return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
+  void main(){vec2 dc=vUv-.5;float r2=dot(dc,dc);float ca=.006*r2;
+    vec3 c=vec3(texture2D(tC,vUv+dc*ca).r,texture2D(tC,vUv).g,texture2D(tC,vUv-dc*ca).b);
+    c=aces(c);float l=dot(c,vec3(.2126,.7152,.0722));
+    c=mix(c*vec3(.97,.96,1.04),c*vec3(1.03,1.,.96),smoothstep(.15,.75,l));
+    c=mix(vec3(l),c,1.06);c=srgb(c);
+    c*=1.-.32*smoothstep(.12,.62,r2*1.9);
+    float g=fract(sin(dot(vUv*res+fract(time)*91.,vec2(12.9898,78.233)))*43758.5453);c+=(g-.5)*(.025+night*.02);
+    gl_FragColor=vec4(c,1.);}`});
+const fxaaMat=new THREE.ShaderMaterial(THREE.FXAAShader);fxaaMat.depthTest=fxaaMat.depthWrite=false;
+const quad=new THREE.FullScreenQuad();
+const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),.3,.55,2.2);
+
+function resize(){
+  const w=innerWidth,h=innerHeight,nw=w<780,W=Math.round(w*PR),H=Math.round(h*PR);
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h;
+  rtScene.setSize(W,H);rtDof.setSize(W,H);rtLdr.setSize(W,H);bloom.setSize(Math.round(W/2),Math.round(H/2));
+  dofMat.uniforms.px.value.set(1/W,1/H);gradeMat.uniforms.res.value.set(W,H);fxaaMat.uniforms.resolution.value.set(1/W,1/H);
+  layout();buildCurves();
+}
+let lastCT=0,ctT=0;
+function watchCard(now){if(!narrow||now-ctT<250)return;ctT=now;const r=$('card').getBoundingClientRect().top;if(Math.abs(r-lastCT)>6){lastCT=r;LAY.cardTop=r;layout();buildCurves();}}
+addEventListener('resize',resize);resize();
+let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1});
+
+let cur=0,prev=performance.now(),lastLabel='';
+const dummy=new THREE.Object3D(),tmp=V(),fogC=new THREE.Color();
+const pre=new Set();function L2pre(k){const key=k+(chosen[PRODUCTS[k].id]||'');if(pre.has(key))return;pre.add(key);detailList(k).forEach(s=>getTex(s,()=>{}));}
+function wrap(v,size){return((v%size)+size)%size-size/2}
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-prev)/1000);prev=now;const tm=now/1000;
+  const tx=(EMBED?extP:scrollY/maxScroll())*T;cur+=(tx-cur)*(reduce?1:1-Math.pow(.002,dt));
+  watchCard(now);
+  const v=evalCam(cur);
+  camera.position.copy(v.pos);
+  if(!reduce){camera.position.x+=mx*.25;camera.position.y+=-my*.15+Math.sin(tm*.7)*.03;}
+  camera.up.copy(UP);camera.lookAt(v.tgt);if(v.roll)camera.rotateZ(v.roll);camera.fov=v.fov;
+  const W=innerWidth,H=innerHeight;camera.setViewOffset(W,H,v.vx*W,v.vy*H,W,H);
+
+  /* môi trường */
+  const tod=clamp01((cur-INTRO)/Math.max(1,N-1)),k=sampleK(tod),night=k.night;
+  skyU.top.value.copy(k.top).multiplyScalar(k.sky);skyU.hor.value.copy(k.hor).multiplyScalar(k.sky);skyU.bot.value.copy(k.bot).multiplyScalar(k.sky*.8);
+  skyU.sunCol.value.copy(k.sun);skyU.sunDir.value.copy(k.dir);skyU.sunAmt.value=k.sa;skyU.time.value=reduce?0:tm;skyU.cloud.value=k.cloud;skyU.disc.value=night;
+  sky.position.copy(camera.position);stars.position.copy(camera.position);stars.material.opacity=night;
+  fogC.copy(skyU.hor.value);scene.fog.color.copy(fogC);scene.fog.density=k.fog;
+  mtns.forEach((m,i)=>m.material.color.copy(fogC).lerp(k.mtn,[.35,.55,.75][i]));
+  hemi.color.copy(skyU.top.value);hemi.groundColor.setRGB(.05,.07,.03);hemi.intensity=.15;
+  sun.color.copy(k.sun);sun.intensity=k.si;
+  sun.target.position.copy(v.tgt);sun.position.copy(v.tgt).addScaledVector(k.dir,80);
+  ponds.forEach(p=>{const u=p.material.uniforms;u.time.value=reduce?0:tm*.4;u.sunDirection.value.copy(k.dir);u.sunColor.value.copy(k.sun);u.waterColor.value.copy(fogC).multiplyScalar(.12);p.visible=p.position.distanceTo(camera.position)<60;});
+  mists.forEach(m=>{m.material.color.copy(fogC);m.material.opacity=.11-night*.04;});
+  mFire.emissiveIntensity=.3+night*12;mChochin.emissiveIntensity=.2+night*10;
+  glowsA.material.opacity=night;glowsB.material.opacity=night;fireflies.material.opacity=night;
+  photoMats.forEach(m=>m.uniforms.dim.value=1-night*.08);EXPU.value=k.exp;
+  warm.intensity=night*3;warm.position.copy(toW(v.active,0,4.6,2.6));
+  bloom.strength=k.bloom;
+  if(Math.abs(tod-lastEnvT)>.015||!envRT){lastEnvT=tod;envSky.material=skyMat;envGround.material.color.copy(fogC).multiplyScalar(.25);
+    const prevRT=envRT;envRT=pmrem.fromScene(envScene,.03,.1,2000);scene.environment=envRT.texture;if(prevRT)prevRT.dispose();}
+  document.body.classList.toggle('night',night>.55);
+
+  /* giao diện */
+  const heroOn=cur<.3;
+  $('hero').classList.toggle('off',!heroOn);$('card').classList.toggle('on',!heroOn&&v.cardOn);$('card').classList.toggle('close',v.close);
+  $('count').style.opacity=heroOn?0:1;$('chips').style.opacity=heroOn?0:1;
+  showCard(v.active);updateDetail(v.active,v.det,v.close);
+  for(let i=Math.max(0,v.active-1);i<=Math.min(N-1,v.active+1);i++){const L=detailList(i);showImg(i,L[i===v.active?v.det:(i<v.active?L.length-1:0)]);}
+  if(!v.close&&v.active+1<N)L2pre(v.active);
+  photoMats.forEach(m=>{const u=m.uniforms;if(u.mixv.value>0)u.mixv.value=Math.max(0,u.mixv.value-dt*2.6);});
+  /* tải trước ảnh chi tiết của sản phẩm đang xem */
+  const mm=Math.round(12/Math.tan(v.fov*Math.PI/360)),fst=Math.max(1.4,8/(.6+v.ap*2)).toFixed(1),lab=`${v.label} · ${mm}mm f/${fst} · ${TOD(tod)}`;
+  if(lab!==lastLabel){$('shotl').textContent=lab;lastLabel=lab;}
+
+  /* chuyển động */
+  windU.value=reduce?0:tm;
+  const cp=camera.position;
+  for(let i=0;i<PC;i++){const d=pd[i];
+    if(!reduce){d.y-=d.v*dt;d.x+=Math.sin(tm*.6+d.sw)*d.sa*dt+.25*dt;if(d.y<0)d.y+=13;d.rx+=d.sx*dt;d.ry+=d.sy*dt;}
+    dummy.position.set(cp.x+wrap(d.x-cp.x,36),d.y,cp.z+wrap(d.z-cp.z,36));dummy.rotation.set(d.rx,d.ry,0);dummy.scale.setScalar(dummy.position.distanceTo(cp)<(v.close?5:2.5)?0:d.s);dummy.updateMatrix();falling.setMatrixAt(i,dummy.matrix);}
+  falling.instanceMatrix.needsUpdate=true;
+  if(night>.01){for(let i=0;i<FC;i++){const f=ffd[i],j=reduce?0:tm;ff[i*3]=v.tgt.x+wrap(f[0]-v.tgt.x+Math.sin(j*.5+f[3])*1.5,30);ff[i*3+1]=f[1]+Math.sin(j*.9+f[3])*.3;ff[i*3+2]=v.tgt.z+wrap(f[2]-v.tgt.z+Math.cos(j*.4+f[3])*1.5,30);}ffG.attributes.position.needsUpdate=true;}
+
+  /* render */
+  renderer.setRenderTarget(rtScene);renderer.render(scene,camera);
+  const du=dofMat.uniforms;du.tC.value=rtScene.texture;du.tD.value=rtScene.depthTexture;du.near.value=camera.near;du.far.value=camera.far;
+  du.focus.value=camera.position.distanceTo(v.tgt);du.ap.value=v.ap*(MOBILE?5:9)*(innerHeight*PR/900);
+  quad.material=dofMat;renderer.setRenderTarget(rtDof);quad.render(renderer);
+  bloom.render(renderer,null,rtDof,dt,false);
+  const gu=gradeMat.uniforms;gu.tC.value=rtDof.texture;gu.exposure.value=k.exp;gu.time.value=tm;gu.night.value=night;
+  quad.material=gradeMat;renderer.setRenderTarget(rtLdr);quad.render(renderer);
+  fxaaMat.uniforms.tDiffuse.value=rtLdr.texture;quad.material=fxaaMat;renderer.setRenderTarget(null);quad.render(renderer);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
