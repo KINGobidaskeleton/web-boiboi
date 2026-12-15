@@ -251,6 +251,14 @@ body.menu-open{overflow:hidden}
 .overlay-caps{position:absolute;left:var(--pad);top:5.6rem;max-width:23rem;color:var(--paper);z-index:3}
 .scrim{position:absolute;inset:0;z-index:2;pointer-events:none;
   background:linear-gradient(160deg,rgba(30,19,25,.72),rgba(30,19,25,.12) 46%,transparent 70%)}
+/* mục Câu chuyện: ảnh tóc màu nước nền giấy sáng → giữ trọn đỉnh đầu, chữ dùng màu mực */
+#miss .media{background:var(--paper)}
+#miss .media img{object-position:center 18%}
+#miss .scrim{background:linear-gradient(160deg,rgba(245,236,230,.85),rgba(245,236,230,.25) 42%,transparent 62%)}
+#miss .overlay-caps{color:var(--ink)}
+/* ảnh tóc dọc (1101x1326) cao hơn ảnh cành hoa vuông cũ → cắt về khung vuông như mẫu,
+   giữ phần đầu tóc, để tờ giấy nằm thấp xuống, không đè lên tiêu đề */
+#miss .leafart{aspect-ratio:1/1;object-fit:cover;object-position:center 30%;bottom:-9rem}
 .leafart{position:absolute;right:-8rem;bottom:-6rem;width:42rem;pointer-events:none;
   mix-blend-mode:multiply;opacity:.95;rotate:-4deg;
   --edge:radial-gradient(closest-side at 50% 50%,#000 60%,transparent 97%)}
@@ -277,6 +285,8 @@ body.menu-open{overflow:hidden}
 .card .art img{position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;object-position:50% 48%;
   opacity:.82;filter:invert(1)}                    /* white ink -> plum-black on paper */
+/* thẻ Chọn phong cách: ảnh đã tô sẵn mực tím + nền giấy, không đảo màu */
+#c1 .art img{filter:none;opacity:1;object-position:50% 40%}
 .card .body{padding:1.3rem 1.5rem 1.55rem}
 .card h3{margin-bottom:.72rem}
 .card.glass{background:rgba(124,78,92,.50);color:var(--paper);backdrop-filter:blur(16px) saturate(1.12);
@@ -519,7 +529,7 @@ footer>*{position:relative;z-index:1}
 <!-- ================= CÂU CHUYỆN ================= -->
 <section class="split" id="miss">
   <div class="media" data-par="0.12">
-    <img crossorigin="anonymous" src="./assets/sec-bloom.webp" alt="Cành hoa anh đào nở cận cảnh">
+    <img crossorigin="anonymous" src="./assets/sec-hair-ribbon.webp" alt="Mái tóc buộc thấp vặn xoắn, thắt nơ ruy băng xanh đậm">
     <div class="scrim"></div>
     <div class="overlay-caps caps rv">Người tóc thưa, người hói sớm, hay đơn giản là muốn đổi kiểu cho mới. Ở Tóc Mây, bạn không phải chọn đại một bộ tóc.</div>
   </div>
@@ -528,7 +538,7 @@ footer>*{position:relative;z-index:1}
       <h2 class="t50 wipe" data-wipe="miss">Ai cũng có lúc muốn mình khác đi một chút.</h2>
       <p class="src rv" data-d="2">Câu chuyện Tóc Mây</p>
     </div>
-    <img crossorigin="anonymous" class="leafart" src="./assets/art-branch.webp" alt="" aria-hidden="true" loading="lazy">
+    <img crossorigin="anonymous" class="leafart" src="./assets/art-hair-auburn.webp" alt="" aria-hidden="true" loading="lazy">
   </div>
 </section>
 
@@ -544,7 +554,7 @@ footer>*{position:relative;z-index:1}
     <div class="bigword" id="bigword">Tóc&nbsp;Mây</div>
 
     <div class="card" id="c1" style="left:var(--pad);top:50%">
-      <div class="art"><img crossorigin="anonymous" src="./assets/card-c1.webp" alt="" loading="lazy"></div>
+      <div class="art"><img crossorigin="anonymous" src="./assets/card-c1-couple.webp" alt="Phác hoạ đôi nam nữ đứng tựa lưng, tóc búi và tóc vuốt" loading="lazy"></div>
       <div class="body"><h3 class="t24">Chọn phong cách</h3>
       <p class="caps-sm">Tóc nữ hay tóc nam, dài hay ngắn — bắt đầu từ cảm giác bạn muốn có mỗi sáng.</p></div>
     </div>    <div class="card" id="c2" style="left:34.5%;top:56%">
