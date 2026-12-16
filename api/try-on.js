@@ -1,5 +1,5 @@
 // Vercel Serverless Function: ghép kiểu tóc AI qua Hugging Face ZeroGPU (Gradio).
-// Bản port của nhánh "fallback HF" trong server.ps1. Cần biến môi trường HF_TOKEN.
+// Ưu tiên AI local (qua tunnel, biến LOCAL_AI_URL), lỗi/offline thì fallback HF. Cần HF_TOKEN cho nhánh fallback.
 
 const SPACES = [
   { name: "FLUX.1-Kontext-Dev", baseUrl: "https://black-forest-labs-flux-1-kontext-dev.hf.space", kind: "flux-kontext" },
@@ -121,6 +121,30 @@ async function runSpace(space, bytes, mime, prompt, token, w, h, deadline) {
   };
 }
 
+async function runLocal(rawBody, deadline) {
+  const base = (process.env.LOCAL_AI_URL || "").trim().replace(/\/+$/, "");
+  if (!base) return null;
+  const payload = { ...rawBody };
+  if (rawBody.userImageBase64) {
+    payload.imageBase64 = rawBody.userImageBase64;
+    if (rawBody.localPrompt) payload.prompt = rawBody.localPrompt;
+  }
+  const limit = Math.min(Number(process.env.LOCAL_AI_TIMEOUT_MS) || 45_000, deadline - Date.now() - 3000);
+  const r = await fetch(`${base}/api/try-on`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "1" },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(Math.max(1000, limit)),
+  });
+  const text = await r.text();
+  let j = null; try { j = JSON.parse(text); } catch {}
+  if (r.status === 200 && j?.ok && j.imageDataUrl) return { status: 200, body: j };
+  if (r.status === 400 || r.status === 422) {
+    return { status: r.status, body: { ok: false, error: j?.detail || "Ảnh đầu vào không hợp lệ.", errorCode: j?.errorCode || "INVALID_INPUT" } };
+  }
+  throw new Error(`Local AI HTTP ${r.status}: ${text.slice(0, 150)}`);
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method === "OPTIONS") return res.status(204).end();
@@ -147,6 +171,13 @@ export default async function handler(req, res) {
   const w = roundDim(body.width), h = roundDim(body.height);
   const deadline = Date.now() + BUDGET_MS;
   const errors = [];
+
+  try {
+    const local = await runLocal(body, deadline);
+    if (local) return res.status(local.status).json(local.body);
+  } catch (e) {
+    errors.push(`Local AI: ${e?.message || e}`);
+  }
 
   for (let i = 0; i < SPACES.length; i++) {
     if (deadline - Date.now() < 5000) break;
