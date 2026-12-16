@@ -35,7 +35,9 @@ const IMAGE_CONFIG = {
     wig05: "images/menu/wig-05.jpg",
     wig06: "images/menu/wig-06.jpg",
     wig07: "images/menu/wig-07.jpg",
-    wig09: "images/menu/wig-09.jpg"
+    wig08: "images/menu/wig-08.jpg",
+    wig09: "images/menu/wig-09.jpg",
+    wig10: "images/menu/wig-10.jpg"
   },
   /* Ảnh xem trước theo tổ hợp `${gender}-${length}-${texture}` — lớp dự phòng.
      Khung xem trước ưu tiên bộ ảnh AI dùng chung trong images/design/
@@ -208,6 +210,27 @@ const PRODUCTS = [
     imageAspect: "1 / 1"
   },
   {
+    id: "wig-08",
+    name: "Bình Yên",
+    gender: "male",
+    genderLabel: "Nam",
+    labels: ["Nam"],
+    tags: ["male", "short"],
+    description: "Tóc nam ngắn layer tỉa lớp bằng tóc thật, mái thưa mỏng nhẹ, trẻ trung và gọn gàng.",
+    price: 1490000,
+    length: "Ngắn",
+    lengthId: "short",
+    texture: "Thẳng",
+    textureId: "straight",
+    material: "Tóc thật, sợi mềm mượt và tự nhiên.",
+    colors: ["black", "brownDark", "silver"],
+    cardColors: ["black", "brownDark", "silver"],
+    accessories: ["Lược gỡ rối", "Lưới đội tóc"],
+    image: IMAGE_CONFIG.menu.wig08,
+    imageCount: 4,
+    imageAspect: "1 / 1"
+  },
+  {
     id: "wig-09",
     name: "An Nhiên",
     gender: "male",
@@ -225,6 +248,27 @@ const PRODUCTS = [
     cardColors: ["black", "brownDark"],
     accessories: ["Lược gỡ rối", "Lưới đội tóc"],
     image: IMAGE_CONFIG.menu.wig09,
+    imageCount: 4,
+    imageAspect: "3 / 4"
+  },
+  {
+    id: "wig-10",
+    name: "Mây Hồng",
+    gender: "male",
+    genderLabel: "Nam",
+    labels: ["Nam"],
+    tags: ["male", "short"],
+    description: "Tóc nam ngắn uốn sóng nhẹ, phồng tự nhiên trên đỉnh, vuốt lệch trẻ trung và lịch lãm.",
+    price: 2290000,
+    length: "Ngắn",
+    lengthId: "short",
+    texture: "Xoăn nhẹ",
+    textureId: "wavy",
+    material: "Tóc thật, sợi mềm mượt và tự nhiên.",
+    colors: ["roseAsh", "plumBrown", "wine"],
+    cardColors: ["roseAsh", "plumBrown", "wine"],
+    accessories: ["Lược gỡ rối", "Lưới đội tóc"],
+    image: IMAGE_CONFIG.menu.wig10,
     imageCount: 4,
     imageAspect: "3 / 4"
   },
@@ -12581,11 +12625,11 @@ function getDesignerPhotoProduct(cfg) {
     else if (cfg.texture === "straight") productId = "wig-02";
     else productId = "wig-01";
   } else if (cfg.length === "short" && cfg.texture === "straight") {
-    productId = "wig-09";
+    productId = "wig-08";
   } else if (cfg.length === "thin") {
     productId = "wig-09";
   } else {
-    productId = "wig-09";
+    productId = cfg.texture === "curly" ? "wig-09" : ((cfg.texture === "wavy" || cfg.texture === "wave") ? "wig-10" : "wig-08");
   }
   return PRODUCTS.find((product) => product.id === productId) || null;
 }
@@ -17077,7 +17121,9 @@ const TRYON_PRODUCT_PROMPTS = {
   "wig-04": "collarbone-length layered bob, center parting with no bangs, curtain face-framing layers along the cheekbones and jawline, soft natural body, wispy ends curving gently around the neck with slightly flicked-out tips",
   "wig-05": "long straight hair falling past the shoulders to the chest, smooth straight texture with no waves or curls, thin airy see-through wispy bangs across the forehead, slim face-framing strands at the cheeks, the rest hanging naturally over the shoulders and down the back",
   "wig-07": "chin-to-neck-length bob ending at the jawline, ends flipping outward at the jaw and nape, soft natural body around the cheeks, airy see-through full bangs across the forehead, light side locks framing the cheeks",
-  "wig-09": "short men's curly perm, defined medium-tight S-curls with natural body on top, soft curly fringe on the upper forehead above the eyebrows, short tapered sides and nape"
+  "wig-08": "short men's two-block layered haircut, soft textured layers on top brushed lightly forward from a slight off-center part, thin see-through fringe skimming the eyebrows, short neatly tapered sides above the ears",
+  "wig-09": "short men's curly perm, defined medium-tight S-curls with natural body on top, soft curly fringe on the upper forehead above the eyebrows, short tapered sides and nape",
+  "wig-10": "short men's 6:4 side-parted wavy haircut swept back and up off an open forehead with no bangs, soft S-waves flowing back over the temples, short neatly tapered sides around the ears and nape"
 };
 
 const TRYON_COLOR_PROMPTS = {
