@@ -11619,8 +11619,8 @@ const LENGTHS = {
     { id: "long", name: "Dài", desc: "Quá vai, bay nhẹ", price: PRICES.length.long },
     { id: "thin", name: "Trọc / Bán trọc", desc: "Mũ tóc mỏng phủ đầu, tự nhiên", price: PRICES.length.thin }
   ],
+  /* Tóc nam trong Tự thiết kế không có độ dài Ngắn — chỉ Trung bình, Dài và Trọc / Bán trọc. */
   male: [
-    { id: "short", name: "Ngắn", desc: "Gọn gàng, sáng khuôn mặt", price: PRICES.length.short },
     { id: "medium", name: "Trung bình", desc: "Vuốt nhẹ, có độ dày vừa", price: PRICES.length.medium },
     { id: "long", name: "Dài", desc: "Chạm vai, phóng khoáng", price: PRICES.length.long },
     { id: "thin", name: "Trọc / Bán trọc", desc: "Tóc mỏng phủ đầu, nhẹ tênh", price: PRICES.length.thin }
@@ -11809,7 +11809,8 @@ function getColor() {
 
 function getLength(id = state.length) {
   const list = LENGTHS[state.gender] || [];
-  return list.find((item) => item.id === id) || null;
+  /* Sản phẩm nam ngắn có sẵn (ngoài Tự thiết kế) vẫn tra được tên độ dài qua danh sách nữ. */
+  return list.find((item) => item.id === id) || (LENGTHS.female || []).find((item) => item.id === id) || null;
 }
 
 function getTexture(id = state.texture) {
@@ -12424,7 +12425,7 @@ function buildHairMarkup(cfg, accessories = []) {
   const color = COLORS.find((item) => item.id === cfg.color) || COLORS[2];
   const palette = hairPalette(color.hex);
   const genderName = GENDERS[cfg.gender]?.name || "Nữ";
-  const lengthName = (LENGTHS[cfg.gender] || []).find((item) => item.id === cfg.length)?.name || "";
+  const lengthName = ((LENGTHS[cfg.gender] || []).find((item) => item.id === cfg.length) || (LENGTHS.female || []).find((item) => item.id === cfg.length))?.name || "";
   const textureName = TEXTURES.find((item) => item.id === cfg.texture)?.name || "";
   const label = `Minh hoạ tóc ${genderName.toLowerCase()}, ${lengthName.toLowerCase()}, ${textureName.toLowerCase()}, màu ${color.name.toLowerCase()}`;
 
@@ -12696,7 +12697,7 @@ function paintPhotoPreview(canvas, photoKey, photoPath, cfg, accessories = []) {
   if (current && current.dataset.structure === structureKey) return;
 
   const genderName = GENDERS[cfg.gender]?.name || "";
-  const lengthName = (LENGTHS[cfg.gender] || []).find((item) => item.id === cfg.length)?.name || "";
+  const lengthName = ((LENGTHS[cfg.gender] || []).find((item) => item.id === cfg.length) || (LENGTHS.female || []).find((item) => item.id === cfg.length))?.name || "";
   const textureName = TEXTURES.find((item) => item.id === cfg.texture)?.name || "";
   const fitting = `${genderName} · ${lengthName} · ${textureName}`;
   const color = COLORS.find((item) => item.id === cfg.color) || COLORS[2];
