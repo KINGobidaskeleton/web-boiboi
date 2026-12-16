@@ -1,8 +1,10 @@
 import { getKnowledge } from "../_lib/knowledge.js";
+import { chatConfig } from "../_lib/chatconfig.js";
 
 export default function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  const hasToken = Boolean((process.env.HF_TOKEN || "").trim());
+  const cfg = chatConfig();
+  const hasToken = Boolean(cfg.token);
   let knowledgeLoaded = false;
   try { getKnowledge(); knowledgeLoaded = true; } catch {}
   // Giữ tên trường cũ (ollama*) để giao diện chat dùng được nguyên vẹn.
@@ -11,7 +13,7 @@ export default function handler(req, res) {
     ollamaRunning: hasToken,
     modelInstalled: hasToken,
     modelLoaded: hasToken,
-    model: (process.env.CHAT_MODEL || "google/gemma-3-27b-it"),
+    model: cfg.models[0],
     knowledgeLoaded,
   });
 }

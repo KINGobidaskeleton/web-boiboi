@@ -1,16 +1,10 @@
 // Chat AI tư vấn Tóc Mây trên Vercel: gọi LLM qua Hugging Face Inference Providers (dùng chung HF_TOKEN).
 import { getKnowledge, resolveEnrichments } from "./_lib/knowledge.js";
+import { chatConfig } from "./_lib/chatconfig.js";
 import { parseBody, clientIp, rateLimit } from "./_lib/util.js";
 
-const DEFAULT_MODELS = ["google/gemma-3-27b-it", "meta-llama/Llama-3.3-70B-Instruct"];
-
-function models() {
-  const m = (process.env.CHAT_MODEL || "").trim();
-  return m ? [m, ...DEFAULT_MODELS.filter((x) => x !== m)] : DEFAULT_MODELS;
-}
-
-async function ask(model, messages, token, signal) {
-  const r = await fetch("https://router.huggingface.co/v1/chat/completions", {
+async function ask(url, model, messages, token, signal) {
+  const r = await fetch(url, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: 400, stream: false }),
@@ -56,7 +50,8 @@ export default async function handler(req, res) {
   }
   clean = clean.slice(-10);
 
-  const token = (process.env.HF_TOKEN || "").trim();
+  const cfg = chatConfig();
+  const token = cfg.token;
   if (!token) {
     return res.status(502).json({ ok: false, fallback: true, error: "Trợ lý AI chưa được cấu hình." });
   }
@@ -74,9 +69,9 @@ export default async function handler(req, res) {
 
   const signal = AbortSignal.timeout(24_000);
   const errors = [];
-  for (const model of models()) {
+  for (const model of cfg.models) {
     try {
-      const reply = await ask(model, messages, token, signal);
+      const reply = await ask(cfg.url, model, messages, token, signal);
       if (!reply) throw new Error("rỗng");
       const { productIds, actions } = resolveEnrichments(reply, kb);
       return res.status(200).json({ ok: true, reply, productIds, actions, fallback: false });
