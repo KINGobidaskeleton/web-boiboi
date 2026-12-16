@@ -2560,6 +2560,45 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
   backdrop-filter: blur(10px);
   border-radius: 18px;
 }
+/* Màn hình hẹp: thu gọn để không che ảnh lựa chọn; chữ gợi ý gói trong một dòng. */
+@media (max-width: 900px) {
+  /* Chỉ còn hai nút nổi sát đáy, không có tấm nền → không che ảnh/lựa chọn phía sau.
+     Hai bên chừa chỗ cho nút nhạc (trái) và nút chat (phải). */
+  .step-actions {
+    flex-wrap: nowrap;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    margin-top: 22px;
+    margin-inline: 72px;
+    padding: 0;
+    gap: 10px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    pointer-events: none;                  /* vùng trống giữa hai nút không chặn thao tác */
+  }
+  .step-actions .btn {
+    pointer-events: auto;
+    flex: 1 1 auto;
+    padding-block: 12px;
+    box-shadow: 0 8px 22px rgba(36, 46, 56, 0.22);
+  }
+  .step-actions .btn--ghost {
+    flex: 0 0 auto;
+    background: var(--bg, #f5f0ec);
+  }
+  /* Dòng gợi ý chỉ còn cho trình đọc màn hình, không hiện trên khung nổi */
+  .step-actions .action-note {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
 .action-note {
   flex: 1;
   color: var(--muted-2);
@@ -13321,8 +13360,12 @@ function updateControls() {
 
   if (next) next.disabled = !complete || isSubmittingOrder;
 
+  /* Bước 1 là bước đầu: không có bước trước để quay lại (trước đây nút này đưa người dùng ra trang chủ). */
+  const back = $(".js-back", activeStep);
+  if (back) back.style.display = state.step === 1 ? "none" : "";
+
   const hints = {
-    1: state.gender ? "Bạn có thể quay lại đổi phong cách bất cứ lúc nào." : "Chọn Nam hoặc Nữ để bắt đầu.",
+    1: state.gender ? "Bạn có thể đổi phong cách bất cứ lúc nào." : "Chọn Nam hoặc Nữ để bắt đầu.",
     2: state.length ? "Độ dài đã được ghi nhận." : "Chọn một độ dài bạn thấy thoải mái.",
     3: state.texture ? "Kiểu tóc đã được ghi nhận." : "Chọn một kiểu tóc.",
     4: state.color ? "Màu tóc đã được ghi nhận." : "Chọn một màu tóc.",
