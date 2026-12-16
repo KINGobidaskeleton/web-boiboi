@@ -1,0 +1,9 @@
+canh1-lua-hong.mp4|0|4|6|setpts=1.5*PTS|eq=saturation=0.9:contrast=1.03,vignette=angle=PI/5
+stock/tay-vuot-toc.mp4|1|5|5|null|colortemperature=temperature=5600,hue=s=0.6,eq=saturation=0.68:contrast=1.06:brightness=-0.015:gamma=0.97,colorbalance=rs=0.05:gs=-0.01:bs=0.04:rm=0.03:gm=-0.015:bm=0.02:rh=0.015:bh=0.01,vignette=angle=PI/5
+work/toc-moc.mp4|0|5|5|null|eq=saturation=0.75:contrast=1.04:gamma=0.98,colorbalance=rs=0.04:bs=0.03:rm=0.02:bm=0.015,vignette=angle=PI/6
+work/manocanh.mp4|0|5|5|null|eq=saturation=0.75:contrast=1.04:gamma=0.98,colorbalance=rs=0.04:bs=0.03:rm=0.02:bm=0.015,vignette=angle=PI/6
+part1-raw.mp4|4|6|6|null|eq=saturation=0.68:contrast=1.06:brightness=-0.015:gamma=0.97,colorbalance=rs=0.05:gs=-0.01:bs=0.04:rm=0.03:gm=-0.015:bm=0.02:rh=0.015:bh=0.01,vignette=angle=PI/5
+stock/lung-nen-hong.mp4|11|5|5|null|eq=saturation=0.68:contrast=1.06:brightness=-0.015:gamma=0.97,colorbalance=rs=0.05:gs=-0.01:bs=0.04:rm=0.03:gm=-0.015:bm=0.02:rh=0.015:bh=0.01,vignette=angle=PI/5
+work/trao-qua.mp4|0|5|5|null|eq=saturation=0.75:contrast=1.04:gamma=0.98,colorbalance=rs=0.04:bs=0.03:rm=0.02:bm=0.015,vignette=angle=PI/6
+stock/nam-tay.mp4|0|5|5|null|hue=s=0.55,eq=saturation=0.68:contrast=1.06:brightness=-0.015:gamma=0.97,colorbalance=rs=0.05:gs=-0.01:bs=0.04:rm=0.03:gm=-0.015:bm=0.02:rh=0.015:bh=0.01,vignette=angle=PI/5
+stock/lua-a.mp4|0|6|6|null|eq=saturation=0.8:contrast=1.02,vignette=angle=PI/5
