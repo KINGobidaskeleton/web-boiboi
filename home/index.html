@@ -215,10 +215,10 @@ body.menu-open{overflow:hidden}
 .hero{position:relative;z-index:2}
 .hero-stage{position:relative;height:100svh;min-height:38rem}
 .hero-copy{position:absolute;inset:0;padding:0 var(--pad);pointer-events:none}
-.hero h1{position:absolute;left:var(--pad);top:14.5%;pointer-events:auto}
+.hero h1{position:absolute;left:var(--pad);top:max(14.5%,calc(var(--parent-top,0px) + 1.8rem));pointer-events:auto}
 .hero .h2wrap{position:absolute;right:var(--pad);bottom:22%;width:34rem;max-width:44vw;pointer-events:auto}
 .hero .h2wrap h2{margin-bottom:1.9rem}
-.hero .hero-desc{max-width:20rem;color:var(--paper);margin-bottom:1.5rem}
+.hero .hero-desc{max-width:20rem;color:var(--paper);margin-bottom:1.5rem;text-shadow:0 1px 12px rgba(30,19,25,.55)}
 .hero-fade{position:absolute;left:0;right:0;bottom:0;height:9rem;pointer-events:none;
   background:linear-gradient(rgba(30,19,25,0),rgba(30,19,25,.30))}
 .logos{
@@ -239,6 +239,9 @@ body.menu-open{overflow:hidden}
 @keyframes cue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}
   55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 .cue span{font-size:max(11px,.82rem);text-transform:uppercase;letter-spacing:.16em}
+/* "Cuộn xuống" bấm được: đưa thẳng tới mục kế tiếp */
+button.cue{background:none;border:0;font:inherit;padding:.6rem 1rem;cursor:pointer;transition:opacity .35s var(--ease)}
+button.cue:hover,button.cue:focus-visible{opacity:.95}
 
 /* ============================ split sections ============================ */
 .split{position:relative;z-index:2;background:var(--paper);display:grid;grid-template-columns:1fr 1fr;min-height:100svh}
@@ -384,6 +387,13 @@ footer>*{position:relative;z-index:1}
 .fcol a{display:block;font-size:max(11px,.94rem);text-transform:uppercase;letter-spacing:.03em;margin-bottom:.42rem;
   transition:opacity .3s}
 .fcol a:hover{opacity:.6}
+.fcol .ftext{display:block;font-size:max(11px,.94rem);text-transform:uppercase;letter-spacing:.03em;margin-bottom:.42rem;color:rgba(63,44,51,.78)}
+/* chừa chỗ cho nút nhạc (trái) và nút chat (phải) của trang cha, để không đè lên dòng cuối */
+footer{padding-bottom:max(5.6rem,calc(4.4rem + env(safe-area-inset-bottom)))}
+/* màn cảm ứng: liên kết ở chân trang đủ cao để chạm trúng */
+@media (pointer:coarse){
+  .fcol a,.fcol .ftext{padding:.38rem 0;margin-bottom:.1rem}
+}
 .fmark{display:block;width:5.6rem;margin:0 auto 1.5rem;color:var(--ink)}
 .fbot{display:flex;justify-content:space-between;align-items:center;font-size:max(11px,.9rem);text-transform:uppercase;
   letter-spacing:.03em;color:rgba(138,95,108,.9);gap:2rem;flex-wrap:wrap}
@@ -411,7 +421,7 @@ footer>*{position:relative;z-index:1}
 @media (max-width:900px){
   html{font-size:clamp(12.5px,3.4vw,15px)}
   .t100{font-size:3.5rem}.t60{font-size:2.5rem}.t50{font-size:2.4rem}.t36{font-size:1.7rem}
-  .hero h1{top:11%}
+  .hero h1{top:max(11%,calc(var(--parent-top,0px) + 1.4rem))}
   .hero .h2wrap{left:var(--pad);right:auto;bottom:16%;width:auto;max-width:80vw}
   .split{grid-template-columns:1fr;min-height:0}
   .split .media{height:58svh}
@@ -463,6 +473,9 @@ footer>*{position:relative;z-index:1}
 #tryonPhoto{aspect-ratio:4/5}
 #tryonPhoto img{object-fit:cover;object-position:center 28%;mix-blend-mode:normal}
 .capsule .bigword{font-weight:500}
+/* Người dùng bàn phím: thấy rõ mình đang đứng ở đâu */
+a:focus-visible,button:focus-visible{outline:2px solid var(--blush);outline-offset:3px;border-radius:2px}
+.on-dark a:focus-visible,.btn-light:focus-visible{outline-color:var(--paper)}
 /* Con trỏ giống trang Tóc Mây */
 @media (hover:hover) and (pointer:fine){
   html,body,body *{cursor:url("../images/cursor/cursor-default.png") 1 1,auto!important;
@@ -515,7 +528,7 @@ footer>*{position:relative;z-index:1}
         <a class="btn btn-light rv" data-d="3" href="/#/menu-toc" data-route="menu" target="_top"><span class="dot"></span><span class="lbl">Xem bộ sưu tập</span><span class="dot"></span></a>
       </div>
     </div>
-    <div class="cue"><span>Cuộn xuống</span><div class="bar"></div></div>
+    <button class="cue" type="button" data-next="#miss" aria-label="Cuộn xuống mục tiếp theo"><span>Cuộn xuống</span><div class="bar"></div></button>
     <div class="hero-fade"></div>
   </div>
   <div class="logos" aria-label="Điều Tóc Mây cam kết">
@@ -706,7 +719,7 @@ footer>*{position:relative;z-index:1}
     <div class="fcol"><h4>Khám phá</h4><a href="/#/menu-toc" data-route="menu" target="_top">Menu tóc</a><a href="/#/tu-thiet-ke" data-route="design" target="_top">Tự thiết kế</a><a href="/#/thu-toc-ai" data-route="tryon" target="_top">Thử tóc AI</a><a href="/#/thong-tin" data-route="info" target="_top">Mây đồng hành</a></div>
     <div class="fcol"><h4>Bộ sưu tập</h4><a href="/#/menu-toc" data-route="menu" data-filter="female" target="_top">Tóc nữ</a><a href="/#/menu-toc" data-route="menu" data-filter="male" target="_top">Tóc nam</a><a href="/#/menu-toc" data-route="menu" data-filter="short" target="_top">Tóc ngắn</a><a href="/#/menu-toc" data-route="menu" data-filter="long" target="_top">Tóc dài</a></div>
     <div class="fcol"><h4>Chăm sóc</h4><a href="/#/menu-toc" data-route="menu" data-filter="care" target="_top">Gội Dịu</a><a href="/#/menu-toc" data-route="menu" data-filter="care" target="_top">Mây Mượt</a><a href="/#/menu-toc" data-route="menu" data-filter="care" target="_top">Chải Êm</a></div>
-    <div class="fcol"><h4>Liên hệ</h4><a href="tel:0900000000" target="_top">0900 000 000</a><a href="#cta">Thứ 2 – Thứ 7 · 9:00 – 18:00</a></div>
+    <div class="fcol"><h4>Liên hệ</h4><a href="tel:0900000000" target="_top">0900 000 000</a><span class="ftext">Thứ 2 – Thứ 7 · 9:00 – 18:00</span></div>
     <div class="fcol fcol--policy"><h4>Chính sách</h4><a href="/#/menu-toc" data-route="menu" target="_top">Tìm kiếm</a><a href="/#/ve-tui-minh" data-route="about" target="_top">Giới thiệu</a><a href="/#/chinh-sach/gia" target="_top">Chính sách về giá</a><a href="/#/chinh-sach/bao-mat" target="_top">Chính sách bảo mật</a><a href="/#/chinh-sach/doi-tra" target="_top">Chính sách đổi trả &amp; hoàn tiền</a><a href="/#/chinh-sach/giao-hang" target="_top">Chính sách giao hàng</a><a href="/#/chinh-sach/thanh-toan" target="_top">Chính sách thanh toán</a><a href="/#/chinh-sach/dieu-kien" target="_top">Các điều kiện và hạn chế</a><a href="/#/chinh-sach/khieu-nai" target="_top">Phương thức giải quyết khiếu nại</a><a href="/#/chinh-sach/quyen-nghia-vu" target="_top">Quyền và nghĩa vụ của các bên</a><a href="/#/thong-tin" data-route="info" target="_top">Liên hệ</a></div>
     <div class="fcol" style="text-align:right">
       <h4 style="text-align:right">Có mẫu mới,<br>tụi mình báo bạn trước:</h4>
@@ -2318,7 +2331,11 @@ let SY=0,intro=0,T0=performance.now();
 const lenis=new Lenis({duration:1.05,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t)),smoothWheel:true,touchMultiplier:1.6});
 lenis.on('scroll',({scroll})=>{SY=scroll});
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',ev=>{
-  const t=document.querySelector(a.getAttribute('href'));if(!t)return;ev.preventDefault();lenis.scrollTo(t,{offset:-10})}));
+  const href=a.getAttribute('href');
+  if(!href||href==='#'){ev.preventDefault();return}  /* liên kết chưa có đích: đừng nhảy về đầu trang */
+  const t=document.querySelector(href);if(!t)return;ev.preventDefault();
+  if(window.__homeJumpTo&&window.__homeJumpTo(t))return;
+  lenis.scrollTo(t,{offset:-10})}));
 
 function resize(){
   VW=innerWidth;VH=innerHeight;
@@ -2707,7 +2724,8 @@ function frame(now){
   acc+=dt;frames++;
   if(acc>1.2){
     const fps=frames/acc;acc=0;frames=0;
-    if(fps<44&&DPR>1){slow++;if(slow>1){DPR=Math.max(1,DPR-.25);renderer.setPixelRatio(DPR);slow=0}}
+    if(window.__stepLowRes){slow=0}
+    else if(fps<44&&DPR>1){slow++;if(slow>1){DPR=Math.max(1,DPR-.25);renderer.setPixelRatio(DPR);slow=0}}
     else if(fps>57)slow=0;
   }
 }
@@ -2958,18 +2976,296 @@ const weaveFX=(function(){
 /* ---------- Tóc Mây: nối với trang cha ---------- */
 (function(){
   const embedded=window.parent&&window.parent!==window;
+  if(embedded){
+    const fallbackTop=innerWidth<=720?110:innerWidth<=900?122:136;
+    document.documentElement.style.setProperty('--parent-top',fallbackTop+'px');
+  }
+  let lastSentY=-1;
+  function emitScroll(y){
+    if(!embedded)return;
+    const nextY=Math.max(0,Number(y)||0);
+    if(Math.abs(nextY-lastSentY)<0.5&&(nextY!==0||lastSentY===0))return;
+    lastSentY=nextY;
+    try{window.parent.postMessage({type:'tocmay:home-scroll',y:Number(nextY.toFixed(1))},location.origin)}catch{}
+  }
+  if(embedded){
+    lenis.on('scroll',({scroll})=>emitScroll(scroll));
+    addEventListener('scroll',()=>emitScroll(SY||scrollY||0),{passive:true});
+    try{window.parent.postMessage({type:'tocmay:home-ready'},location.origin)}catch{}
+  }
   addEventListener('message',e=>{
-    if(e.origin!==location.origin||!e.data||e.data.type!=='tocmay:home-visible')return;
+    if(e.origin!==location.origin||!e.data)return;
+    if(e.data.type==='tocmay:home-inset'&&typeof e.data.top==='number'){
+      document.documentElement.style.setProperty('--parent-top',Math.max(0,Math.round(e.data.top))+'px');
+      return;
+    }
+    if(e.data.type!=='tocmay:home-visible')return;
     const v=!!e.data.visible;
-    if(v&&homePaused){homePaused=false;last=performance.now();lenis.start();resize();requestAnimationFrame(frame)}
+    if(v&&homePaused){homePaused=false;last=performance.now();lenis.start();resize();requestAnimationFrame(frame);emitScroll(SY)}
     else if(!v&&!homePaused){homePaused=true;lenis.stop()}
   });
+  function homeScroll(target,opts){
+    if(window.__homeFreeScroll)window.__homeFreeScroll(target,opts);
+    else lenis.scrollTo(target,opts);
+  }
+  /* trang cha: bấm "Trang chủ"/logo khi đang ở trang chủ → về đầu trang */
+  addEventListener('message',e=>{
+    if(e.origin===location.origin&&e.data&&e.data.type==='tocmay:home-top')homeScroll(0,{duration:REDUCED?.001:1.4});
+  });
   document.addEventListener('click',ev=>{
+    const cue=ev.target.closest('.cue[data-next]');
+    if(cue){
+      const t=document.querySelector(cue.dataset.next);
+      if(t)homeScroll(t,{offset:0,duration:REDUCED?.001:1.1});
+      return;
+    }
     const a=ev.target.closest('a[data-route],a[data-action]');
     if(!a||!embedded)return;
     ev.preventDefault();
+    /* đang ở trang chủ mà bấm "Giới thiệu": đưa về đầu trang thay vì đứng yên */
+    if(a.dataset.route==='about'&&!a.dataset.action){homeScroll(0,{duration:REDUCED?.001:1.4});return}
     window.parent.postMessage({type:'tocmay:navigate',route:a.dataset.route||'',filter:a.dataset.filter||'',action:a.dataset.action||''},location.origin);
   });
+})();
+
+/* ---------- từ #capsule tới mục cuối trong cảnh nước: mỗi lần cuộn tới một mục ---------- */
+(function(){
+  const CAP_STOPS=[0,.10,.27,.62,.83];
+  const WHEEL_GAP=120, STEP_MIN=50;
+  let zoneTop=Infinity, zoneEnd=Infinity, stops=[];
+  let mode='free', index=0, animating=false, lastWheelAt=-1e9;
+  let lastWinY=window.scrollY, touchY=0, touchActive=false, touchSkipEnd=false;
+  let suppressAutoSnap=false, suppressTimer=0, doneAt=0, builtAt=0, lowTimer=0, animTimer=0, lastAbs=0, gestureAcc=0, handled=false;
+
+  function buildStops(){
+    if(!capSec)return;
+    const vh=window.innerHeight||VH;
+    zoneTop=capSec.getBoundingClientRect().top+window.scrollY;
+    const dist=Math.max(0,capSec.offsetHeight-vh);
+    const max=Math.max(0,document.documentElement.scrollHeight-vh);
+    stops=CAP_STOPS.map(f=>Math.max(0,Math.min(max,zoneTop+dist*f)));
+    zoneEnd=stops[stops.length-1];
+  }
+
+  /* giảm độ phân giải canvas trong lúc trượt để giữ 60fps, trả lại sau khi dừng */
+  let boosted=false;
+  function perfBoost(on){
+    clearTimeout(lowTimer);
+    if(on&&!boosted){boosted=true;window.__stepLowRes=true;renderer.setPixelRatio(Math.min(DPR,1.15))}
+    else if(!on&&boosted){lowTimer=setTimeout(()=>{boosted=false;window.__stepLowRes=false;renderer.setPixelRatio(DPR)},180)}
+  }
+
+  /* phòng khi onComplete không được gọi (bị ngắt) thì cờ animating kẹt và mọi cú lăn bị nuốt */
+  function watchdog(sec){
+    clearTimeout(animTimer);
+    animTimer=setTimeout(()=>{if(animating){animating=false;doneAt=performance.now();perfBoost(false)}},sec*1000+350);
+  }
+
+  function stepDuration(from,to){
+    if(REDUCED)return .001;
+    return Math.max(.8,Math.min(1.2,.72+Math.abs(to-from)/1600));
+  }
+
+  /* người dùng đang kéo thanh cuộn bằng chuột: để họ kéo tự do, không bám từng mục */
+  let barDrag=false;
+  addEventListener('pointerdown',ev=>{
+    if(ev.pointerType==='mouse'&&ev.clientX>=document.documentElement.clientWidth){barDrag=true;mode='free'}
+  },{capture:true,passive:true});
+  addEventListener('pointerup',()=>{barDrag=false},{capture:true,passive:true});
+  addEventListener('blur',()=>{barDrag=false});
+
+  function stepTo(i){
+    if(i<0||i>=stops.length)return false;
+    const from=typeof lenis.animatedScroll==='number'?lenis.animatedScroll:window.scrollY;
+    const target=stops[i];
+    index=i;
+    if(Math.abs(target-from)<1)return true;
+    animating=true;perfBoost(true);watchdog(stepDuration(from,target));
+    lenis.scrollTo(target,{
+      duration:stepDuration(from,target),
+      easing:REDUCED?t=>t:t=>-(Math.cos(Math.PI*t)-1)/2,
+      lock:true,
+      force:true,
+      onComplete:()=>{animating=false;doneAt=performance.now();perfBoost(false)}
+    });
+    return true;
+  }
+
+  /* từ mục cuối: trượt luôn sang mục kế tiếp ("Chọn theo cảm giác"), rồi cuộn tự do */
+  function exitDown(){
+    const vh=window.innerHeight||VH;
+    const max=Math.max(0,document.documentElement.scrollHeight-vh);
+    const target=Math.min(max,zoneTop+capSec.offsetHeight); /* đỉnh mục kế tiếp */
+    mode='free';
+    const from=typeof lenis.animatedScroll==='number'?lenis.animatedScroll:window.scrollY;
+    if(Math.abs(target-from)<2)return;
+    animating=true;perfBoost(true);watchdog(stepDuration(from,target));
+    lenis.scrollTo(target,{duration:stepDuration(from,target),easing:REDUCED?t=>t:t=>-(Math.cos(Math.PI*t)-1)/2,lock:true,force:true,onComplete:()=>{animating=false;doneAt=performance.now();perfBoost(false)}});
+  }
+
+  function onWheel(ev){
+    if(ev.ctrlKey||ev.defaultPrevented)return;
+    const m=ev.deltaMode===1?16:ev.deltaMode===2?(window.innerHeight||VH):1;
+    const dy=ev.deltaY*m;
+    if(!dy||Math.abs(ev.deltaY)<Math.abs(ev.deltaX))return;
+    const now=performance.now();
+    if(!animating&&(!stops.length||now-builtAt>300)){buildStops();builtAt=now}
+    if(!stops.length)return;
+    const cur=Math.max(window.scrollY,typeof lenis.animatedScroll==='number'?lenis.animatedScroll:0);
+    const tgt=typeof lenis.targetScroll==='number'?lenis.targetScroll:cur;
+
+    if(mode==='free'){
+      if(dy>0){
+        if(cur>=zoneEnd-1)return;                 /* đã ở dưới mục cuối: cuộn tự do bình thường */
+        if(cur<zoneTop-1&&zoneTop-cur>(window.innerHeight||VH)*.9)return; /* còn xa #capsule: cuộn tự do; tới gần thì tự trượt vào đầu mục */
+        ev.preventDefault();ev.stopImmediatePropagation();
+        lastWheelAt=now;mode='stepped';handled=true;gestureAcc=0;
+        if(cur<=zoneTop+4){stepTo(1);return}  /* vào mục từ trên: trượt thẳng tới khung đã hiện đủ nội dung */
+        const near=stops.findIndex(s=>Math.abs(s-cur)<20);
+        if(near>=0){if(near+1<stops.length)stepTo(near+1);else index=near;return}
+        const next=stops.findIndex(s=>s>cur+1);
+        if(next>=0)stepTo(next);else index=stops.length-1;
+        return;
+      }
+      if(cur<=zoneTop+1)return;                   /* phía trên vùng bám: cuộn tự do */
+      const capEnd=zoneTop+capSec.offsetHeight;
+      if(cur>capEnd+40)return;                    /* đang ở sâu trong mục kế tiếp: cuộn tự do */
+      if(!animating&&cur>zoneEnd+1){              /* vừa chạm đỉnh mục kế tiếp, cuộn ngược: về thẳng khung cuối của phần thiết kế */
+        ev.preventDefault();ev.stopImmediatePropagation();
+        lastWheelAt=now;mode='stepped';handled=true;gestureAcc=0;stepTo(stops.length-1);return;
+      }
+      if(animating){ev.preventDefault();ev.stopImmediatePropagation();return}
+      ev.preventDefault();ev.stopImmediatePropagation();
+      lastWheelAt=now;mode='stepped';handled=true;gestureAcc=0;
+      if(cur>=zoneEnd-1){stepTo(stops.length-1);return}
+      const near=stops.findIndex(s=>Math.abs(s-cur)<20);
+      if(near>=0){stepTo(near-1);return}
+      let prev=0;
+      for(let k=stops.length-1;k>=0;k--)if(stops[k]<=cur+4){prev=k;break}
+      stepTo(prev);
+      return;
+    }
+
+    /* Trong vùng bám: mỗi cử chỉ là một bước; tới mục cuối đi tiếp xuống là nhả về cuộn tự do. */
+    const ady=Math.abs(dy);
+    const gap=now-lastWheelAt;
+    /* một cử chỉ = chuỗi nhịp lăn liền nhau; mỗi cử chỉ chỉ đi một bước, và phải đủ lực (tránh chạm nhẹ) */
+    if(gap>WHEEL_GAP||(!animating&&now-doneAt>600&&ady>lastAbs*2+12)){gestureAcc=0;handled=false}
+    gestureAcc+=ady;lastAbs=ady;lastWheelAt=now;
+    ev.preventDefault();ev.stopImmediatePropagation();
+    if(animating||handled)return;
+    const dir=dy>0?1:-1;
+    if(dir>0&&index>=stops.length-1){
+      if(gestureAcc<STEP_MIN)return;
+      handled=true;exitDown();return;
+    }
+    if(dir<0&&index<=0){
+      if(gestureAcc<STEP_MIN)return;
+      handled=true;mode='free';return;
+    }
+    if(gestureAcc<STEP_MIN)return;
+    handled=true;
+    stepTo(index+dir);
+  }
+
+  function onTouchStart(ev){
+    if(ev.touches.length!==1)return;
+    touchActive=true;touchY=ev.touches[0].clientY;touchSkipEnd=false;
+  }
+  function onTouchMove(ev){
+    if(mode!=='stepped'||!touchActive||ev.touches.length!==1)return;
+    ev.preventDefault();
+  }
+  function onTouchEnd(ev){
+    if(!touchActive)return;
+    touchActive=false;
+    if(mode!=='stepped'||animating||touchSkipEnd)return;
+    const y=ev.changedTouches&&ev.changedTouches[0]?ev.changedTouches[0].clientY:touchY;
+    const dy=touchY-y;
+    if(Math.abs(dy)<34)return;
+    const dir=dy>0?1:-1;
+    if(dir>0&&index>=stops.length-1){exitDown();return}
+    if(dir<0&&index<=0){mode='free';return}
+    const next=index+dir;
+    if(next>=0&&next<stops.length)stepTo(next);
+  }
+
+  addEventListener('wheel',onWheel,{passive:false,capture:true});
+  addEventListener('touchstart',onTouchStart,{passive:true});
+  addEventListener('touchmove',onTouchMove,{passive:false});
+  addEventListener('touchend',onTouchEnd,{passive:true});
+  addEventListener('touchcancel',()=>{touchActive=false},{passive:true});
+  addEventListener('resize',buildStops,{passive:true});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(buildStops);
+  addEventListener('scroll',()=>{
+    const y=window.scrollY;
+    if(mode==='free'&&!animating&&!suppressAutoSnap&&!barDrag&&stops.length){
+      if(y>lastWinY+.5&&y>=zoneTop-1&&y<=zoneEnd-1){
+        mode='stepped';touchSkipEnd=touchActive;
+        const near=stops.findIndex(s=>Math.abs(s-y)<24);
+        const i=near>=0?near:stops.findIndex(s=>s>=y-2);
+        if(i>=0)stepTo(i);
+      }else if(y<lastWinY-.5&&y>=zoneTop-1&&y<=zoneEnd+1){
+        mode='stepped';touchSkipEnd=touchActive;
+        stepTo(stops.length-1);
+      }
+    }
+    lastWinY=y;
+  },{passive:true});
+
+  addEventListener('keydown',ev=>{
+    if(mode!=='stepped'||ev.defaultPrevented||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+    const t=ev.target;
+    if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+    if(ev.key==='Home'||ev.key==='End'){
+      ev.preventDefault();
+      if(animating)return;
+      const i=ev.key==='Home'?0:stops.length-1;
+      if(i<0)return;
+      stepTo(i);
+      return;
+    }
+    let dir=0;
+    if(ev.key==='ArrowDown'||ev.key==='PageDown'||(ev.key===' '&&!ev.shiftKey))dir=1;
+    else if(ev.key==='ArrowUp'||ev.key==='PageUp'||(ev.key===' '&&ev.shiftKey))dir=-1;
+    if(!dir)return;
+    if(animating){ev.preventDefault();return}
+    if(dir>0&&index>=stops.length-1){ev.preventDefault();exitDown();return}
+    if(dir<0&&index<=0){mode='free';return}
+    ev.preventDefault();
+    const next=index+dir;
+    if(next>=0&&next<stops.length)stepTo(next);
+  });
+
+  /* cuộn bằng mã (về đầu trang, "Cuộn xuống"...): đi thẳng qua phần thiết kế, không bị giữ lại từng mục */
+  window.__homeFreeScroll=function(target,opts){
+    mode='free';
+    suppressAutoSnap=true;
+    clearTimeout(suppressTimer);
+    const dur=opts&&typeof opts.duration==='number'?opts.duration:1.2;
+    suppressTimer=setTimeout(()=>{suppressAutoSnap=false;lastWinY=window.scrollY},dur*1000+450);
+    lenis.scrollTo(target,Object.assign({force:true},opts||{}));
+  };
+
+  window.__homeJumpTo=function(el){
+    buildStops();
+    if(!stops.length||!el)return false;
+    const y=el.getBoundingClientRect().top+window.scrollY;
+    if(y<zoneTop-1||y>zoneEnd+1){
+      mode='free';
+      suppressAutoSnap=true;
+      clearTimeout(suppressTimer);
+      suppressTimer=setTimeout(()=>{suppressAutoSnap=false},1400);
+      return false;
+    }
+    let best=0,bd=Infinity;
+    for(let i=0;i<stops.length;i++){const d=Math.abs(stops[i]-y);if(d<bd){bd=d;best=i}}
+    if(bd>Math.max(260,(window.innerHeight||VH)*.45))return false;
+    mode='stepped';
+    return stepTo(best);
+  };
+
+  buildStops();
 })();
 
 /* ---------- boot ---------- */

@@ -3467,6 +3467,18 @@ body.dialog-open { overflow: hidden; }
   justify-content: flex-end;
 }
 .main-nav::-webkit-scrollbar { display: none; }
+.main-nav.has-more-right {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+}
+.main-nav.has-more-left {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 34px);
+  mask-image: linear-gradient(90deg, transparent, #000 34px);
+}
+.main-nav.has-more-left.has-more-right {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 34px, #000 calc(100% - 34px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 34px, #000 calc(100% - 34px), transparent);
+}
 .nav-list {
   position: relative;
   display: flex;
@@ -17210,6 +17222,31 @@ function initEvents() {
 
   window.addEventListener("resize", () => updateNavIndicator(currentRoute));
   window.addEventListener("load", () => updateNavIndicator(currentRoute));
+
+  /* Menu trên điện thoại cuộn ngang: làm mờ mép nào còn mục bị khuất, để người dùng biết còn mục để vuốt tới */
+  const mainNavEl = document.getElementById("mainNav");
+  if (mainNavEl) {
+    const syncNavEdges = () => {
+      const max = mainNavEl.scrollWidth - mainNavEl.clientWidth;
+      mainNavEl.classList.toggle("has-more-left", max > 2 && mainNavEl.scrollLeft > 2);
+      mainNavEl.classList.toggle("has-more-right", max > 2 && mainNavEl.scrollLeft < max - 2);
+    };
+    mainNavEl.addEventListener("scroll", syncNavEdges, { passive: true });
+    /* Đang ở trang chủ mà bấm lại "Trang chủ" hoặc logo: đưa trang chủ về đầu, thay vì không có gì xảy ra */
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest('a[href="#/ve-tui-minh"]');
+      if (!link || currentRoute !== "about") return;
+      const frame = document.getElementById("homeFrame");
+      try {
+        frame?.contentWindow?.postMessage({ type: "tocmay:home-top" }, location.origin);
+      } catch (error) {
+        /* file:// không có origin chung — bỏ qua. */
+      }
+    });
+    window.addEventListener("resize", syncNavEdges, { passive: true });
+    window.addEventListener("load", syncNavEdges);
+    syncNavEdges();
+  }
   if (document.fonts?.ready) {
     document.fonts.ready.then(() => updateNavIndicator(currentRoute)).catch(() => {});
   }
