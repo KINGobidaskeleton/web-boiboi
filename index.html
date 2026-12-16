@@ -6522,10 +6522,10 @@ body { overflow-x: visible; }
   border: 0;
   background: #1e1319;
 }
-/* Mục sản phẩm 3D: khung dính màn hình, trang cha cuộn và gửi tiến độ vào khung */
+/* Mục sản phẩm 3D: khung vừa màn hình dưới header, tự cuộn từng sản phẩm bên trong */
 .menu-legacy { display: none !important; }
-.menu3d { position: relative; height: calc(100vh * 21.98); height: calc(100svh * 21.98); }
-.menu3d__frame { position: sticky; top: 0; display: block; width: 100%; height: 100vh; height: 100svh; border: 0; background: #1e1319; }
+.menu3d { position: relative; height: calc(100vh - var(--site-top-h, 0px)); height: calc(100svh - var(--site-top-h, 0px)); }
+.menu3d__frame { display: block; width: 100%; height: 100%; border: 0; background: #f5ece6; }
 html.is-home { overflow: hidden; }
 html.is-home .site-footer { display: none; }
 
@@ -7800,6 +7800,54 @@ html.is-home .site-footer { display: none; }
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+.tryon-quality-note {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  background: color-mix(in srgb, #e0a030 16%, var(--surface));
+  border: 1px solid color-mix(in srgb, #e0a030 45%, transparent);
+}
+.tryon-quality-note[hidden] { display: none; }
+.tryon-report-btn {
+  justify-self: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.tryon-report-btn:hover { color: var(--text, inherit); }
+.tryon-report-dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: inherit;
+}
+.tryon-report-dialog::backdrop { background: rgba(40, 30, 26, 0.45); }
+.tryon-report-dialog h3 { margin: 0 0 6px; }
+.tryon-report-dialog p { margin: 0 0 14px; font-size: 0.86rem; color: var(--muted); }
+.tryon-report-field { display: grid; gap: 6px; margin-bottom: 12px; font-size: 0.88rem; }
+.tryon-report-field select,
+.tryon-report-field textarea {
+  font: inherit;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: inherit;
+}
+.tryon-report-consent { display: flex; gap: 8px; align-items: flex-start; font-size: 0.82rem; margin-bottom: 12px; }
+.tryon-report-msg { min-height: 1.2em; font-size: 0.84rem; margin: 0 0 10px; }
+.tryon-report-msg.is-error { color: #b3261e; }
+.tryon-report-msg.is-ok { color: #2e7d32; }
+.tryon-report-actions { display: flex; gap: 10px; justify-content: flex-end; }
 .tryon-shop-link {
   display: inline-flex;
   align-items: center;
@@ -10519,6 +10567,7 @@ html.intro-pending .to-top { display: none; }
                 <strong id="tryonResultPrice">—</strong>
               </div>
               <p class="tryon-model-note" id="tryonModelNote"></p>
+              <p class="tryon-quality-note" id="tryonQualityNote" role="status" hidden></p>
             </div>
 
             <div class="tryon-result-actions">
@@ -10529,12 +10578,48 @@ html.intro-pending .to-top { display: none; }
                 <button class="btn btn--ghost" id="tryonRegenerateBtn" type="button">Tạo lại</button>
                 <button class="btn btn--ghost" id="tryonPickOtherBtn" type="button">Chọn kiểu tóc khác</button>
               </div>
+              <button class="tryon-report-btn" id="tryonReportBtn" type="button">Ảnh bị lỗi? Báo cho chúng tôi</button>
             </div>
           </div>
         </div>
       </div>
     </div>
   </section>
+
+  <dialog class="tryon-report-dialog" id="tryonReportDialog" aria-labelledby="tryonReportTitle">
+    <form method="dialog" id="tryonReportForm">
+      <h3 id="tryonReportTitle">Báo ảnh thử tóc bị lỗi</h3>
+      <p>Báo cáo của bạn giúp chúng tôi cải thiện AI thử tóc.</p>
+      <label class="tryon-report-field">
+        <span>Ảnh bị lỗi như thế nào?</span>
+        <select id="tryonReportCategory" required>
+          <option value="">— Chọn loại lỗi —</option>
+          <option value="face_changed">Khuôn mặt bị đổi / méo / không giống tôi</option>
+          <option value="wrong_style">Kiểu tóc không giống ảnh mẫu</option>
+          <option value="wrong_color">Màu tóc sai</option>
+          <option value="bad_edges">Viền tóc xấu, lem, có quầng sáng</option>
+          <option value="old_hair_left">Còn sót tóc cũ / mảng xám, trắng ở vai</option>
+          <option value="artifacts">Ảnh có vệt, nhiễu, biến dạng (nền, áo, tay)</option>
+          <option value="fake_look">Tóc trông giả như tóc bóng / đội tóc giả</option>
+          <option value="no_change">Ảnh gần như không thay đổi</option>
+          <option value="other">Lỗi khác (mô tả bên dưới)</option>
+        </select>
+      </label>
+      <label class="tryon-report-field">
+        <span>Mô tả thêm (không bắt buộc)</span>
+        <textarea id="tryonReportNote" rows="3" maxlength="1000"></textarea>
+      </label>
+      <label class="tryon-report-consent">
+        <input type="checkbox" id="tryonReportConsent">
+        <span>Tôi đồng ý gửi ảnh chân dung và ảnh kết quả này để đội ngũ phân tích và cải thiện AI. Ảnh chỉ lưu nội bộ, không công khai.</span>
+      </label>
+      <p class="tryon-report-msg" id="tryonReportMsg" role="status"></p>
+      <div class="tryon-report-actions">
+        <button class="btn btn--ghost" id="tryonReportCancel" type="button">Đóng</button>
+        <button class="btn btn--primary" id="tryonReportSubmit" type="button">Gửi báo cáo</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 
 <!-- Hộp thoại chi tiết sản phẩm -->
@@ -16223,6 +16308,7 @@ const tryonState = {
   isGenerating: false,
   variation: 0,
   lastResult: null,
+  lastRun: null,
   rawAiImageUrl: null,
   faceLockedImageUrl: null,
   faceLockEnabled: true,
@@ -16904,6 +16990,17 @@ async function renderTryOnResult(resultData, product, color, { usedDiptych = fal
   const faceLockTag = isLocalParsed
     ? (tryonState.faceLockApplied ? " + Bangs-Safe Lock" : "")
     : (tryonState.faceLockApplied ? " + Face-Lock" : "");
+  const qualityNote = $("#tryonQualityNote");
+  if (qualityNote) {
+    let notice = "";
+    if (resultData.lowConfidence) {
+      notice = "Khuôn mặt trong ảnh này có thể chưa giống bạn 100%. Bạn thử bấm “Tạo lại”, hoặc dùng ảnh chụp thẳng mặt, tóc không che mắt để kết quả chính xác hơn nhé.";
+    } else if (!isLocalParsed) {
+      notice = "Ảnh này được tạo bằng máy chủ dự phòng nên chất lượng có thể thấp hơn (tóc cũ có thể còn sót, khuôn mặt có thể lệch). Bạn có thể bấm “Tạo lại” sau ít phút để dùng máy chủ chính.";
+    }
+    qualityNote.textContent = notice;
+    qualityNote.hidden = !notice;
+  }
   $("#tryonModelNote").textContent = `Tạo bởi ${resultData.modelUsed || "AI"}${fallbackTag}${refTag}${faceLockTag}${arcTag} (${sec}s)`;
 
   const shopLink = $("#tryonShopLink");
@@ -16915,6 +17012,77 @@ async function renderTryOnResult(resultData, product, color, { usedDiptych = fal
 
   tryonState.lastResult = { productId: product.id, colorId: color.id };
   resultGrid?.scrollIntoView({ behavior: canAnimate() ? "smooth" : "auto", block: "nearest" });
+}
+
+function resetTryOnReportDialog() {
+  const sel = $("#tryonReportCategory");
+  if (sel) sel.value = "";
+  const note = $("#tryonReportNote");
+  if (note) note.value = "";
+  const consent = $("#tryonReportConsent");
+  if (consent) consent.checked = false;
+  const msg = $("#tryonReportMsg");
+  if (msg) { msg.textContent = ""; msg.className = "tryon-report-msg"; }
+  const submit = $("#tryonReportSubmit");
+  if (submit) submit.disabled = false;
+}
+
+async function submitTryOnReport() {
+  const run = tryonState.lastRun;
+  const msg = $("#tryonReportMsg");
+  const submit = $("#tryonReportSubmit");
+  const setMsg = (text, kind) => { msg.textContent = text; msg.className = `tryon-report-msg ${kind || ""}`; };
+
+  const category = $("#tryonReportCategory").value;
+  if (!run || !tryonState.faceLockedImageUrl) return setMsg("Chưa có ảnh kết quả để báo lỗi.", "is-error");
+  if (!category) return setMsg("Vui lòng chọn loại lỗi.", "is-error");
+  if (!$("#tryonReportConsent").checked) return setMsg("Bạn cần đồng ý gửi ảnh để chúng tôi xử lý lỗi.", "is-error");
+
+  submit.disabled = true;
+  setMsg("Đang gửi báo cáo…");
+  try {
+    const arc = run.metrics?.arcfaceSimilarity;
+    const res = await fetch("/api/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        category,
+        consent: true,
+        note: $("#tryonReportNote").value.trim(),
+        runId: run.runId,
+        imageBase64: tryonState.userImageDataUrl,
+        refProductId: run.refProductId,
+        outputImageDataUrl: tryonState.faceLockedImageUrl,
+        params: {
+          source: "web-boiboi",
+          seed: run.seed,
+          mode: run.mode,
+          modelUsed: run.modelUsed,
+          usedFallback: run.usedFallback,
+          lowConfidence: run.lowConfidence,
+          elapsedMs: run.elapsedMs,
+          productId: run.productId,
+          productName: run.productName,
+          colorId: run.colorId,
+          colorName: run.colorName,
+          colorInstruction: run.colorInstruction,
+          variation: run.variation,
+          enableFaceLock: tryonState.faceLockEnabled,
+          faceLockApplied: tryonState.faceLockApplied,
+          arcfaceSimilarity: arc ?? null,
+          quality: run.metrics?.quality ?? null,
+          warnings: run.warnings
+        }
+      })
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.ok) throw new Error(data?.error || `Không gửi được báo cáo (HTTP ${res.status}).`);
+    setMsg("Đã gửi báo cáo. Cảm ơn bạn!", "is-ok");
+    setTimeout(() => $("#tryonReportDialog")?.close(), 1400);
+  } catch (error) {
+    setMsg(error?.message || "Không gửi được báo cáo. Bạn thử lại sau nhé.", "is-error");
+    submit.disabled = false;
+  }
 }
 
 function showTryOnError(message) {
@@ -16995,7 +17163,26 @@ async function runTryOn({ regenerate = false } = {}) {
       throw new Error(data?.error || `Máy chủ AI trả về lỗi (HTTP ${res.status}).`);
     }
 
+    tryonState.lastRun = {
+      runId: data.runId || null,
+      seed: data.seed ?? null,
+      mode: data.mode || null,
+      modelUsed: data.modelUsed || null,
+      usedFallback: Boolean(data.usedFallback),
+      lowConfidence: Boolean(data.lowConfidence),
+      elapsedMs: data.elapsedMs ?? null,
+      metrics: data.metrics || null,
+      warnings: data.warnings || [],
+      refProductId,
+      productId: product.id,
+      productName: product.name,
+      colorId: color.id,
+      colorName: color.name,
+      variation: tryonState.variation,
+      colorInstruction
+    };
     await renderTryOnResult(data, product, color, { usedDiptych });
+    resetTryOnReportDialog();
     checkTryOnBackendStatus();
   } catch (error) {
     showTryOnError(error?.message || "Không thể tạo ảnh thử tóc lúc này. Bạn hãy thử lại nhé.");
@@ -17117,6 +17304,13 @@ function initTryOn() {
   generateBtn?.addEventListener("click", () => runTryOn({ regenerate: false }));
   regenerateBtn?.addEventListener("click", () => runTryOn({ regenerate: true }));
   errorRetryBtn?.addEventListener("click", () => runTryOn({ regenerate: false }));
+
+  $("#tryonReportBtn")?.addEventListener("click", () => {
+    const dlg = $("#tryonReportDialog");
+    if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+  });
+  $("#tryonReportCancel")?.addEventListener("click", () => $("#tryonReportDialog")?.close());
+  $("#tryonReportSubmit")?.addEventListener("click", submitTryOnReport);
 
   pickOtherBtn?.addEventListener("click", () => {
     $("#tryonCatalogPanel")?.scrollIntoView({ behavior: canAnimate() ? "smooth" : "auto", block: "start" });
