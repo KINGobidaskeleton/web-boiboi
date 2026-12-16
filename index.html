@@ -14682,6 +14682,26 @@ function scrollToDesigner() {
   }, 40);
 }
 
+/*
+  Đổi bước (Tiếp theo / Quay lại): KHÔNG kéo trang về đầu phần thiết kế.
+  Giữ nguyên vị trí đang đọc; chỉ cuộn nhẹ khi tiêu đề bước mới nằm ngoài tầm nhìn
+  (ví dụ bước trước dài, người dùng đang ở cuối trang).
+*/
+function keepStepInView(step) {
+  window.setTimeout(() => {
+    const anchor = $(".step-title", step) || step;
+    if (!anchor) return;
+    const top = anchor.getBoundingClientRect().top;
+    const topSafe = 120;                                  /* chừa thanh menu */
+    const bottomSafe = window.innerHeight * 0.75;
+    if (top >= topSafe && top <= bottomSafe) return;      /* đã thấy: không cuộn */
+    stopSmoothScroll();
+    const y = Math.max(0, window.scrollY + top - topSafe - 16);
+    if (canAnimate()) window.scrollTo({ top: y, behavior: "smooth" });
+    else scrollInstant(y);
+  }, 60);
+}
+
 function goToStep(target, direction = 1, options = {}) {
   if (target < 1 || target > 9) return;
   if (isTransitioning) return;
@@ -14740,7 +14760,7 @@ function goToStep(target, direction = 1, options = {}) {
     }
 
     if (!isDone) {
-      scrollToDesigner();
+      keepStepInView(next);
     } else {
       window.setTimeout(() => {
         $("#designer").scrollIntoView({ behavior: canAnimate() ? "smooth" : "auto", block: "start" });

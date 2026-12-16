@@ -928,6 +928,25 @@ function frame(now){
 requestAnimationFrame(frame);
 NAV=navigate;SETCOLOR=setColor;
 
+/* Chống đè chữ trên mọi cỡ màn hình: dòng đếm và ghi chú chỉ là thông tin phụ,
+   nên tự ẩn khi chạm thẻ sản phẩm hoặc nút lọc (vị trí thẻ phụ thuộc chiều cao màn hình). */
+(function(){
+  const card=$('card'),chips=$('chips'),side=[$('count'),$('note')];
+  const hit=(a,b)=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
+    return x.width>0&&y.width>0&&!(x.right+10<=y.left||y.right+10<=x.left||x.bottom+10<=y.top||y.bottom+10<=x.top);};
+  const guard=()=>{
+    const cardOn=card&&+getComputedStyle(card).opacity>0.05;
+    side.forEach(el=>{
+      if(!el)return;
+      const bad=(cardOn&&hit(el,card))||(chips&&hit(el,chips));
+      el.classList.toggle('tm-ovl',!!bad);
+    });
+  };
+  addEventListener('resize',guard);
+  if(window.ResizeObserver&&card)new ResizeObserver(guard).observe(card);
+  setInterval(guard,350);guard();
+})();
+
 }
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();

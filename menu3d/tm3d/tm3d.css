@@ -160,3 +160,19 @@ html.tm-solo,html.tm-solo body{height:100%;overflow:hidden;overscroll-behavior:n
 .tm3d .tm-q{position:absolute;z-index:6;top:22px;right:calc(clamp(18px,4vw,48px) + 128px);pointer-events:auto;cursor:pointer;border:1px solid rgba(138,95,108,.3);background:rgba(255,250,245,.5);color:var(--heading);font:500 11px 'Montserrat',sans-serif;letter-spacing:.08em;padding:8px 12px;border-radius:999px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .tm3d.night .tm-q{background:rgba(30,19,25,.45);color:#f3dfe4;border-color:rgba(243,223,228,.3)}
 .tm3d.stack .tm-q{display:none}
+
+/* Chống đè chữ: dòng đếm / ghi chú chỉ là thông tin phụ, tự ẩn khi chạm thẻ sản phẩm hoặc nút lọc (xem tm3d.js) */
+.tm3d .tm-count.tm-ovl,.tm3d .tm-note.tm-ovl{opacity:0!important;visibility:hidden}
+/* Màn hình rất thấp (laptop nhỏ, trình duyệt có thanh công cụ): thu gọn thẻ để không tràn xuống nút lọc */
+@media (max-height:700px) and (min-width:1001px){
+.tm3d:not(.stack) .tm-card{padding:16px 22px 14px}
+.tm3d:not(.stack) .tm-card .tm-num{font-size:32px}
+.tm3d:not(.stack) .tm-card .tm-cat{margin-top:6px}
+.tm3d:not(.stack) .tm-card h2{font-size:24px;margin-top:4px}
+.tm3d:not(.stack) .tm-card p.d{font-size:12.5px;margin-top:6px;line-height:1.5}
+.tm3d:not(.stack) .tm-card .tm-tags{margin-top:8px;gap:6px}
+.tm3d:not(.stack) .tm-sw,.tm3d:not(.stack) .tm-det{margin-top:8px}
+.tm3d:not(.stack) .tm-thumbs button{width:38px;height:38px}
+.tm3d:not(.stack) .tm-card .tm-row{margin-top:10px}
+.tm3d:not(.stack) .tm-card .tm-cta{padding:11px 18px}
+}
