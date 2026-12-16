@@ -1,6 +1,8 @@
 // Vercel Serverless Function: ghép kiểu tóc AI qua Hugging Face ZeroGPU (Gradio).
 // Ưu tiên AI local (qua tunnel, biến LOCAL_AI_URL), lỗi/offline thì fallback HF. Cần HF_TOKEN cho nhánh fallback.
 
+import { redis, redisConfigured } from "./_lib/redis.js";
+
 const SPACES = [
   { name: "FLUX.1-Kontext-Dev", baseUrl: "https://black-forest-labs-flux-1-kontext-dev.hf.space", kind: "flux-kontext" },
   { name: "Qwen-Image-Edit-2511", baseUrl: "https://qwen-qwen-image-edit-2511.hf.space", kind: "qwen-edit-gallery" },
@@ -145,7 +147,39 @@ async function runLocal(rawBody, deadline) {
   throw new Error(`Local AI HTTP ${r.status}: ${text.slice(0, 150)}`);
 }
 
+const LOCK_KEY = "tryon:busy";
+const LOCK_TTL_S = 120;
+
+// Chỉ cho 1 lượt tạo ảnh chạy cùng lúc (GPU local chỉ làm được 1 ảnh/lần).
 export default async function handler(req, res) {
+  if (req.method !== "POST" || !redisConfigured() || !(process.env.LOCAL_AI_URL || "").trim()) {
+    return handle(req, res);
+  }
+  const owner = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  let locked = false;
+  try {
+    const [ok] = await redis([["SET", LOCK_KEY, owner, "NX", "EX", LOCK_TTL_S]]);
+    if (ok !== "OK") {
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(429).json({ ok: false, busy: true, error: "Đang có người khác tạo ảnh AI. Bạn vui lòng chờ khoảng 1 phút rồi bấm Thử lại nhé." });
+    }
+    locked = true;
+  } catch {
+    // Redis lỗi thì bỏ qua khóa, vẫn xử lý bình thường
+  }
+  try {
+    return await handle(req, res);
+  } finally {
+    if (locked) {
+      try {
+        const [cur] = await redis([["GET", LOCK_KEY]]);
+        if (cur === owner) await redis([["DEL", LOCK_KEY]]);
+      } catch {}
+    }
+  }
+}
+
+async function handle(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Chỉ hỗ trợ phương thức POST." });
