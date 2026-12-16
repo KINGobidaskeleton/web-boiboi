@@ -437,7 +437,7 @@ window.addEventListener("error", function (event) {
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Dancing+Script:wght@500;600&display=swap" rel="stylesheet">
 
 <style>
 /* ============================================================
@@ -1628,7 +1628,7 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
 .footer-mark svg { width: 0.9em; height: 0.9em; color: var(--accent); }
 .footer-cols {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 0.85fr)) minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
   gap: clamp(26px, 4vw, 56px);
   padding-block: 8px clamp(30px, 5vh, 52px);
 }
@@ -1719,6 +1719,7 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
 }
 @media (max-width: 1080px) {
   .footer-visits__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .footer-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 34px; }
 }
 @media (max-width: 900px) {
   .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 34px; }
@@ -2160,7 +2161,8 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
 .gender-card .choice-photo {
   flex: none;
   width: 100%;
-  height: 168px;
+  height: auto;
+  aspect-ratio: 4 / 5;
   border-radius: 20px;
   margin-bottom: 16px;
 }
@@ -2262,7 +2264,7 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
     height: 76px;
     border-radius: 15px;
   }
-  .gender-card .choice-photo { height: 128px; }
+  .gender-card .choice-photo { height: auto; aspect-ratio: 4 / 5; }
   .size-visual { grid-template-columns: 1fr; }
   .size-visual img { height: 170px; }
   .step-scene img { height: 170px; }
@@ -3198,10 +3200,12 @@ button.preview__tag:hover { border-color: var(--accent); color: var(--accent-ink
   .designer-grid { grid-template-columns: 1fr; gap: 26px; }
   .designer-grid.is-complete { grid-template-columns: 1fr; }
   .designer-stage { min-height: 0; }
+  /* Bố cục 1 cột: khung xem trước nằm yên phía trên các bước,
+     không dính khi cuộn để khỏi che nội dung bên dưới */
   .preview {
-    position: sticky;
-    top: 84px;
-    z-index: 6;
+    position: relative;
+    top: auto;
+    z-index: auto;
     order: -1;
     display: grid;
     grid-template-columns: 150px minmax(0, 1fr);
@@ -6494,6 +6498,10 @@ body { overflow-x: visible; }
 .page-route { scroll-margin-top: calc(var(--header-h) + 18px); }
 .story-aside { top: calc(var(--header-h) + 26px); }
 #previewPanel { top: calc(var(--header-h) + 28px); }
+@media (max-width: 860px) {
+  /* 1 cột: không dính khi cuộn, nên bỏ độ lệch top */
+  #previewPanel { top: auto; }
+}
 
 /* Bộ sưu tập trượt — ảnh tràn viền, chữ nằm trong bố cục ảnh */
 .showcase {
@@ -9379,6 +9387,516 @@ html.intro-pending .to-top { display: none; }
   .chapter-rail__label,
   .section-bridge__label { transition: none !important; }
 }
+
+/* ==========================================================
+   MÂY ĐỒNG HÀNH — trang kể chuyện sẻ chia
+   Ý tưởng: tấm gương (ảnh khung vòm), chữ in xen chữ viết tay
+   như thiệp tặng, và một sợi tóc nối đơn hàng tới món quà cuối năm.
+   ========================================================== */
+#route-info {
+  --dh-hand-font: "Dancing Script", "Segoe Script", cursive;
+  --dh-night: #2B201E;
+  --dh-night-text: #F6ECE6;
+  --dh-night-rose: #F2B3BF;
+  --dh-mirror: #DCE3E2;
+}
+
+/* Chữ viết tay: chỉ dùng cho vài chữ nhấn và lời nhắn */
+.dh-hand {
+  font-family: var(--dh-hand-font);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--accent-ink);
+}
+
+.dh-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: var(--accent-ink);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.dh-label::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+
+.dh-title {
+  max-width: 18em;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: clamp(1.8rem, 3.8vw, 3rem);
+  font-weight: 300;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.dh-title .dh-hand { font-size: 1.16em; color: var(--accent); }
+
+/* Khung ảnh/video + khung chờ khi chưa có file */
+.dh-media { position: relative; background: var(--surface-2); }
+.dh-media img,
+.dh-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dh-media__missing {
+  position: absolute;
+  inset: 10px;
+  z-index: 2;
+  display: none;
+  place-content: center;
+  gap: 8px;
+  padding: 16px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: inherit;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  text-align: center;
+}
+.dh-media__missing code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent-ink);
+  font-size: 0.72rem;
+  word-break: break-all;
+}
+.dh-media__missing span { display: block; font-size: 0.7rem; }
+.dh-media.is-missing img,
+.dh-media.is-missing video { visibility: hidden; }
+.dh-media.is-missing .dh-media__missing { display: grid; }
+
+/* 1. Mở đầu */
+.dh-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(36px, 6vw, 96px);
+  align-items: center;
+  padding-bottom: 24px;
+}
+.dh-hero__title {
+  margin-top: 18px;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: clamp(2.6rem, 6.2vw, 5.5rem);
+  font-weight: 300;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+.dh-hero__title .dh-hand {
+  display: inline-block;
+  color: var(--accent);
+  font-size: 1.14em;
+  transform: rotate(-4deg) translateY(0.04em);
+}
+.dh-hero__lead {
+  max-width: 30rem;
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 0.96rem;
+  line-height: 1.85;
+}
+.dh-mirror {
+  aspect-ratio: 4 / 5;
+  width: min(100%, 440px);
+  justify-self: center;
+  margin: 18px 0 0;
+  border-radius: 999px 999px 28px 28px;
+  background: var(--dh-mirror);
+}
+.dh-mirror img { border-radius: inherit; }
+.dh-mirror::before {
+  /* viền gương */
+  content: "";
+  position: absolute;
+  inset: -15px;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px 999px 40px 40px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.dh-mirror::after {
+  /* vệt sáng trên mặt kính */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.34) 0 16%, transparent 16% 22%, rgba(255, 255, 255, 0.16) 22% 26%, transparent 26%);
+  pointer-events: none;
+}
+.dh-mirror .dh-media__missing { border-radius: 999px 999px 22px 22px; }
+.dh-hero__note {
+  position: absolute;
+  right: 0;
+  bottom: -18px;
+  color: var(--accent-ink);
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  transform: rotate(-5deg);
+}
+.dh-hero__note::before {
+  content: "";
+  display: inline-block;
+  width: 34px;
+  height: 1.5px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: currentColor;
+  transform: rotate(-24deg);
+}
+
+/* 2. Câu chuyện */
+.dh-story { margin-top: clamp(96px, 12vw, 160px); }
+.dh-statement {
+  max-width: 24em;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: clamp(1.5rem, 3.2vw, 2.65rem);
+  font-weight: 300;
+  line-height: 1.34;
+  letter-spacing: -0.03em;
+}
+.dh-statement mark {
+  padding: 0 0.08em;
+  background: linear-gradient(transparent 60%, var(--accent-soft) 60% 92%, transparent 92%);
+  color: inherit;
+  font-weight: 500;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.dh-story__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+.dh-story__body {
+  max-width: 34rem;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.9;
+}
+.dh-paper {
+  position: relative;
+  margin: 8px 0 0;
+  padding: 36px clamp(22px, 3vw, 34px) 24px;
+  border-radius: 4px;
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(transparent 0 33px, var(--line) 33px 34px);
+  background-position: 0 30px;
+  box-shadow: 0 18px 40px rgba(60, 35, 25, 0.1);
+  transform: rotate(2deg);
+}
+.dh-paper::before {
+  /* băng dính giữ mảnh giấy */
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 96px;
+  height: 26px;
+  background: var(--accent-soft);
+  opacity: 0.85;
+  transform: translateX(-50%) rotate(-3deg);
+}
+.dh-paper p { color: var(--accent-ink); font-size: clamp(1.25rem, 1.9vw, 1.5rem); line-height: 34px; }
+.dh-paper footer {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* 3. Hành trình — sợi tóc tự vẽ ra khi cuộn tới */
+.dh-journey { margin-top: clamp(104px, 13vw, 170px); }
+.dh-strand { --dh-draw: 0; position: relative; margin-top: clamp(40px, 5vw, 64px); }
+.dh-strand__line { display: block; width: 100%; height: 160px; overflow: visible; }
+.dh-strand__line path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--dh-draw));
+}
+.dh-knots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: -80px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dh-knot { position: relative; padding: 34px clamp(10px, 2vw, 28px) 0; text-align: center; }
+.dh-knot::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 0 6px var(--bg);
+  transform: translateX(-50%);
+  transition: background 0.4s var(--ease), transform 0.4s var(--ease);
+}
+.dh-knot.is-on::before { background: var(--accent); transform: translateX(-50%) scale(1.12); }
+.dh-knot__when { display: block; margin-bottom: 8px; color: var(--accent); font-size: 1.55rem; transform: rotate(-3deg); }
+.dh-knot h3 { color: var(--text); font-size: 1.02rem; font-weight: 600; line-height: 1.35; }
+.dh-knot p { max-width: 17rem; margin: 8px auto 0; color: var(--muted); font-size: 0.86rem; line-height: 1.75; }
+
+/* 4. Thước phim — dải tối tràn viền, mép có lỗ như cuộn phim */
+.dh-film {
+  position: relative;
+  margin: clamp(104px, 13vw, 170px) calc(50% - 50vw) 0;
+  padding: clamp(64px, 8vw, 112px) 0;
+  background: var(--dh-night);
+  color: var(--dh-night-text);
+}
+.dh-film::before,
+.dh-film::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, transparent 0 16px, rgba(246, 236, 230, 0.16) 16px 30px);
+}
+.dh-film::before { top: 18px; }
+.dh-film::after { bottom: 18px; }
+.dh-film__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
+  gap: clamp(28px, 4vw, 60px);
+  align-items: end;
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+}
+.dh-film .dh-label { color: var(--dh-night-rose); }
+.dh-film .dh-title { color: var(--dh-night-text); }
+.dh-film .dh-title .dh-hand { color: var(--dh-night-rose); }
+.dh-film__screen {
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #1A1312;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+.dh-film__screen video { object-fit: contain; background: #1A1312; }
+.dh-film .dh-media__missing { border-color: rgba(246, 236, 230, 0.28); color: rgba(246, 236, 230, 0.78); }
+.dh-film .dh-media__missing code { background: rgba(255, 255, 255, 0.1); color: var(--dh-night-text); }
+
+/* 5. Album — bảng ảnh kỷ niệm */
+.dh-album { margin-top: clamp(104px, 13vw, 170px); }
+.dh-board {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 30px);
+  align-items: start;
+  margin-top: clamp(40px, 5vw, 60px);
+}
+.dh-photo { margin: 0; }
+.dh-photo--arch {
+  grid-column: 1 / span 5;
+  grid-row: 1 / span 2;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 999px 999px 24px 24px;
+}
+.dh-photo--arch .dh-media__missing { border-radius: 999px 999px 18px 18px; }
+.dh-photo:not(.dh-photo--arch) {
+  padding: 10px 10px 0;
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: 0 16px 36px rgba(60, 35, 25, 0.12);
+  transition: rotate 0.5s var(--ease), translate 0.5s var(--ease);
+}
+.dh-photo:not(.dh-photo--arch):hover { rotate: 0deg; translate: 0 -6px; }
+.dh-photo--a { grid-column: 7 / span 3; grid-row: 1; rotate: -3deg; margin-top: 8px; }
+.dh-photo--b { grid-column: 10 / span 3; grid-row: 1; rotate: 2.5deg; margin-top: 64px; }
+.dh-photo--c { grid-column: 6 / span 3; grid-row: 2; rotate: 2deg; margin-top: -6px; }
+.dh-photo--d { grid-column: 9 / span 3; grid-row: 2; rotate: -2deg; margin-top: 34px; }
+.dh-photo__img { aspect-ratio: 1 / 1; overflow: hidden; }
+.dh-photo__img .dh-media__missing { border-radius: 2px; }
+.dh-photo figcaption.dh-hand { padding: 10px 6px 12px; color: var(--text); font-size: 1.25rem; text-align: center; }
+
+/* 6. Lời cảm ơn — thẻ quà buộc dây */
+.dh-tag-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(104px, 13vw, 170px);
+  padding-top: 60px;
+  filter: drop-shadow(0 18px 30px rgba(60, 35, 25, 0.1));
+}
+.dh-tag-wrap::before {
+  /* sợi dây buộc thẻ */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 3;
+  width: 2px;
+  height: 95px;
+  background: var(--accent);
+  transform: translateX(-50%);
+}
+.dh-tag {
+  position: relative;
+  z-index: 1;
+  width: min(640px, 100%);
+  padding: 78px clamp(24px, 5vw, 64px) 50px;
+  background: var(--accent-wash);
+  text-align: center;
+  clip-path: polygon(16% 0, 84% 0, 100% 13%, 100% 100%, 0 100%, 0 13%);
+  transform: rotate(-1.5deg);
+  transform-origin: 50% 35px;
+}
+.dh-tag__hole {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 0 4px var(--accent-soft), inset 0 1px 3px rgba(60, 35, 25, 0.25);
+  transform: translateX(-50%);
+}
+.dh-tag .dh-label { justify-content: center; }
+.dh-tag .dh-title { margin: 0 auto; }
+.dh-tag__body { max-width: 30rem; margin: 16px auto 28px; color: var(--muted); font-size: 0.93rem; line-height: 1.85; }
+
+/* 7. Liên hệ & Hỏi – Đáp */
+.dh-help { margin-top: clamp(96px, 12vw, 150px); }
+.dh-help .page-kicker { margin-bottom: 12px; }
+
+/* Màn hình vừa và nhỏ */
+@media (max-width: 860px) {
+  .dh-hero { grid-template-columns: 1fr; }
+  .dh-mirror { width: min(calc(100% - 32px), 360px); margin-top: 30px; }
+  .dh-hero__note { position: static; justify-self: center; margin-top: 4px; }
+  .dh-story__row { grid-template-columns: 1fr; }
+  .dh-paper { max-width: 30rem; transform: rotate(1.5deg); }
+  .dh-film__inner { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  /* Sợi tóc chuyển thành đường dọc */
+  .dh-strand__line { display: none; }
+  .dh-knots { grid-template-columns: 1fr; gap: 34px; margin-top: 0; padding-left: 6px; }
+  .dh-knots::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 15px;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(var(--dh-draw));
+    transform-origin: top;
+  }
+  .dh-knot { padding: 0 0 0 44px; text-align: left; }
+  .dh-knot::before { top: 4px; left: 10px; transform: none; }
+  .dh-knot.is-on::before { transform: scale(1.12); }
+  .dh-knot p { margin-left: 0; }
+  .dh-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dh-photo--arch { grid-column: 1 / -1; grid-row: auto; width: min(100%, 380px); justify-self: center; }
+  .dh-photo--a, .dh-photo--b, .dh-photo--c, .dh-photo--d { grid-column: auto; grid-row: auto; margin-top: 0; }
+  .dh-photo--b, .dh-photo--d { margin-top: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-strand { --dh-draw: 1 !important; }
+  .dh-knot::before,
+  .dh-photo:not(.dh-photo--arch) { transition: none; }
+}
+.dh-photo:focus-within { rotate: 0deg; }
+
+/* ==========================================================
+   CHÍNH SÁCH
+   ========================================================== */
+.policy-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+.policy-toc {
+  position: sticky;
+  top: calc(var(--header-h, 72px) + 28px);
+  display: grid;
+  gap: 2px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.policy-toc a {
+  padding: 7px 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  transition: color 0.3s var(--ease);
+}
+.policy-toc a:hover,
+.policy-toc a:focus-visible { color: var(--accent-ink); }
+.policy-body { max-width: 720px; }
+.policy-section {
+  padding: 26px 0 30px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: calc(var(--header-h, 72px) + 24px);
+}
+.policy-section:first-child { padding-top: 0; border-top: 0; }
+.policy-section h2 {
+  margin-bottom: 14px;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.policy-section ul { display: grid; gap: 10px; margin: 0; padding-left: 1.15em; }
+.policy-section li { color: var(--muted); font-size: 0.92rem; line-height: 1.8; }
+.policy-section li::marker { color: var(--accent); }
+.policy-section a,
+.policy-contact a { color: var(--accent-ink); border-bottom: 1px solid currentColor; }
+.policy-pending {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+  font-size: 0.76rem;
+}
+.policy-contact {
+  margin-top: 10px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+@media (max-width: 860px) {
+  .policy-layout { grid-template-columns: 1fr; }
+  .policy-toc {
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+  }
+}
+@media (max-width: 480px) {
+  .policy-toc { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 
@@ -9663,7 +10181,7 @@ html.intro-pending .to-top { display: none; }
           <a class="nav-link" href="#/menu-toc" data-route="menu">Menu tóc</a>
           <a class="nav-link" href="#/tu-thiet-ke" data-route="design">Tự thiết kế</a>
           <a class="nav-link" href="#/thu-toc-ai" data-route="tryon">Thử tóc AI</a>
-          <a class="nav-link" href="#/thong-tin" data-route="info">Thông tin</a>
+          <a class="nav-link" href="#/thong-tin" data-route="info">Mây đồng hành</a>
           <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
         </div>
       </nav>
@@ -10266,25 +10784,168 @@ html.intro-pending .to-top { display: none; }
   </section>
 
   <!-- ==========================================================
-       ROUTE: THÔNG TIN
+       ROUTE: MÂY ĐỒNG HÀNH — câu chuyện sẻ chia
+       Ảnh/video: thả file đúng tên vào thư mục là tự hiện.
+       Chưa có file thì trang hiện khung chờ ghi sẵn tên file cần thêm.
        ========================================================== -->
   <section class="route page-route" data-route="info" id="route-info" aria-labelledby="infoTitle">
     <div class="shell">
-      <header class="page-head">
-        <p class="page-kicker">Thông tin</p>
-        <h1 class="page-title" id="infoTitle">Mua online, <em>nhắn tụi mình.</em></h1>
-        <p class="page-lead">
-          Tóc Mây bán tóc giả online theo cách chậm rãi: chọn đúng kiểu, đúng màu,
-          giao tận nhà — và đủ nhẹ để bạn quên mình đang đội tóc.
-        </p>
+      <!-- 1. Mở đầu: chữ in + chữ viết tay, ảnh trong khung gương vòm -->
+      <header class="dh-hero">
+        <div class="dh-hero__text">
+          <p class="page-kicker">Mây đồng hành</p>
+          <h1 class="dh-hero__title" id="infoTitle">
+            Mỗi mái tóc,<br>
+            một phần <span class="dh-hand">sẻ chia</span>
+          </h1>
+          <p class="dh-hero__lead">
+            Tóc Mây lan tỏa giá trị nhân văn — để mỗi đơn hàng không chỉ là một mái tóc,
+            mà còn là món quà gửi đến người đang cần thêm tự tin.
+          </p>
+        </div>
+        <figure class="dh-mirror dh-media">
+          <img src="images/patient/patient-hero.jpg" alt="Một em bé đang điều trị bệnh vẽ mái tóc lên tấm gương" decoding="async"
+               onerror="this.closest('.dh-media').classList.add('is-missing')">
+          <figcaption class="dh-media__missing">Thêm ảnh <code>images/patient/patient-hero.jpg</code></figcaption>
+        </figure>
+        <p class="dh-hero__note dh-hand" aria-hidden="true">trao tặng vào cuối mỗi năm</p>
       </header>
 
-      <div class="info-grid">
+      <!-- 2. Câu chuyện: một câu lớn, rồi lời mong muốn và mảnh giấy ghi chú -->
+      <section class="dh-story" aria-labelledby="dhStoryTitle">
+        <p class="dh-label">Câu chuyện của Tóc Mây</p>
+        <h2 class="dh-statement" id="dhStoryTitle">
+          Tóc Mây trích một phần lợi nhuận định kỳ để sản xuất và trao tặng
+          <mark>tóc giả miễn phí cho bệnh nhân ung thư</mark> vào cuối mỗi năm —
+          biến mỗi đơn hàng thành một sự chia sẻ thiết thực.
+        </h2>
+        <div class="dh-story__row">
+          <p class="dh-story__body">
+            Tóc Mây mong muốn góp phần hỗ trợ những người đang trải qua quá trình điều trị bệnh
+            có thêm sự tự tin, đồng thời lan tỏa tinh thần sẻ chia và sự quan tâm đến
+            những hoàn cảnh cần được giúp đỡ.
+          </p>
+          <blockquote class="dh-paper">
+            <p class="dh-hand">Một mái tóc có thể không chữa được bệnh, nhưng có thể giúp một người
+            dám nhìn vào gương và mỉm cười thêm một lần nữa.</p>
+            <footer>— Tóc Mây</footer>
+          </blockquote>
+        </div>
+      </section>
+
+      <!-- 3. Hành trình: một sợi tóc nối đơn hàng của bạn tới món quà cuối năm -->
+      <section class="dh-journey" aria-labelledby="dhJourneyTitle">
+        <p class="dh-label">Hành trình sẻ chia</p>
+        <h2 class="dh-title" id="dhJourneyTitle">Một sợi tóc nối <span class="dh-hand">bạn</span> với người nhận</h2>
+        <div class="dh-strand">
+          <svg class="dh-strand__line" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+            <path pathLength="1" vector-effect="non-scaling-stroke"
+                  d="M0,112 C90,150 150,80 200,80 S420,8 600,80 S820,156 1000,80 S1140,30 1200,52"/>
+          </svg>
+          <ol class="dh-knots">
+            <li class="dh-knot">
+              <span class="dh-knot__when dh-hand">Hôm nay</span>
+              <h3>Bạn chọn một mái tóc</h3>
+              <p>Mỗi bộ tóc bạn đặt ở Tóc Mây đều góp vào phần quà của năm.</p>
+            </li>
+            <li class="dh-knot">
+              <span class="dh-knot__when dh-hand">Mỗi kỳ</span>
+              <h3>Một phần lợi nhuận được trích lại</h3>
+              <p>Phần này được để riêng, chỉ dùng để sản xuất những bộ tóc đem tặng.</p>
+            </li>
+            <li class="dh-knot">
+              <span class="dh-knot__when dh-hand">Cuối năm</span>
+              <h3>Tóc được trao tận tay</h3>
+              <p>Những bộ tóc giả miễn phí đến với bệnh nhân ung thư đang điều trị.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 4. Thước phim: dải tối tràn viền -->
+      <section class="dh-film" aria-labelledby="dhFilmTitle">
+        <div class="dh-film__inner">
+          <div class="dh-film__head">
+            <p class="dh-label">Thước phim</p>
+            <h2 class="dh-title" id="dhFilmTitle">Những khoảnh khắc <span class="dh-hand">trao đi</span></h2>
+          </div>
+          <figure class="dh-film__screen dh-media">
+            <video controls playsinline preload="metadata" poster="images/dong-hanh/video-poster.jpg">
+              <source src="video/dong-hanh.mp4" type="video/mp4"
+                      onerror="this.closest('.dh-media').classList.add('is-missing')">
+            </video>
+            <figcaption class="dh-media__missing">Thêm video <code>video/dong-hanh.mp4</code>
+              <span>Ảnh bìa (không bắt buộc): <code>images/dong-hanh/video-poster.jpg</code></span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 5. Album: bảng ảnh kỷ niệm, mỗi ảnh một lời nhắn viết tay -->
+      <section class="dh-album" aria-labelledby="dhAlbumTitle">
+        <p class="dh-label">Album</p>
+        <h2 class="dh-title" id="dhAlbumTitle">Những nụ cười <span class="dh-hand">được gửi lại</span></h2>
+        <div class="dh-board">
+          <figure class="dh-photo dh-photo--arch dh-media">
+            <img src="images/patient/4f3cb88f75fd570844df5a9de29fd019.jpg" alt="Tranh minh hoạ một người đang được đội tóc trước gương" loading="lazy" decoding="async"
+                 onerror="this.closest('.dh-media').classList.add('is-missing')">
+            <figcaption class="dh-media__missing">Thêm ảnh <code>images/patient/4f3cb88f75fd570844df5a9de29fd019.jpg</code></figcaption>
+          </figure>
+          <figure class="dh-photo dh-photo--a">
+            <div class="dh-photo__img dh-media">
+              <img src="images/dong-hanh/anh-1.jpg" alt="Khoảnh khắc trao tặng tóc" loading="lazy" decoding="async"
+                   onerror="this.closest('.dh-media').classList.add('is-missing')">
+              <span class="dh-media__missing">Thêm ảnh <code>images/dong-hanh/anh-1.jpg</code></span>
+            </div>
+            <figcaption class="dh-hand">Ngày trao tặng</figcaption>
+          </figure>
+          <figure class="dh-photo dh-photo--b">
+            <div class="dh-photo__img dh-media">
+              <img src="images/dong-hanh/anh-2.jpg" alt="Khoảnh khắc trao tặng tóc" loading="lazy" decoding="async"
+                   onerror="this.closest('.dh-media').classList.add('is-missing')">
+              <span class="dh-media__missing">Thêm ảnh <code>images/dong-hanh/anh-2.jpg</code></span>
+            </div>
+            <figcaption class="dh-hand">Lần đầu soi gương</figcaption>
+          </figure>
+          <figure class="dh-photo dh-photo--c">
+            <div class="dh-photo__img dh-media">
+              <img src="images/dong-hanh/anh-3.jpg" alt="Khoảnh khắc trao tặng tóc" loading="lazy" decoding="async"
+                   onerror="this.closest('.dh-media').classList.add('is-missing')">
+              <span class="dh-media__missing">Thêm ảnh <code>images/dong-hanh/anh-3.jpg</code></span>
+            </div>
+            <figcaption class="dh-hand">Những bộ tóc chờ trao</figcaption>
+          </figure>
+          <figure class="dh-photo dh-photo--d">
+            <div class="dh-photo__img dh-media">
+              <img src="images/dong-hanh/anh-4.jpg" alt="Khoảnh khắc trao tặng tóc" loading="lazy" decoding="async"
+                   onerror="this.closest('.dh-media').classList.add('is-missing')">
+              <span class="dh-media__missing">Thêm ảnh <code>images/dong-hanh/anh-4.jpg</code></span>
+            </div>
+            <figcaption class="dh-hand">Cảm ơn bạn</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 6. Lời cảm ơn: thẻ quà buộc dây -->
+      <section class="dh-tag-wrap" aria-labelledby="dhThanksTitle">
+        <div class="dh-tag">
+          <span class="dh-tag__hole" aria-hidden="true"></span>
+          <p class="dh-label">Lời cảm ơn</p>
+          <h2 class="dh-title" id="dhThanksTitle">Cảm ơn bạn đã cùng Tóc Mây <span class="dh-hand">đồng hành</span></h2>
+          <p class="dh-tag__body">
+            Mỗi lựa chọn của bạn hôm nay là một phần của món quà cuối năm.
+            Sự tự tin, khi được sẻ chia, sẽ còn lan xa hơn nữa.
+          </p>
+          <a class="btn btn--primary" href="#/menu-toc">Xem Menu tóc</a>
+        </div>
+      </section>
+
+      <!-- 6. Liên hệ & Hỏi – Đáp (giữ lại để khách vẫn hỏi được) -->
+      <div class="info-grid dh-help">
         <div class="info-copy">
+          <p class="page-kicker">Cần Tóc Mây hỗ trợ?</p>
           <p>
-            Tụi mình chỉ bán online ngay trên website này: xem Menu tóc, tự thiết kế
-            kiểu ưng ý, hoặc nhắn tụi mình để tư vấn qua ảnh cũ và tin nhắn. Bạn không
-            cần chuẩn bị gì nhiều — chỉ cần nói cho tụi mình biết bạn muốn mình trông thế nào.
+            Bạn muốn giới thiệu một người cần được giúp đỡ, muốn cùng chung tay,
+            hay chỉ cần tư vấn chọn tóc — cứ nhắn Tóc Mây qua các kênh bên cạnh nhé.
           </p>
         </div>
 
@@ -10345,7 +11006,7 @@ html.intro-pending .to-top { display: none; }
               <span class="faq-icon" aria-hidden="true"></span>
             </button>
             <div class="faq-panel" id="faq-3" aria-hidden="true">
-              <p>Bộ có sẵn được đổi trong 3 ngày nếu chưa sử dụng và còn nguyên bao bì. Bộ thiết kế riêng không áp dụng đổi trả, nhưng tụi mình luôn hỗ trợ chỉnh lại nếu có vấn đề về độ vừa.</p>
+              <p>Với bộ có sẵn, bạn được đổi trong 7 ngày nếu chưa sử dụng và còn nguyên bao bì. Nếu bộ tóc bị lỗi hoặc hư hỏng khi đến tay bạn (kể cả bộ thiết kế riêng), Tóc Mây sẽ đổi bộ mới cho bạn. Riêng bộ thiết kế riêng thì không đổi vì lý do đổi ý, nhưng Tóc Mây vẫn hỗ trợ chỉnh lại nếu chưa vừa.</p>
             </div>
           </div>
 
@@ -10360,6 +11021,101 @@ html.intro-pending .to-top { display: none; }
           </div>
         </div>
       </section>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       ROUTE: CHÍNH SÁCH  (#/chinh-sach, mở thẳng một mục: #/chinh-sach/doi-tra)
+       Mục có nhãn "Đang cập nhật" là mục chưa có nội dung chính thức:
+       thay đoạn <p class="policy-pending"> bằng nội dung của shop.
+       ========================================================== -->
+  <section class="route page-route" data-route="policy" id="route-policy" aria-labelledby="policyTitle">
+    <div class="shell">
+      <header class="page-head">
+        <p class="page-kicker">Chính sách</p>
+        <h1 class="page-title" id="policyTitle">Mua ở Tóc Mây, <em>rõ ràng từ đầu.</em></h1>
+        <p class="page-lead">Giá, giao hàng, thanh toán và đổi trả — mọi điều bạn cần biết trước khi đặt một mái tóc.</p>
+      </header>
+
+      <div class="policy-layout">
+        <nav class="policy-toc" aria-label="Mục lục chính sách">
+          <a href="#/chinh-sach/gia">Chính sách về giá</a>
+          <a href="#/chinh-sach/bao-mat">Chính sách bảo mật</a>
+          <a href="#/chinh-sach/doi-tra">Đổi trả &amp; hoàn tiền</a>
+          <a href="#/chinh-sach/giao-hang">Giao hàng</a>
+          <a href="#/chinh-sach/thanh-toan">Thanh toán</a>
+          <a href="#/chinh-sach/dieu-kien">Điều kiện và hạn chế</a>
+          <a href="#/chinh-sach/khieu-nai">Giải quyết khiếu nại</a>
+          <a href="#/chinh-sach/quyen-nghia-vu">Quyền và nghĩa vụ các bên</a>
+        </nav>
+
+        <div class="policy-body">
+          <section class="policy-section" id="cs-gia" aria-labelledby="csGia">
+            <h2 id="csGia">Chính sách về giá</h2>
+            <ul>
+              <li>Giá trên website là giá bán lẻ, tính bằng đồng Việt Nam (VNĐ).</li>
+              <li>Với bộ tự thiết kế, giá hiển thị là giá tạm tính theo kích thước và phụ kiện bạn chọn. Tóc Mây gọi điện xác nhận lại giá với bạn trước khi làm.</li>
+              <li>Giá chưa gồm phí giao hàng — xem mục <a href="#/chinh-sach/giao-hang">Giao hàng</a>.</li>
+            </ul>
+          </section>
+
+          <section class="policy-section" id="cs-bao-mat" aria-labelledby="csBaoMat">
+            <h2 id="csBaoMat">Chính sách bảo mật</h2>
+            <ul>
+              <li>Thông tin bạn điền khi đặt hàng (họ tên, số điện thoại, địa chỉ, ghi chú) chỉ dùng để liên hệ, xác nhận và giao đơn.</li>
+              <li>Ảnh bạn tải lên ở Thử tóc AI chỉ được xử lý tạm thời và không lưu trữ.</li>
+            </ul>
+            <p class="policy-pending">Nội dung đầy đủ đang được Tóc Mây cập nhật.</p>
+          </section>
+
+          <section class="policy-section" id="cs-doi-tra" aria-labelledby="csDoiTra">
+            <h2 id="csDoiTra">Chính sách đổi trả &amp; hoàn tiền</h2>
+            <ul>
+              <li>Với bộ có sẵn, bạn được đổi trong 7 ngày nếu chưa sử dụng và còn nguyên bao bì.</li>
+              <li>Nếu bộ tóc bị lỗi hoặc hư hỏng khi đến tay bạn (kể cả bộ thiết kế riêng), Tóc Mây sẽ đổi bộ mới cho bạn.</li>
+              <li>Bộ thiết kế riêng không đổi vì lý do đổi ý, nhưng Tóc Mây vẫn hỗ trợ chỉnh lại nếu chưa vừa.</li>
+            </ul>
+            <p class="policy-pending">Thông tin về hoàn tiền đang được Tóc Mây cập nhật.</p>
+          </section>
+
+          <section class="policy-section" id="cs-giao-hang" aria-labelledby="csGiaoHang">
+            <h2 id="csGiaoHang">Chính sách giao hàng</h2>
+            <ul>
+              <li>Tóc Mây chỉ bán online và giao hàng toàn quốc.</li>
+              <li>Bộ có sẵn thường được gửi trong 2–4 ngày làm việc. Bộ thiết kế riêng cần thêm thời gian chỉnh kiểu và màu; Tóc Mây báo thời gian cụ thể khi xác nhận đơn.</li>
+              <li>Phí giao hàng 30.000đ, miễn phí cho đơn từ 2.000.000đ. Tóc Mây xác nhận lại đơn và phí giao trước khi gửi.</li>
+            </ul>
+          </section>
+
+          <section class="policy-section" id="cs-thanh-toan" aria-labelledby="csThanhToan">
+            <h2 id="csThanhToan">Chính sách thanh toán</h2>
+            <ul>
+              <li>Tóc Mây gọi điện xác nhận đơn trước khi gửi.</li>
+              <li>Bạn thanh toán bằng tiền mặt khi nhận hàng.</li>
+            </ul>
+          </section>
+
+          <section class="policy-section" id="cs-dieu-kien" aria-labelledby="csDieuKien">
+            <h2 id="csDieuKien">Các điều kiện và hạn chế</h2>
+            <p class="policy-pending">Nội dung đang được Tóc Mây cập nhật.</p>
+          </section>
+
+          <section class="policy-section" id="cs-khieu-nai" aria-labelledby="csKhieuNai">
+            <h2 id="csKhieuNai">Phương thức giải quyết khiếu nại</h2>
+            <p class="policy-pending">Nội dung đang được Tóc Mây cập nhật.</p>
+          </section>
+
+          <section class="policy-section" id="cs-quyen-nghia-vu" aria-labelledby="csQuyen">
+            <h2 id="csQuyen">Quyền và nghĩa vụ của các bên</h2>
+            <p class="policy-pending">Nội dung đang được Tóc Mây cập nhật.</p>
+          </section>
+
+          <p class="policy-contact">
+            Cần hỏi thêm? Gọi <a href="tel:0900000000">0900 000 000</a>, email
+            <a href="mailto:hello@tocmay.vn">hello@tocmay.vn</a>, hoặc xem mục <a href="#/thong-tin">Mây đồng hành</a>.
+          </p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -10714,7 +11470,7 @@ html.intro-pending .to-top { display: none; }
           <li><a href="#/menu-toc">Menu tóc</a></li>
           <li><a href="#/tu-thiet-ke">Tự thiết kế</a></li>
           <li><a href="#/thu-toc-ai">Thử tóc AI</a></li>
-          <li><a href="#/thong-tin">Thông tin</a></li>
+          <li><a href="#/thong-tin">Mây đồng hành</a></li>
         </ul>
       </nav>
 
@@ -10726,6 +11482,23 @@ html.intro-pending .to-top { display: none; }
           <li><a href="#/menu-toc" data-menu-filter="long">Tóc dài</a></li>
           <li><a href="#/menu-toc" data-menu-filter="male">Tóc nam</a></li>
           <li><a href="#/menu-toc" data-menu-filter="care">Chăm sóc &amp; phụ kiện</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-col footer-col--policy" aria-label="Chính sách">
+        <h3>Chính sách</h3>
+        <ul>
+          <li><a href="#/menu-toc">Tìm kiếm</a></li>
+          <li><a href="#/ve-tui-minh">Giới thiệu</a></li>
+          <li><a href="#/chinh-sach/gia">Chính sách về giá</a></li>
+          <li><a href="#/chinh-sach/bao-mat">Chính sách bảo mật</a></li>
+          <li><a href="#/chinh-sach/doi-tra">Chính sách đổi trả &amp; hoàn tiền</a></li>
+          <li><a href="#/chinh-sach/giao-hang">Chính sách giao hàng</a></li>
+          <li><a href="#/chinh-sach/thanh-toan">Chính sách thanh toán</a></li>
+          <li><a href="#/chinh-sach/dieu-kien">Các điều kiện và hạn chế</a></li>
+          <li><a href="#/chinh-sach/khieu-nai">Phương thức giải quyết khiếu nại</a></li>
+          <li><a href="#/chinh-sach/quyen-nghia-vu">Quyền và nghĩa vụ của các bên</a></li>
+          <li><a href="#/thong-tin">Liên hệ</a></li>
         </ul>
       </nav>
 
@@ -10805,6 +11578,11 @@ const TEXTURES = [
   { id: "curly", name: "Xoăn lọn", desc: "Từng lọn nhỏ, mềm và dày", price: PRICES.texture.curly },
   { id: "wave", name: "Uốn sóng", desc: "Sóng lớn, bay nhẹ theo bước chân", price: PRICES.texture.wave }
 ];
+
+/* Tóc nam chỉ có 3 kiểu: Thẳng, Xoăn nhẹ, Xoăn lọn (không có Uốn sóng). */
+function texturesFor(gender) {
+  return gender === "male" ? TEXTURES.filter((item) => item.id !== "wave") : TEXTURES;
+}
 
 const COLORS = [
   { id: "black", name: "Đen tự nhiên", hex: "#302A27", price: 0 },
@@ -11002,6 +11780,8 @@ function getSizeLabel() {
 
 function totalPrice() {
   if (!state.gender) return 0;
+  /* Mới chọn Nam/Nữ, chưa chọn gì thêm: chưa có sản phẩm nên chưa tính tiền. */
+  if (!state.length && !state.texture && !state.color && !state.size && !state.accessories.length) return 0;
   const base = PRICES.base[state.gender] || 0;
   const length = getLength()?.price || 0;
   const texture = getTexture()?.price || 0;
@@ -11016,6 +11796,7 @@ function totalPrice() {
 /* Phí giao hàng dự kiến: miễn phí từ 2.000.000đ. */
 function getShippingFee() {
   if (!state.gender && !state.catalogProduct) return 0;
+  if (getOrderTotal() <= 0) return 0;
   return getOrderTotal() >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE;
 }
 
@@ -11086,7 +11867,7 @@ function restoreDesignDraft() {
   if (state.gender && (LENGTHS[state.gender] || []).some((item) => item.id === draft.length)) {
     state.length = draft.length;
   }
-  if (TEXTURES.some((item) => item.id === draft.texture)) state.texture = draft.texture;
+  if (texturesFor(state.gender).some((item) => item.id === draft.texture)) state.texture = draft.texture;
   if (COLORS.some((item) => item.id === draft.color)) state.color = draft.color;
   if (DESIGN_SIZES.some((item) => item.id === draft.size)) state.size = draft.size;
   const circumference = Number(draft.headCircumference);
@@ -11764,6 +12545,10 @@ function getDesignerPhotoCandidates(cfg, photoKey) {
 
   /* Cho phép sau này thêm ảnh chụp riêng cho đúng tổ hợp vào images/design/. */
   const nothingChosen = !state.gender && !state.length && !state.texture && !state.catalogProduct;
+  /* Mới chọn Nam/Nữ, chưa chọn độ dài hay kiểu tóc: hiện ảnh chân dung của giới tính đó. */
+  if (state.gender && !state.length && !state.texture && !state.catalogProduct) {
+    addSource(designPhotoSrc("gender", cfg.gender));
+  }
   if (!nothingChosen) {
     /* Ưu tiên bộ ảnh AI dùng chung: đúng độ dài trước, rồi kiểu tóc (nữ), rồi ảnh phong cách. */
     if (state.texture) {
@@ -12016,7 +12801,7 @@ function renderTextureOptions() {
   const container = $("#textureOptions");
   if (!container) return;
 
-  container.innerHTML = TEXTURES.map((option) => {
+  container.innerHTML = texturesFor(state.gender).map((option) => {
     const photo = state.gender && state.length
       ? designComboSrc(state.gender, state.length, option.id)
       : designPhotoSrc("texture", option.id);
@@ -12421,7 +13206,8 @@ const ROUTE_HASHES = {
   menu: "#/menu-toc",
   design: "#/tu-thiet-ke",
   tryon: "#/thu-toc-ai",
-  info: "#/thong-tin"
+  info: "#/thong-tin",
+  policy: "#/chinh-sach"
 };
 const HASH_ROUTES = Object.fromEntries(Object.entries(ROUTE_HASHES).map(([key, value]) => [value, key]));
 const ROUTE_TITLES = {
@@ -12429,12 +13215,34 @@ const ROUTE_TITLES = {
   menu: "Menu tóc — Tóc Mây",
   design: "Tự thiết kế — Tóc Mây",
   tryon: "Thử tóc AI — Tóc Mây",
-  info: "Thông tin — Tóc Mây"
+  info: "Mây đồng hành — Tóc Mây",
+  policy: "Chính sách — Tóc Mây"
 };
 let currentRoute = "about";
 
+/* Trang Chính sách mở thẳng một mục: #/chinh-sach/doi-tra → mục #cs-doi-tra */
+const POLICY_PREFIX = "#/chinh-sach/";
+function policySectionFromHash(hash = location.hash) {
+  return hash.startsWith(POLICY_PREFIX) ? decodeURIComponent(hash.slice(POLICY_PREFIX.length)) : "";
+}
+function routeFromHashLoose(hash = location.hash) {
+  if (HASH_ROUTES[hash]) return HASH_ROUTES[hash];
+  return policySectionFromHash(hash) ? "policy" : null;
+}
+function scrollToPolicySection(slug) {
+  const target = slug && document.getElementById(`cs-${slug}`);
+  if (!target) return;
+  window.setTimeout(() => {
+    stopSmoothScroll();
+    const offset = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
+    scrollInstant(y);
+    syncSmoothScroll(y);
+  }, 60);
+}
+
 function routeFromHash(hash = location.hash) {
-  return HASH_ROUTES[hash] || "about";
+  return routeFromHashLoose(hash) || "about";
 }
 
 function jumpToTop() {
@@ -12451,6 +13259,15 @@ function updateNavIndicator(route = currentRoute) {
   const activeLink = $(`.nav-link[data-route="${route}"]`);
   const indicator = $("#navIndicator");
   const nav = $("#mainNav");
+  if (indicator && !activeLink) {
+    /* Trang không có trên menu (vd. Chính sách): bỏ gạch chân và trạng thái đang chọn */
+    indicator.style.width = "0px";
+    $$(".nav-link").forEach((link) => {
+      link.classList.remove("is-active");
+      link.removeAttribute("aria-current");
+    });
+    return;
+  }
   if (!activeLink || !indicator) return;
 
   $$(".nav-link").forEach((link) => {
@@ -12662,7 +13479,7 @@ function navigateTo(route) {
 
 function initRouting() {
   const initial = introActive ? "about" : routeFromHash();
-  if (introActive || !HASH_ROUTES[location.hash]) {
+  if (introActive || !routeFromHashLoose()) {
     try {
       history.replaceState(null, "", ROUTE_HASHES[initial]);
     } catch (error) {
@@ -12670,6 +13487,7 @@ function initRouting() {
     }
   }
   applyRoute(initial);
+  if (initial === "policy") scrollToPolicySection(policySectionFromHash());
 }
 
 /* ============================================================
@@ -13832,6 +14650,9 @@ function selectGender(gender) {
     const validLengths = LENGTHS[gender].map((item) => item.id);
     if (state.length && !validLengths.includes(state.length)) {
       state.length = null;
+    }
+    if (state.texture && !texturesFor(gender).some((item) => item.id === state.texture)) {
+      state.texture = null;
     }
 
     /* Bỏ phụ kiện không phù hợp với phong cách mới */
@@ -15290,7 +16111,7 @@ function chatBotReply(message) {
     .replace(/\p{Diacritic}/gu, "");
 
   if (/tre em|be may|song nho|cho be|con toi|con em/.test(text)) {
-    return "Hiện tại Tóc Mây chưa bán các mẫu tóc cho trẻ em. Bạn có thể xem các mẫu người lớn trong Menu tóc, hoặc mở mục Thông tin để liên hệ với tụi mình.";
+    return "Hiện tại Tóc Mây chưa bán các mẫu tóc cho trẻ em. Bạn có thể xem các mẫu người lớn trong Menu tóc, hoặc mở mục Mây đồng hành để liên hệ với tụi mình.";
   }
   if (/mau toc|doi mau|mau sac|mau nao/.test(text)) {
     return "Mở một bộ tóc trong Menu tóc rồi bấm các nút ở mục Màu có sẵn. Ảnh chính và ảnh phụ sẽ đổi theo màu nếu bộ ảnh màu đó đã có.";
@@ -15308,9 +16129,9 @@ function chatBotReply(message) {
     return "Giá tạm tính hiển thị trên từng bộ tóc trong Menu tóc. Phí giao hàng chưa gồm trong giá; tụi mình sẽ xác nhận chi phí trước khi gửi.";
   }
   if (/lien he|dien thoai|email|nguoi that|tu van vien/.test(text)) {
-    return "Bạn có thể mở mục Thông tin để xem số điện thoại, email và các kênh liên hệ của tụi mình.";
+    return "Bạn có thể mở mục Mây đồng hành để xem số điện thoại, email và các kênh liên hệ của tụi mình.";
   }
-  return "Mình có thể giúp bạn tìm hiểu kiểu tóc, màu tóc, giao hàng hoặc đổi trả. Chọn một gợi ý bên dưới, hoặc mở mục Thông tin để liên hệ với tụi mình.";
+  return "Mình có thể giúp bạn tìm hiểu kiểu tóc, màu tóc, giao hàng hoặc đổi trả. Chọn một gợi ý bên dưới, hoặc mở mục Mây đồng hành để liên hệ với tụi mình.";
 }
 
 function initChatWidget() {
@@ -16062,6 +16883,18 @@ function initEvents() {
       return;
     }
 
+    if (href.startsWith(POLICY_PREFIX)) {
+      event.preventDefault();
+      try {
+        history.pushState(null, "", href);
+      } catch (error) {
+        location.hash = href;
+      }
+      if (currentRoute !== "policy") applyRoute("policy");
+      scrollToPolicySection(policySectionFromHash(href));
+      return;
+    }
+
     if (href.startsWith("#/")) {
       event.preventDefault();
       navigateTo(routeFromHash(href));
@@ -16081,14 +16914,14 @@ function initEvents() {
     }
   });
 
-  window.addEventListener("popstate", () => {
-    const route = HASH_ROUTES[location.hash];
-    if (route) applyRoute(route);
-  });
-  window.addEventListener("hashchange", () => {
-    const route = HASH_ROUTES[location.hash];
-    if (route) applyRoute(route);
-  });
+  const syncRouteFromHash = () => {
+    const route = routeFromHashLoose();
+    if (!route) return;
+    if (route !== currentRoute || route !== "policy") applyRoute(route);
+    if (route === "policy") scrollToPolicySection(policySectionFromHash());
+  };
+  window.addEventListener("popstate", syncRouteFromHash);
+  window.addEventListener("hashchange", syncRouteFromHash);
 
   window.addEventListener("resize", () => updateNavIndicator(currentRoute));
   window.addEventListener("load", () => updateNavIndicator(currentRoute));
@@ -18241,6 +19074,35 @@ if (document.readyState === "loading") {
   window.addEventListener("resize", schedule);
   window.addEventListener("hashchange", update);
   new MutationObserver(update).observe(route, { attributes: true, attributeFilter: ["class"] });
+  update();
+})();
+</script>
+<script>
+/* Mây đồng hành: sợi tóc tự vẽ ra theo độ cuộn, nút thắt sáng lên khi tới */
+(function () {
+  var strand = document.querySelector("#route-info .dh-strand");
+  if (!strand) return;
+  var knots = Array.prototype.slice.call(strand.querySelectorAll(".dh-knot"));
+  var marks = [0.14, 0.5, 0.86];
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var p = 1;
+    if (!reduce.matches) {
+      var r = strand.getBoundingClientRect();
+      var vh = window.innerHeight || 800;
+      if (r.height === 0) return; /* trang đang ẩn */
+      p = (vh * 0.85 - r.top) / (r.height + vh * 0.3);
+      p = Math.max(0, Math.min(1, p));
+    }
+    strand.style.setProperty("--dh-draw", p.toFixed(3));
+    knots.forEach(function (k, i) { k.classList.toggle("is-on", p >= marks[i]); });
+  }
+  function request() { if (!ticking) { ticking = true; if (document.hidden) update(); else requestAnimationFrame(update); } }
+  window.addEventListener("scroll", request, { passive: true });
+  window.addEventListener("resize", request);
+  window.addEventListener("hashchange", function () { setTimeout(update, 80); });
   update();
 })();
 </script>
