@@ -11780,6 +11780,10 @@ const DESIGN_IMAGE_SET = {
 */
 function designComboSrc(gender, length, texture, color) {
   if (!gender || !length || !texture) return "";
+  /* Bộ ảnh thật theo màu cho nam thẳng trung bình (Gemini) dùng định dạng JPG. */
+  if (gender === "male" && length === "medium" && texture === "straight") {
+    return `images/design/combo/m-medium-straight${color ? `-${color}` : ""}.jpg`;
+  }
   const g = gender === "male" ? "m" : "f";
   return `images/design/combo/${g}-${length}-${texture}${color ? `-${color}` : ""}.webp`;
 }
