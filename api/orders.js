@@ -13,33 +13,69 @@ function newOrderCode() {
   return `TM${vn}-${[...bytes].map((b) => alphabet[b % alphabet.length]).join("")}`;
 }
 
-function emailHtml(o, items) {
+function emailHtml(o, items, contact = {}) {
+  const phone = contact.phone || "0900 000 000";
+  const mail = contact.email || "hello@tocmay.vn";
+  const hours = contact.hours || "";
+  const qty = items.reduce((s, it) => s + it.qty, 0);
   const rows = items.map((it) =>
-    `<tr><td style="padding:10px 0;border-bottom:1px solid #EFE4D8"><strong>${h(it.name)}</strong>` +
-    (it.color ? `<div style="color:#7C675C;font-size:13px">Màu: ${h(it.color)}</div>` : "") + `</td>` +
-    `<td style="padding:10px 8px;border-bottom:1px solid #EFE4D8;text-align:center">x${it.qty}</td>` +
-    `<td style="padding:10px 0;border-bottom:1px solid #EFE4D8;text-align:right;white-space:nowrap">${vnd(it.lineTotal)}</td></tr>`).join("");
-  return `<!DOCTYPE html><html><body style="margin:0;background:#FFF8F0;font-family:Arial,Helvetica,sans-serif;color:#4A3B35">
-<div style="max-width:560px;margin:0 auto;padding:28px 18px"><div style="background:#FFFCF8;border:1px solid #EFE4D8;border-radius:18px;padding:28px">
-<p style="margin:0 0 6px;color:#C57D4E;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Tóc Mây</p>
-<h1 style="margin:0 0 12px;font-size:22px">Đã xác nhận đơn hàng ${h(o.code)}</h1>
-<p style="margin:0 0 18px;line-height:1.6">Chào ${h(o.name)}, cảm ơn bạn đã đặt hàng. Tụi mình đã ghi nhận đơn và sẽ gọi điện xác nhận trước khi giao.</p>
-<table style="width:100%;border-collapse:collapse;font-size:14px">${rows}</table>
-<table style="width:100%;font-size:14px;margin-top:12px">
-<tr><td style="padding:3px 0">Tạm tính</td><td style="text-align:right">${vnd(o.subtotal)}</td></tr>
-<tr><td style="padding:3px 0">Phí giao hàng</td><td style="text-align:right">${o.shipping === 0 ? "Miễn phí" : vnd(o.shipping)}</td></tr>
-<tr><td style="padding:8px 0 0;font-size:16px"><strong>Tổng thanh toán</strong></td><td style="padding-top:8px;text-align:right;font-size:16px"><strong>${vnd(o.total)}</strong></td></tr></table>
-<div style="margin-top:20px;padding:14px 16px;background:#FDF3EA;border-radius:12px;font-size:14px;line-height:1.55">
-<p style="margin:0 0 4px"><strong>Người nhận:</strong> ${h(o.name)}</p>
-<p style="margin:4px 0"><strong>Điện thoại:</strong> ${h(o.phone)}</p>
-<p style="margin:4px 0"><strong>Địa chỉ:</strong> ${h(o.address)}</p>
-${o.note ? `<p style="margin:4px 0"><strong>Ghi chú:</strong> ${h(o.note)}</p>` : ""}
-<p style="margin:4px 0 0"><strong>Thanh toán:</strong> Khi nhận hàng (COD)</p></div>
-<p style="margin:20px 0 0;font-size:13px;color:#7C675C;line-height:1.6">Nếu bạn không đặt đơn này, hãy bỏ qua email hoặc trả lời để tụi mình huỷ giúp bạn.</p>
-</div></div></body></html>`;
+    `<tr><td style="padding:14px 0;border-bottom:1px solid #F1E6DA;font-size:15px;color:#4A3B35"><strong>${h(it.name)}</strong>` +
+    (it.color ? `<div style="color:#8A7468;font-size:13px;padding-top:3px">Màu: ${h(it.color)}</div>` : "") + `</td>` +
+    `<td style="padding:14px 10px;border-bottom:1px solid #F1E6DA;text-align:center;font-size:14px;color:#8A7468">x${it.qty}</td>` +
+    `<td style="padding:14px 0;border-bottom:1px solid #F1E6DA;text-align:right;white-space:nowrap;font-size:15px;color:#4A3B35">${vnd(it.lineTotal)}</td></tr>`).join("");
+  const step = (n, title, text) =>
+    `<tr><td valign="top" style="width:34px;padding:0 0 14px"><div style="width:26px;height:26px;line-height:26px;border-radius:13px;background:#F8E3D2;color:#8E542C;font-size:13px;font-weight:bold;text-align:center">${n}</div></td>` +
+    `<td valign="top" style="padding:0 0 14px;font-size:14px;line-height:1.55;color:#4A3B35"><strong>${title}</strong><br><span style="color:#8A7468">${text}</span></td></tr>`;
+  const infoRow = (label, value) =>
+    `<tr><td valign="top" style="padding:5px 0;width:92px;font-size:13px;color:#8A7468">${label}</td><td style="padding:5px 0;font-size:14px;line-height:1.5;color:#4A3B35">${value}</td></tr>`;
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Xác nhận đơn hàng ${h(o.code)}</title></head>
+<body style="margin:0;padding:0;background:#FFF8F0;font-family:Arial,Helvetica,sans-serif;color:#4A3B35">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">Tóc Mây đã nhận đơn ${h(o.code)} của bạn. Tổng thanh toán ${vnd(o.total)}.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF8F0"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
+<tr><td align="center" style="padding:0 0 18px;font-family:Georgia,'Times New Roman',serif;font-size:28px;letter-spacing:.04em;color:#8E542C">Tóc Mây</td></tr>
+<tr><td style="background:#FFFCF8;border:1px solid #EFE4D8;border-radius:20px;overflow:hidden">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+  <tr><td style="background:#F8E3D2;padding:30px 32px 26px;text-align:center">
+    <div style="width:46px;height:46px;line-height:46px;border-radius:23px;background:#C57D4E;color:#fff;font-size:24px;margin:0 auto 14px">&#10003;</div>
+    <h1 style="margin:0 0 8px;font-size:23px;line-height:1.3;color:#4A3B35">Tụi mình đã nhận đơn của bạn</h1>
+    <p style="margin:0;font-size:14px;color:#8E542C">Mã đơn <strong style="letter-spacing:.06em">${h(o.code)}</strong></p>
+  </td></tr>
+  <tr><td style="padding:28px 32px 8px">
+    <p style="margin:0 0 20px;font-size:15px;line-height:1.65">Chào ${h(o.name)}, cảm ơn bạn đã tin chọn Tóc Mây. Dưới đây là chi tiết đơn hàng gồm ${qty} sản phẩm của bạn.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #F1E6DA">${rows}</table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px">
+      <tr><td style="padding:4px 0;font-size:14px;color:#8A7468">Tạm tính</td><td style="padding:4px 0;text-align:right;font-size:14px">${vnd(o.subtotal)}</td></tr>
+      <tr><td style="padding:4px 0;font-size:14px;color:#8A7468">Phí giao hàng</td><td style="padding:4px 0;text-align:right;font-size:14px">${o.shipping === 0 ? "Miễn phí" : vnd(o.shipping)}</td></tr>
+      <tr><td style="padding:12px 0 0;border-top:1px solid #F1E6DA;font-size:16px"><strong>Tổng thanh toán</strong></td><td style="padding:12px 0 0;border-top:1px solid #F1E6DA;text-align:right;font-size:20px;color:#8E542C"><strong>${vnd(o.total)}</strong></td></tr>
+    </table>
+  </td></tr>
+  <tr><td style="padding:18px 32px 6px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FDF3EA;border-radius:14px"><tr><td style="padding:18px 20px">
+      <div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C57D4E;padding-bottom:8px"><strong>Thông tin nhận hàng</strong></div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        ${infoRow("Người nhận", h(o.name))}${infoRow("Điện thoại", h(o.phone))}${infoRow("Địa chỉ", h(o.address))}${o.note ? infoRow("Ghi chú", h(o.note)) : ""}${infoRow("Thanh toán", "Khi nhận hàng (COD)")}
+      </table>
+    </td></tr></table>
+  </td></tr>
+  <tr><td style="padding:22px 32px 8px">
+    <div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C57D4E;padding-bottom:12px"><strong>Bước tiếp theo</strong></div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      ${step(1, "Tụi mình gọi xác nhận", `Tóc Mây sẽ gọi tới ${h(o.phone)} để xác nhận đơn trước khi giao.`)}
+      ${step(2, "Đóng gói và giao hàng", "Đơn được chuẩn bị cẩn thận và gửi tới địa chỉ của bạn.")}
+      ${step(3, "Nhận hàng và thanh toán", "Bạn kiểm tra sản phẩm rồi thanh toán cho người giao hàng.")}
+    </table>
+  </td></tr>
+  <tr><td style="padding:10px 32px 30px">
+    <p style="margin:0;font-size:13px;line-height:1.65;color:#8A7468">Cần đổi thông tin hoặc huỷ đơn? Chỉ cần trả lời email này hoặc gọi <a href="tel:${h(phone.replace(/\s/g, ""))}" style="color:#8E542C">${h(phone)}</a>${hours ? ` (${h(hours)})` : ""}. Nếu bạn không đặt đơn này, hãy bỏ qua email hoặc báo để tụi mình huỷ giúp bạn.</p>
+  </td></tr>
+  </table>
+</td></tr>
+<tr><td align="center" style="padding:20px 10px 0;font-size:12px;line-height:1.7;color:#8A7468">Tóc Mây · <a href="mailto:${h(mail)}" style="color:#8A7468">${h(mail)}</a><br>Email này được gửi tự động vì bạn vừa đặt hàng tại Tóc Mây.</td></tr>
+</table></td></tr></table></body></html>`;
 }
 
-async function sendEmail(order, items) {
+async function sendEmail(order, items, contact) {
   const user = (process.env.SMTP_USER || "").trim();
   const pass = (process.env.SMTP_PASS || "").replace(/\s/g, "");
   if (!user || !pass || /^x+$/.test(pass)) return { status: "chua_cau_hinh" };
@@ -59,7 +95,7 @@ async function sendEmail(order, items) {
       to: order.email,
       bcc: (process.env.SHOP_NOTIFY_EMAIL || "").trim() || undefined,
       subject: `Tóc Mây — Xác nhận đơn hàng ${order.code}`,
-      html: emailHtml(order, items),
+      html: emailHtml(order, items, contact),
     });
     return { status: "da_gui" };
   } catch (e) {
@@ -129,7 +165,7 @@ export default async function handler(req, res) {
   if (!rl.allowed) return fail(429, "Bạn vừa đặt nhiều đơn liên tiếp. Thử lại sau ít phút nhé.");
 
   const order = { code: newOrderCode(), createdAt: new Date().toISOString(), name, phone, email, address, note, subtotal, shipping, total };
-  const mail = await sendEmail(order, items);
+  const mail = await sendEmail(order, items, kb.data.contact);
 
   // Lưu đơn: Redis nếu có; luôn ghi log để shop xem lại ở Vercel → Logs.
   const record = { ...order, items, paymentMethod: "COD", status: "moi", emailStatus: mail.status, emailError: mail.error || null };
