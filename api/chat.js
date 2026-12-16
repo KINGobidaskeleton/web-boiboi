@@ -1,6 +1,6 @@
 // Chat AI tư vấn Tóc Mây trên Vercel: gọi LLM qua Hugging Face Inference Providers (dùng chung HF_TOKEN).
 import { getKnowledge, resolveEnrichments } from "./_lib/knowledge.js";
-import { chatConfig } from "./_lib/chatconfig.js";
+import { chatProviders } from "./_lib/chatconfig.js";
 import { parseBody, clientIp, rateLimit } from "./_lib/util.js";
 
 async function ask(url, model, messages, token, signal) {
@@ -50,9 +50,8 @@ export default async function handler(req, res) {
   }
   clean = clean.slice(-10);
 
-  const cfg = chatConfig();
-  const token = cfg.token;
-  if (!token) {
+  const providers = chatProviders();
+  if (!providers.length) {
     return res.status(502).json({ ok: false, fallback: true, error: "Trợ lý AI chưa được cấu hình." });
   }
 
@@ -69,15 +68,20 @@ export default async function handler(req, res) {
 
   const signal = AbortSignal.timeout(24_000);
   const errors = [];
-  for (const model of cfg.models) {
-    try {
-      const reply = await ask(cfg.url, model, messages, token, signal);
-      if (!reply) throw new Error("rỗng");
-      const { productIds, actions } = resolveEnrichments(reply, kb);
-      return res.status(200).json({ ok: true, reply, productIds, actions, fallback: false });
-    } catch (e) {
-      errors.push(`${model}: ${e?.message || e}`);
-      if (signal.aborted) break;
+  outer: for (const p of providers) {
+    for (const model of p.models) {
+      try {
+        const reply = await ask(p.url, model, messages, p.token, signal);
+        if (!reply) throw new Error("rỗng");
+        const { productIds, actions } = resolveEnrichments(reply, kb);
+        return res.status(200).json({ ok: true, reply, productIds, actions, fallback: false });
+      } catch (e) {
+        const msg = String(e?.message || e);
+        errors.push(`${p.name}/${model}: ${msg}`);
+        if (signal.aborted) break outer;
+        // Hết credit / sai key / hết hạn mức: đổi model cùng nhà cũng vô ích, sang nhà kế tiếp.
+        if (/HTTP (401|402|403|429)/.test(msg)) break;
+      }
     }
   }
   console.error("[chat] lỗi:", errors.join(" | "));
