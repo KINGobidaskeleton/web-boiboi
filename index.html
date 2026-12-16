@@ -6463,7 +6463,11 @@ body { overflow-x: visible; }
     transform 0.45s cubic-bezier(0.22, 0.61, 0.2, 1),
     opacity 0.35s ease;
 }
-.site-top.is-hidden {
+/* --hdr-scrub (0..1): trang chủ đẩy header lên theo đúng cú cuộn ở đầu trang */
+html.is-home .site-top { transform: translate3d(0, calc(var(--hdr-scrub, 0) * -100%), 0); }
+.site-top.is-scrubbing { transition: none; }
+.site-top.is-hidden,
+html.is-home .site-top.is-hidden {
   transform: translate3d(0, -100%, 0);
   opacity: 0;
   pointer-events: none;
@@ -13686,6 +13690,27 @@ function initHomeFrame() {
     }
     if (data.type === "tocmay:home-ready") {
       if (typeof postHomeInset === "function") postHomeInset(true);
+      try {
+        frame.contentWindow.postMessage({ type: "tocmay:header-state", hidden: !!siteTop?.classList.contains("is-hidden") }, location.origin);
+      } catch (error) {
+        /* bỏ qua */
+      }
+      return;
+    }
+    /* Trang chủ ở đầu trang: header trượt theo đúng cú cuộn (p: 0 = hiện đủ, 1 = khuất hẳn) */
+    if (data.type === "tocmay:home-header-offset") {
+      if (currentRoute !== "about" || !siteTop) return;
+      const p = Math.max(0, Math.min(1, Number(data.p) || 0));
+      siteTop.classList.toggle("is-scrubbing", p > 0 && p < 1);
+      if (p >= 1) {
+        homeHeaderHeld = true;
+        siteTop.style.setProperty("--hdr-scrub", "0");
+        setSiteTopHidden(true, true);
+      } else {
+        homeHeaderHeld = p > 0;
+        siteTop.style.setProperty("--hdr-scrub", String(p));
+        setSiteTopHidden(false, true);
+      }
       return;
     }
     if (data.type !== "tocmay:navigate") return;
@@ -15826,6 +15851,29 @@ let lastScrollY = window.scrollY;
 let homeScrollY = 0;
 let lastHomeInsetTop = -1;
 let promoBaseHeight = readPromoHeight();
+/* Trang chủ ở đầu trang tự ẩn header trước khi cho nội dung cuộn: giữ trạng thái ẩn đó
+   cho tới khi người dùng cuộn ngược lên (không bật lại chỉ vì vị trí cuộn còn gần 0). */
+let homeHeaderHeld = false;
+
+/* Ẩn/hiện header và báo cho trang chủ (trong khung) biết header đang ở trạng thái nào */
+function setSiteTopHidden(hidden, fromHome = false) {
+  if (!siteTop) return;
+  const changed = siteTop.classList.contains("is-hidden") !== hidden;
+  if (!fromHome && changed) {
+    /* trang cha tự ẩn/hiện (cuộn giữa trang): bỏ độ trượt theo tay, để hiệu ứng trượt thường chạy */
+    siteTop.classList.remove("is-scrubbing");
+    siteTop.style.setProperty("--hdr-scrub", "0");
+  }
+  siteTop.classList.toggle("is-hidden", hidden);
+  /* thay đổi do chính trang chủ yêu cầu thì không cần báo ngược lại */
+  if (!changed || fromHome) return;
+  const frame = document.getElementById("homeFrame");
+  try {
+    frame?.contentWindow?.postMessage({ type: "tocmay:header-state", hidden }, location.origin);
+  } catch (error) {
+    /* file:// không có origin chung — bỏ qua. */
+  }
+}
 
 function readPromoHeight() {
   const value = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--promo-h"));
@@ -15861,8 +15909,9 @@ function updateSiteTop(y) {
     const delta = scrollPos - lastScrollY;
     const goingDown = delta > 2;
     const goingUp = delta < -2;
-    if (scrollPos > 20 && goingDown) siteTop.classList.add("is-hidden");
-    else if (goingUp || scrollPos < 12) siteTop.classList.remove("is-hidden");
+    if (goingUp) homeHeaderHeld = false;
+    if (scrollPos > 20 && goingDown) setSiteTopHidden(true);
+    else if (goingUp || (scrollPos < 12 && !homeHeaderHeld)) setSiteTopHidden(false);
 
     if (Math.abs(delta) >= 2 || scrollPos === 0) {
       lastScrollY = scrollPos;
@@ -15875,8 +15924,19 @@ function updateSiteTop(y) {
 function syncHeaderOnRoute(route) {
   const activeY = route === "about" ? homeScrollY : window.scrollY;
   lastScrollY = activeY;
+  homeHeaderHeld = false;
+  if (siteTop) {
+    siteTop.classList.remove("is-scrubbing");
+    siteTop.style.setProperty("--hdr-scrub", "0");
+  }
   updateSiteTop(activeY);
-  if (siteTop) siteTop.classList.remove("is-hidden");
+  setSiteTopHidden(false);
+  /* luôn báo trang chủ là header đang hiện đủ, kể cả khi lúc rời đi header còn trượt dở */
+  try {
+    document.getElementById("homeFrame")?.contentWindow?.postMessage({ type: "tocmay:header-state", hidden: false }, location.origin);
+  } catch (error) {
+    /* bỏ qua */
+  }
 }
 
 function onScrollFrame() {

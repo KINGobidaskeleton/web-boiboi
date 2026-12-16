@@ -3103,6 +3103,23 @@ const weaveFX=(function(){
     lenis.scrollTo(target,{duration:stepDuration(from,target),easing:REDUCED?t=>t:t=>-(Math.cos(Math.PI*t)-1)/2,lock:true,force:true,onComplete:()=>{animating=false;doneAt=performance.now();perfBoost(false)}});
   }
 
+  /* cuộn lên từ khung đầu của phần thiết kế: trượt thẳng lên mục phía trên ("Ai cũng có lúc..."),
+     không dừng lại ở khung 0 (khung gần như trống, lúc đi xuống cũng được bỏ qua) */
+  function exitUp(){
+    const prevSec=capSec.previousElementSibling;
+    const target=Math.max(0,prevSec?prevSec.getBoundingClientRect().top+window.scrollY:zoneTop-(window.innerHeight||VH));
+    mode='free';index=0;
+    const from=typeof lenis.animatedScroll==='number'?lenis.animatedScroll:window.scrollY;
+    if(Math.abs(target-from)<2)return;
+    animating=true;perfBoost(true);watchdog(stepDuration(from,target));
+    lenis.scrollTo(target,{duration:stepDuration(from,target),easing:REDUCED?t=>t:t=>-(Math.cos(Math.PI*t)-1)/2,lock:true,force:true,onComplete:()=>{animating=false;doneAt=performance.now();perfBoost(false)}});
+  }
+  /* lùi một khung; lùi tới khung 0 thì đi luôn lên mục trên */
+  function stepUp(from){
+    if(from-1<=0){exitUp();return}
+    stepTo(from-1);
+  }
+
   function onWheel(ev){
     if(ev.ctrlKey||ev.defaultPrevented)return;
     const m=ev.deltaMode===1?16:ev.deltaMode===2?(window.innerHeight||VH):1;
@@ -3139,10 +3156,10 @@ const weaveFX=(function(){
       lastWheelAt=now;mode='stepped';handled=true;gestureAcc=0;
       if(cur>=zoneEnd-1){stepTo(stops.length-1);return}
       const near=stops.findIndex(s=>Math.abs(s-cur)<20);
-      if(near>=0){stepTo(near-1);return}
+      if(near>=0){stepUp(near);return}
       let prev=0;
       for(let k=stops.length-1;k>=0;k--)if(stops[k]<=cur+4){prev=k;break}
-      stepTo(prev);
+      if(prev<=0)exitUp();else stepTo(prev);
       return;
     }
 
@@ -3159,12 +3176,9 @@ const weaveFX=(function(){
       if(gestureAcc<STEP_MIN)return;
       handled=true;exitDown();return;
     }
-    if(dir<0&&index<=0){
-      if(gestureAcc<STEP_MIN)return;
-      handled=true;mode='free';return;
-    }
     if(gestureAcc<STEP_MIN)return;
     handled=true;
+    if(dir<0){stepUp(index);return}
     stepTo(index+dir);
   }
 
@@ -3185,7 +3199,7 @@ const weaveFX=(function(){
     if(Math.abs(dy)<34)return;
     const dir=dy>0?1:-1;
     if(dir>0&&index>=stops.length-1){exitDown();return}
-    if(dir<0&&index<=0){mode='free';return}
+    if(dir<0){stepUp(index);return}
     const next=index+dir;
     if(next>=0&&next<stops.length)stepTo(next);
   }
@@ -3231,7 +3245,7 @@ const weaveFX=(function(){
     if(!dir)return;
     if(animating){ev.preventDefault();return}
     if(dir>0&&index>=stops.length-1){ev.preventDefault();exitDown();return}
-    if(dir<0&&index<=0){mode='free';return}
+    if(dir<0){ev.preventDefault();stepUp(index);return}
     ev.preventDefault();
     const next=index+dir;
     if(next>=0&&next<stops.length)stepTo(next);
@@ -3266,6 +3280,105 @@ const weaveFX=(function(){
   };
 
   buildStops();
+})();
+
+/* ---------- đầu trang: header của trang cha đi theo cú cuộn ----------
+   Ở đầu trang, phần lực cuộn đầu tiên (bằng chiều cao header) chỉ đẩy header trượt lên,
+   theo đúng nhịp lăn/vuốt; header khuất hẳn thì phần lực còn lại cuộn tiếp nội dung ngay,
+   không có khoảng đứng chờ. Cuộn ngược lên ở đầu trang thì header kéo xuống lại theo tay. */
+(function(){
+  if(!(window.parent&&window.parent!==window))return;
+  let H=136;                 /* chiều cao thanh trên cùng (ưu đãi + header), trang cha báo qua tocmay:home-inset */
+  const WHEEL_RATIO=.42;     /* 1px lăn chuột đẩy header 0,42px: cần ~2,4 lần chiều cao header mới ẩn hết, trượt từ tốn hơn */
+  const EASE_K=5.5;          /* độ mềm khi header trôi tới vị trí (nhỏ = chậm, êm) */
+  let cur=0, tgt=0;          /* độ trượt của header, tính bằng px: 0 = hiện đủ, H = khuất hẳn */
+  let raf=0, lastT=0, sentP=-1;
+  let touchY=0, touchOn=false, touchOwn=false;
+
+  const contentY=()=>Math.max(window.scrollY,typeof lenis.targetScroll==='number'?lenis.targetScroll:0);
+  const atTop=()=>contentY()<=.5;
+
+  function send(force){
+    const p=H>0?Math.max(0,Math.min(1,cur/H)):0;
+    const q=Math.round(p*1000)/1000;
+    if(!force&&q===sentP)return;
+    sentP=q;
+    try{window.parent.postMessage({type:'tocmay:home-header-offset',p:q},location.origin)}catch{}
+  }
+  /* làm mượt như Lenis: tiến dần tới đích theo thời gian, không phụ thuộc tốc độ khung hình */
+  function tick(now){
+    const dt=Math.min(.05,(now-(lastT||now))/1000);lastT=now;
+    cur+=(tgt-cur)*(1-Math.exp(-dt*(REDUCED?60:EASE_K)));
+    if(Math.abs(tgt-cur)<.4)cur=tgt;
+    send(false);
+    if(cur!==tgt)raf=requestAnimationFrame(tick);else{raf=0;lastT=0}
+  }
+  function animate(){if(!raf){lastT=0;raf=requestAnimationFrame(tick)}}
+  function setNow(v){cancelAnimationFrame(raf);raf=0;tgt=cur=v;send(false)}
+
+  addEventListener('message',e=>{
+    if(e.origin!==location.origin||!e.data)return;
+    if(e.data.type==='tocmay:home-inset'&&typeof e.data.top==='number'&&e.data.top>0){H=e.data.top;return}
+    /* trang cha tự ẩn/hiện header (vd. cuộn ngược lên giữa trang): đồng bộ lại, không làm động */
+    if(e.data.type==='tocmay:header-state'){setNow(e.data.hidden?H:0)}
+  });
+
+  addEventListener('wheel',ev=>{
+    if(ev.ctrlKey||ev.defaultPrevented)return;
+    const m=ev.deltaMode===1?16:ev.deltaMode===2?(window.innerHeight||VH):1;
+    const dy=ev.deltaY*m;
+    if(!dy||Math.abs(ev.deltaY)<Math.abs(ev.deltaX))return;
+    if(dy>0){
+      if(tgt>=H||!atTop())return;               /* header đã khuất (hoặc đang giữa trang): cuộn bình thường */
+      /* nhịp lăn này chỉ dành cho header; phần dư bỏ qua để header ẩn xong rồi nội dung mới đi,
+         nhịp lăn kế tiếp (tgt đã bằng H) sẽ cuộn nội dung như thường */
+      ev.preventDefault();ev.stopImmediatePropagation();
+      tgt=Math.min(H,tgt+dy*WHEEL_RATIO);animate();
+    }else{
+      if(tgt<=0||!atTop())return;
+      ev.preventDefault();ev.stopImmediatePropagation();
+      tgt=Math.max(0,tgt+dy*WHEEL_RATIO);animate();
+    }
+  },{passive:false,capture:true});
+
+  /* cảm ứng: header bám theo ngón tay 1:1; phần vuốt dư cuộn tiếp nội dung; thả tay giữa chừng thì header tự về chỗ gần hơn */
+  addEventListener('touchstart',ev=>{
+    touchOn=ev.touches.length===1;touchOwn=false;
+    if(touchOn)touchY=ev.touches[0].clientY;
+  },{passive:true});
+  addEventListener('touchmove',ev=>{
+    if(!touchOn||ev.touches.length!==1)return;
+    const y=ev.touches[0].clientY, dy=touchY-y;  /* > 0: vuốt lên = cuộn xuống */
+    touchY=y;
+    if(!touchOwn){
+      if(!atTop())return;
+      if(!((dy>0&&tgt<H)||(dy<0&&tgt>0)))return;
+      touchOwn=true;
+    }
+    ev.preventDefault();
+    let v=Math.max(0,Math.min(H,tgt+dy));
+    const rest=(tgt+dy)-v;
+    setNow(v);
+    if(rest>0)lenis.scrollTo(contentY()+rest,{immediate:true,force:true});
+    else if(rest<0&&contentY()>0)lenis.scrollTo(Math.max(0,contentY()+rest),{immediate:true,force:true});
+  },{passive:false});
+  function touchDone(){
+    if(touchOwn&&cur>0&&cur<H&&atTop()){tgt=cur>H*.4?H:0;animate()}
+    touchOn=false;touchOwn=false;
+  }
+  addEventListener('touchend',touchDone,{passive:true});
+  addEventListener('touchcancel',touchDone,{passive:true});
+
+  addEventListener('keydown',ev=>{
+    if(ev.defaultPrevented||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+    const t=ev.target;
+    if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+    const down=ev.key==='ArrowDown'||ev.key==='PageDown'||(ev.key===' '&&!ev.shiftKey);
+    const up=ev.key==='ArrowUp'||ev.key==='PageUp'||(ev.key===' '&&ev.shiftKey);
+    if(!atTop())return;
+    if(down&&tgt<H){ev.preventDefault();ev.stopImmediatePropagation();tgt=H;animate()}
+    else if(up&&tgt>0){ev.preventDefault();ev.stopImmediatePropagation();tgt=0;animate()}
+  },{capture:true});
 })();
 
 /* ---------- boot ---------- */
