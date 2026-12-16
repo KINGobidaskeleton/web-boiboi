@@ -18104,10 +18104,10 @@ async function runTryOn({ regenerate = false } = {}) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         imageBase64: payloadImage,
-        // Trên Vercel giới hạn body 4,5 MB: chỉ gửi ảnh ghép, bỏ 2 ảnh phụ dành cho AI local
-        userImageBase64: IS_LOCAL_HOST ? tryonState.userImageDataUrl : undefined,
+        // Vercel giới hạn body 4,5 MB: gửi thêm ảnh gốc/ảnh mẫu cho AI local nếu còn vừa dung lượng
+        userImageBase64: (IS_LOCAL_HOST || (payloadImage.length + (tryonState.userImageDataUrl || "").length) < 3.2e6) ? tryonState.userImageDataUrl : undefined,
         refProductId,
-        refImageBase64: IS_LOCAL_HOST ? refImageBase64 : undefined,
+        refImageBase64: (IS_LOCAL_HOST || (payloadImage.length + (tryonState.userImageDataUrl || "").length + (refImageBase64 || "").length) < 3.6e6) ? refImageBase64 : undefined,
         colorInstruction,
         localPrompt,
         enableFaceLock: tryonState.faceLockEnabled,

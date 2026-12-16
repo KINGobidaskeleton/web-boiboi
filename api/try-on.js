@@ -7,7 +7,7 @@ const SPACES = [
   { name: "Qwen-Image-Edit", baseUrl: "https://qwen-qwen-image-edit.hf.space", kind: "qwen-edit" },
 ];
 
-const BUDGET_MS = 55_000; // phải nhỏ hơn maxDuration trong vercel.json
+const BUDGET_MS = 115_000; // phải nhỏ hơn maxDuration trong vercel.json
 
 function getToken() {
   const t = (process.env.HF_TOKEN || "").trim();
@@ -129,7 +129,7 @@ async function runLocal(rawBody, deadline) {
     payload.imageBase64 = rawBody.userImageBase64;
     if (rawBody.localPrompt) payload.prompt = rawBody.localPrompt;
   }
-  const limit = Math.min(Number(process.env.LOCAL_AI_TIMEOUT_MS) || 45_000, deadline - Date.now() - 3000);
+  const limit = Math.min(Number(process.env.LOCAL_AI_TIMEOUT_MS) || 100_000, deadline - Date.now() - 3000);
   const r = await fetch(`${base}/api/try-on`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "1" },
