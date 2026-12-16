@@ -15,6 +15,29 @@ async function ask(url, model, messages, token, signal) {
   return String(j?.choices?.[0]?.message?.content || "").trim();
 }
 
+// Model mặc định có thể bị nhà cung cấp gỡ (404): hỏi danh sách model hiện có và chọn model chat phù hợp.
+const modelCache = new Map();
+async function discoverModel(p, signal) {
+  if (modelCache.has(p.name)) return modelCache.get(p.name);
+  let pick = "";
+  try {
+    const r = await fetch(p.url.replace(/\/chat\/completions$/, "/models"), {
+      headers: { Authorization: `Bearer ${p.token}` },
+      signal,
+    });
+    if (r.ok) {
+      const j = await r.json();
+      const ids = (j?.data || j?.models || [])
+        .map((m) => String(m.id || m.name || "").replace(/^models\//, ""))
+        .filter((id) => id && !/whisper|guard|tts|embed|vision-preview|image|audio|orpheus|safeguard|distil/i.test(id));
+      const prefs = [/llama-3\.3-70b/i, /gemini-2\.5-flash(?!-)/i, /gemini-2\.0-flash(?!-)/i, /gemini.*flash/i, /llama.*70b/i, /llama.*8b/i, /gemma/i, /./];
+      for (const re of prefs) { pick = ids.find((id) => re.test(id)) || ""; if (pick) break; }
+    }
+  } catch { /* bỏ qua */ }
+  modelCache.set(p.name, pick);
+  return pick;
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method === "OPTIONS") return res.status(204).end();
@@ -80,6 +103,19 @@ export default async function handler(req, res) {
         errors.push(`${p.name}/${model}: ${msg}`);
         if (signal.aborted) break outer;
         // Hết credit / sai key / hết hạn mức: đổi model cùng nhà cũng vô ích, sang nhà kế tiếp.
+        if (/HTTP 404/.test(msg)) {
+          const alt = await discoverModel(p, signal);
+          if (alt && !p.models.includes(alt)) {
+            try {
+              const reply = await ask(p.url, alt, messages, p.token, signal);
+              if (reply) {
+                const { productIds, actions } = resolveEnrichments(reply, kb);
+                return res.status(200).json({ ok: true, reply, productIds, actions, fallback: false });
+              }
+            } catch (e2) { errors.push(`${p.name}/${alt}: ${e2?.message || e2}`); }
+          }
+          break;
+        }
         if (/HTTP (401|402|403|429)/.test(msg)) break;
       }
     }
