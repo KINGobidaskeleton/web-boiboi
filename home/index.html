@@ -285,8 +285,8 @@ body.menu-open{overflow:hidden}
 .card .art img{position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;object-position:50% 48%;
   opacity:.82;filter:invert(1)}                    /* white ink -> plum-black on paper */
-/* thẻ Chọn phong cách: ảnh đã tô sẵn mực tím + nền giấy, không đảo màu */
-#c1 .art img{filter:none;opacity:1;object-position:50% 40%}
+/* thẻ c1–c3: ảnh đã tô sẵn mực tím + nền giấy, không đảo màu */
+#c1 .art img,#c2 .art img,#c3 .art img{filter:none;opacity:1;object-position:50% 40%}
 .card .body{padding:1.3rem 1.5rem 1.55rem}
 .card h3{margin-bottom:.72rem}
 .card.glass{background:rgba(124,78,92,.50);color:var(--paper);backdrop-filter:blur(16px) saturate(1.12);
@@ -558,11 +558,11 @@ footer>*{position:relative;z-index:1}
       <div class="body"><h3 class="t24">Chọn phong cách</h3>
       <p class="caps-sm">Tóc nữ hay tóc nam, dài hay ngắn — bắt đầu từ cảm giác bạn muốn có mỗi sáng.</p></div>
     </div>    <div class="card" id="c2" style="left:34.5%;top:56%">
-      <div class="art"><img crossorigin="anonymous" src="./assets/card-c2.webp" alt="" loading="lazy"></div>
+      <div class="art"><img crossorigin="anonymous" src="./assets/card-c2-bob.webp" alt="Phác hoạ cô gái tóc bob gợn sóng ngang cằm" loading="lazy"></div>
       <div class="body"><h3 class="t24">Kiểu dáng vừa mặt</h3>
       <p class="caps-sm">Thẳng, gợn sóng nhẹ hay uốn xoăn — xem trước từng kiểu trước khi quyết định.</p></div>
     </div>    <div class="card" id="c3" style="right:var(--pad);top:52%">
-      <div class="art"><img crossorigin="anonymous" src="./assets/card-c3.webp" alt="" loading="lazy"></div>
+      <div class="art"><img crossorigin="anonymous" src="./assets/card-c3-color.webp" alt="Tranh màu nước cô gái tóc dài tông tím hồng" loading="lazy"></div>
       <div class="body"><h3 class="t24">Màu của riêng bạn</h3>
       <p class="caps-sm">Đen tự nhiên, nâu hạt dẻ, mật ong hay nâu mận — tám tông màu để chọn.</p></div>
     </div>    <div class="card glass" id="c4" style="left:9.5%;top:19%">
