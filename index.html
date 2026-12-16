@@ -6524,8 +6524,11 @@ body { overflow-x: visible; }
 }
 /* Mục sản phẩm 3D: khung vừa màn hình dưới header, tự cuộn từng sản phẩm bên trong */
 .menu-legacy { display: none !important; }
-.menu3d { position: relative; height: calc(100vh - var(--site-top-h, 0px)); height: calc(100svh - var(--site-top-h, 0px)); }
+.menu3d { position: relative; height: 100vh; height: 100svh; }
 .menu3d__frame { display: block; width: 100%; height: 100%; border: 0; background: #f5ece6; }
+/* Lớp chắn: khi khung chưa khớp màn hình, con lăn thuộc về trang (để khớp khung), không phải cảnh 3D */
+.menu3d__shield { position: absolute; inset: 0; z-index: 2; display: none; }
+.menu3d.is-free .menu3d__shield { display: block; }
 html.is-home { overflow: hidden; }
 html.is-home .site-footer { display: none; }
 
@@ -10288,6 +10291,7 @@ html.intro-pending .to-top { display: none; }
     <!-- Mục sản phẩm 3D: khung riêng (menu3d/index.html), cuộn theo trang -->
     <div class="menu3d" id="menuProducts">
       <iframe class="menu3d__frame" id="menu3dFrame" data-src="menu3d/index.html?embed=1" title="Mục sản phẩm Tóc Mây" allow="fullscreen"></iframe>
+      <div class="menu3d__shield" id="menu3dShield"></div>
     </div>
     <div class="menu-legacy" hidden aria-hidden="true">
     <div class="shell menu-products" id="menuProductsLegacy">
@@ -12747,6 +12751,27 @@ function initMenu3d() {
     frame.contentWindow?.postMessage({ type: "tocmay:menu3d-progress", p, inset }, location.origin);
   };
   requestAnimationFrame(tick);
+  /* Khớp khung: cuộn tới gần thì tự kéo khung vừa đúng màn hình rồi mới cho cuộn từng sản phẩm */
+  const shield = document.getElementById("menu3dShield");
+  let snapAt = 0;
+  const syncFree = () => {
+    requestAnimationFrame(syncFree);
+    const r = wrap.getBoundingClientRect();
+    wrap.classList.toggle("is-free", currentRoute === "menu" && Math.abs(r.top) > 3);
+  };
+  requestAnimationFrame(syncFree);
+  shield?.addEventListener("wheel", (e) => {
+    const r = wrap.getBoundingClientRect();
+    const dy = e.deltaY;
+    const approach = (r.top > 0 && dy > 0) || (r.top < 0 && dy < 0);
+    if (!approach) return;
+    e.preventDefault(); e.stopPropagation();
+    if (performance.now() - snapAt < 800) return;
+    snapAt = performance.now();
+    const y = Math.max(0, window.scrollY + r.top);
+    if (canAnimate()) { smoothCurrent = window.scrollY; smoothTarget = Math.min(y, smoothScrollMax()); startSmoothScroll(); }
+    else { stopSmoothScroll(); scrollInstant(y); syncSmoothScroll(y); }
+  }, { passive: false });
   window.addEventListener("message", (event) => {
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
     const d = event.data || {};
