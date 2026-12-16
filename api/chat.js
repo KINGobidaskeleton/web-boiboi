@@ -86,5 +86,5 @@ export default async function handler(req, res) {
     }
   }
   console.error("[chat] lỗi:", errors.join(" | "));
-  return res.status(502).json({ ok: false, fallback: true, error: "Trợ lý AI đang tạm bận, bạn thử lại sau nhé." });
+  return res.status(502).json({ ok: false, fallback: true, error: "Trợ lý AI đang tạm bận, bạn thử lại sau nhé.", details: errors });
 }
