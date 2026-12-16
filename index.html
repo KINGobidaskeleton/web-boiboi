@@ -10154,7 +10154,7 @@ html.intro-pending .to-top { display: none; }
               <span class="showcase-link">Xem bộ sưu tập nữ <b aria-hidden="true">→</b></span>
             </div>
             <figure class="showcase-slide__media">
-              <img src="images/showcase/slide-1.jpg" alt="Bộ tóc nữ dài gợn sóng nhẹ màu đen tự nhiên" data-img-fallback>
+              <img src="images/showcase/slide-1.jpg" decoding="async" alt="Bộ tóc nữ dài gợn sóng nhẹ màu đen tự nhiên" data-img-fallback>
             </figure>
           </a>
 
@@ -10169,7 +10169,7 @@ html.intro-pending .to-top { display: none; }
               <span class="showcase-link">Xem kiểu tóc ngắn <b aria-hidden="true">→</b></span>
             </div>
             <figure class="showcase-slide__media">
-              <img src="images/showcase/slide-2.jpg" alt="Bộ tóc bob ngắn ngang cằm màu đen tự nhiên" data-img-fallback>
+              <img src="images/showcase/slide-2.jpg" loading="lazy" decoding="async" alt="Bộ tóc bob ngắn ngang cằm màu đen tự nhiên" data-img-fallback>
             </figure>
           </a>
 
@@ -10184,7 +10184,7 @@ html.intro-pending .to-top { display: none; }
               <span class="showcase-link">Xem tóc dài <b aria-hidden="true">→</b></span>
             </div>
             <figure class="showcase-slide__media">
-              <img src="images/showcase/slide-3.jpg" alt="Bộ tóc nữ dài thẳng mượt màu đen tự nhiên" data-img-fallback>
+              <img src="images/showcase/slide-3.jpg" loading="lazy" decoding="async" alt="Bộ tóc nữ dài thẳng mượt màu đen tự nhiên" data-img-fallback>
             </figure>
           </a>
 
@@ -10199,7 +10199,7 @@ html.intro-pending .to-top { display: none; }
               <span class="showcase-link">Xem bộ sưu tập nam <b aria-hidden="true">→</b></span>
             </div>
             <figure class="showcase-slide__media">
-              <img src="images/showcase/slide-4.jpg" alt="Bộ tóc nam ngắn uốn sóng nhẹ màu đen tự nhiên" data-img-fallback>
+              <img src="images/showcase/slide-4.jpg" loading="lazy" decoding="async" alt="Bộ tóc nam ngắn uốn sóng nhẹ màu đen tự nhiên" data-img-fallback>
             </figure>
           </a>
         </div>
@@ -12733,33 +12733,21 @@ function menu3dFilter(filter) {
 function initMenu3d() {
   const wrap = document.getElementById("menuProducts");
   const frame = document.getElementById("menu3dFrame");
-  const top = document.getElementById("siteTop");
   if (!wrap || !frame) return;
-  const tick = () => {
-    requestAnimationFrame(tick);
-    if (currentRoute !== "menu" || !menu3dReady) return;
-    const r = wrap.getBoundingClientRect();
-    const h = frame.offsetHeight;
-    const range = Math.max(1, r.height - h);
-    const p = Math.min(1, Math.max(0, -r.top / range));
-    const fr = Math.max(0, r.top);
-    const hb = top ? top.getBoundingClientRect().bottom : 0;
-    const inset = Math.round(Math.max(0, hb - fr));
-    const key = p.toFixed(5) + "|" + inset;
-    if (key === menu3dLast) return;
-    menu3dLast = key;
-    frame.contentWindow?.postMessage({ type: "tocmay:menu3d-progress", p, inset }, location.origin);
-  };
-  requestAnimationFrame(tick);
   /* Khớp khung: cuộn tới gần thì tự kéo khung vừa đúng màn hình rồi mới cho cuộn từng sản phẩm */
   const shield = document.getElementById("menu3dShield");
   let snapAt = 0;
+  let freeQueued = false;
   const syncFree = () => {
-    requestAnimationFrame(syncFree);
-    const r = wrap.getBoundingClientRect();
-    wrap.classList.toggle("is-free", currentRoute === "menu" && Math.abs(r.top) > 3);
+    freeQueued = false;
+    if (currentRoute !== "menu") return;
+    wrap.classList.toggle("is-free", Math.abs(wrap.getBoundingClientRect().top) > 3);
   };
-  requestAnimationFrame(syncFree);
+  const queueFree = () => { if (!freeQueued) { freeQueued = true; requestAnimationFrame(syncFree); } };
+  window.addEventListener("scroll", queueFree, { passive: true });
+  window.addEventListener("resize", queueFree, { passive: true });
+  window.addEventListener("hashchange", queueFree);
+  queueFree();
   shield?.addEventListener("wheel", (e) => {
     const r = wrap.getBoundingClientRect();
     const dy = e.deltaY;

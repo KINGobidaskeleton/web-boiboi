@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700&display=swap');
 /* Tóc Mây · mục sản phẩm 3D — mọi quy tắc nằm dưới .tm3d để không ảnh hưởng CSS của trang */
 .tm3d{position:relative;display:block;width:100%;height:100vh;height:100svh;overflow:hidden;background:var(--paper);touch-action:pan-y;--paper:#f5ece6;--paper2:#ece0da;--rose:#b5808e;--ink:#3f2c33;--heading:#8a5f6c;--blush:#e6c3c7;--accent:#b04a57;--night:#1e1319;--ease:cubic-bezier(.22,.61,.36,1)}
 .tm3d,.tm3d *{box-sizing:border-box;margin:0;padding:0}
