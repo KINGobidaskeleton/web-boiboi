@@ -11815,6 +11815,10 @@ function designComboSrc(gender, length, texture, color) {
   if (gender === "male" && length === "medium" && texture === "straight") {
     return `images/design/combo/m-medium-straight${color ? `-${color}` : ""}.jpg`;
   }
+  /* Bộ ảnh thật cho nam dài xoăn lọn dùng JPG, trừ màu bạc khói chưa có ảnh mới nên vẫn dùng WebP cũ. */
+  if (gender === "male" && length === "long" && texture === "curly" && color !== "silver") {
+    return `images/design/combo/m-long-curly${color ? `-${color}` : ""}.jpg`;
+  }
   const g = gender === "male" ? "m" : "f";
   return `images/design/combo/${g}-${length}-${texture}${color ? `-${color}` : ""}.webp`;
 }
