@@ -2561,7 +2561,12 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
   border-radius: 18px;
 }
 /* Màn hình hẹp: thu gọn để không che ảnh lựa chọn; chữ gợi ý gói trong một dòng. */
-@media (max-width: 900px) {
+/* Máy tính: hai nút dạt hai mép cột nội dung, giữa để trống cho thấy các thẻ phía sau. */
+@media (min-width: 901px) {
+  .step-actions { margin-inline: 0 !important; justify-content: space-between; }
+  .step-actions .btn { flex: 0 0 auto !important; padding-inline: 30px; }
+}
+@media (min-width: 0px) {
   /* Chỉ còn hai nút nổi sát đáy, không có tấm nền → không che ảnh/lựa chọn phía sau.
      Hai bên chừa chỗ cho nút nhạc (trái) và nút chat (phải). */
   .step-actions {
