@@ -17975,9 +17975,10 @@ async function submitTryOnReport() {
         consent: true,
         note: $("#tryonReportNote").value.trim(),
         runId: run.runId,
-        imageBase64: tryonState.userImageDataUrl,
+        // Trên Vercel không lưu ảnh (giới hạn body 4,5 MB, và ảnh chân dung là dữ liệu cá nhân)
+        imageBase64: IS_LOCAL_HOST ? tryonState.userImageDataUrl : undefined,
         refProductId: run.refProductId,
-        outputImageDataUrl: tryonState.faceLockedImageUrl,
+        outputImageDataUrl: IS_LOCAL_HOST ? tryonState.faceLockedImageUrl : undefined,
         params: {
           source: "web-boiboi",
           seed: run.seed,
