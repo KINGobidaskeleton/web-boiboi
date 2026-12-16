@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/try-on.js": { "maxDuration": 60 },
+    "api/chat.js": { "maxDuration": 30, "includeFiles": "knowledge.json" },
+    "api/chat/status.js": { "includeFiles": "knowledge.json" },
+    "api/orders.js": { "maxDuration": 30, "includeFiles": "knowledge.json" }
+  }
+}

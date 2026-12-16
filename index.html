@@ -6433,10 +6433,16 @@ body { overflow-x: visible; }
   position: sticky;
   top: 0;
   z-index: 90;
-  will-change: transform;
-  transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.2, 1);
+  will-change: transform, opacity;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 0.61, 0.2, 1),
+    opacity 0.35s ease;
 }
-.site-top.is-hidden { transform: translate3d(0, -100%, 0); }
+.site-top.is-hidden {
+  transform: translate3d(0, -100%, 0);
+  opacity: 0;
+  pointer-events: none;
+}
 .site-top .site-header {
   position: relative;
   top: auto;
@@ -6520,7 +6526,7 @@ body { overflow-x: visible; }
   z-index: 2;
   background: var(--bg);
 }
-/* Trang chủ: khung bản thiết kế lấp đầy phần màn hình dưới header */
+/* Trang chủ: khung bản thiết kế lấp đầy toàn màn hình; header nổi phía trên để tự thu/ẩn khi cuộn */
 #route-about.home-route { padding: 0; }
 .home-frame {
   display: block;
@@ -6529,6 +6535,16 @@ body { overflow-x: visible; }
   height: calc(100svh - var(--site-top-h, 136px));
   border: 0;
   background: #1e1319;
+}
+html.is-home .site-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+html.is-home .home-frame {
+  height: 100vh;
+  height: 100svh;
 }
 /* Mục sản phẩm 3D: khung vừa màn hình dưới header, tự cuộn từng sản phẩm bên trong */
 .menu-legacy { display: none !important; }
@@ -13357,6 +13373,7 @@ function jumpToTop() {
   window.scrollTo(0, 0);
   syncSmoothScroll(0);
   html.style.scrollBehavior = previous;
+  if (typeof syncHeaderOnRoute === "function") syncHeaderOnRoute(currentRoute);
 }
 
 function updateNavIndicator(route = currentRoute) {
@@ -13443,6 +13460,7 @@ function syncHomeFrame(route) {
   if (visible && !frame.getAttribute("src")) frame.setAttribute("src", frame.dataset.src);
   try {
     frame.contentWindow?.postMessage({ type: "tocmay:home-visible", visible }, location.origin);
+    if (visible && typeof postHomeInset === "function") postHomeInset();
   } catch (error) {
     /* file:// không có origin chung — bỏ qua. */
   }
@@ -13612,17 +13630,33 @@ function initHomeFrame() {
   const frame = document.getElementById("homeFrame");
   const top = document.getElementById("siteTop");
   if (top) {
-    const setTop = () => document.documentElement.style.setProperty("--site-top-h", `${top.offsetHeight}px`);
+    const setTop = () => {
+      document.documentElement.style.setProperty("--site-top-h", `${top.offsetHeight}px`);
+      if (typeof postHomeInset === "function") postHomeInset();
+    };
     setTop();
     if ("ResizeObserver" in window) new ResizeObserver(setTop).observe(top);
     window.addEventListener("resize", setTop, { passive: true });
   }
   if (!frame) return;
 
-  /* Liên kết trong trang chủ gửi yêu cầu điều hướng lên trang cha */
+  frame.addEventListener("load", () => {
+    if (typeof postHomeInset === "function") postHomeInset(true);
+  });
+
+  /* Liên kết và tiến độ cuộn trong trang chủ gửi lên trang cha */
   window.addEventListener("message", (event) => {
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
     const data = event.data || {};
+    if (data.type === "tocmay:home-scroll") {
+      homeScrollY = Math.max(0, Number(data.y) || 0);
+      if (currentRoute === "about") updateSiteTop(homeScrollY);
+      return;
+    }
+    if (data.type === "tocmay:home-ready") {
+      if (typeof postHomeInset === "function") postHomeInset(true);
+      return;
+    }
     if (data.type !== "tocmay:navigate") return;
     if (data.action === "chat") {
       const panel = document.getElementById("chatPanel");
@@ -15758,6 +15792,8 @@ const heroBackdrop = $(".hero-background");
 const heroInner = $(".hero-inner");
 let scrollTicking = false;
 let lastScrollY = window.scrollY;
+let homeScrollY = 0;
+let lastHomeInsetTop = -1;
 let promoBaseHeight = readPromoHeight();
 
 function readPromoHeight() {
@@ -15765,25 +15801,59 @@ function readPromoHeight() {
   return Number.isFinite(value) ? value : (promoBar?.offsetHeight || 42);
 }
 
-function onScrollFrame() {
-  const y = window.scrollY;
+function postHomeInset(force = false) {
+  const frame = document.getElementById("homeFrame");
+  if (!frame?.contentWindow) return;
+  const fullTop = Math.round(promoBaseHeight + (siteHeader?.offsetHeight || 94));
+  if (!force && fullTop === lastHomeInsetTop) return;
+  lastHomeInsetTop = fullTop;
+  try {
+    frame.contentWindow.postMessage({ type: "tocmay:home-inset", top: fullTop }, location.origin);
+  } catch (error) {
+    /* file:// không có origin chung — bỏ qua. */
+  }
+}
+
+function updateSiteTop(y) {
+  const scrollPos = Math.max(0, Number(y) || 0);
 
   if (siteHeader) {
-    siteHeader.classList.toggle("is-scrolled", y > 14);
+    siteHeader.classList.toggle("is-scrolled", scrollPos > 14);
   }
 
-  /* Thanh ưu đãi thu dần khi lướt xuống, header trượt đi khi đã cuộn sâu. */
+  /* Thanh ưu đãi thu dần khi lướt xuống, header mờ và trượt ẩn ngay khi cuộn xuống. */
   if (siteTop && promoBar) {
-    const promoProgress = Math.min(1, Math.max(0, y / 110));
+    const promoProgress = Math.min(1, Math.max(0, scrollPos / 90));
     promoBar.style.height = `${Math.round(promoBaseHeight * (1 - promoProgress))}px`;
     promoBar.style.opacity = String(1 - promoProgress * 0.85);
 
-    const goingDown = y > lastScrollY + 2;
-    const goingUp = y < lastScrollY - 2;
-    if (y > 260 && goingDown) siteTop.classList.add("is-hidden");
-    else if (goingUp || y < 140) siteTop.classList.remove("is-hidden");
+    const delta = scrollPos - lastScrollY;
+    const goingDown = delta > 2;
+    const goingUp = delta < -2;
+    if (scrollPos > 20 && goingDown) siteTop.classList.add("is-hidden");
+    else if (goingUp || scrollPos < 12) siteTop.classList.remove("is-hidden");
+
+    if (Math.abs(delta) >= 2 || scrollPos === 0) {
+      lastScrollY = scrollPos;
+    }
+  } else {
+    lastScrollY = scrollPos;
   }
-  lastScrollY = y;
+}
+
+function syncHeaderOnRoute(route) {
+  const activeY = route === "about" ? homeScrollY : window.scrollY;
+  lastScrollY = activeY;
+  updateSiteTop(activeY);
+  if (siteTop) siteTop.classList.remove("is-hidden");
+}
+
+function onScrollFrame() {
+  const y = window.scrollY;
+
+  if (currentRoute !== "about") {
+    updateSiteTop(y);
+  }
 
   if (canAnimate()) {
     if (heroSection && heroBackdrop && heroSection.offsetHeight > 0) {
@@ -15826,6 +15896,8 @@ function requestScrollFrame() {
 window.addEventListener("scroll", requestScrollFrame, { passive: true });
 window.addEventListener("resize", () => {
   promoBaseHeight = readPromoHeight();
+  postHomeInset();
+  if (currentRoute === "about") updateSiteTop(homeScrollY);
   requestScrollFrame();
 }, { passive: true });
 
@@ -17591,6 +17663,8 @@ function compressPortraitFile(file) {
   });
 }
 
+const IS_LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+
 async function checkTryOnBackendStatus() {
   const banner = $("#tryonStatusBanner");
   const text = $("#tryonStatusText");
@@ -17608,7 +17682,7 @@ async function checkTryOnBackendStatus() {
     const data = await res.json();
     if (!data.hasToken) {
       banner.hidden = false;
-      text.textContent = "Chưa phát hiện HF_TOKEN trong file .env — bạn hãy dán Hugging Face Read Token vào file .env (lưu lại là dùng ngay, không cần khởi động lại server) để chạy ổn định nhất.";
+      text.textContent = "Chưa phát hiện HF_TOKEN (file .env khi chạy local, hoặc Environment Variables trên Vercel) — bạn hãy dán Hugging Face Read Token vào file .env (lưu lại là dùng ngay, không cần khởi động lại server) để chạy ổn định nhất.";
     } else {
       banner.hidden = true;
     }
@@ -17921,9 +17995,10 @@ async function submitTryOnReport() {
         consent: true,
         note: $("#tryonReportNote").value.trim(),
         runId: run.runId,
-        imageBase64: tryonState.userImageDataUrl,
+        // Trên Vercel không lưu ảnh (giới hạn body 4,5 MB, và ảnh chân dung là dữ liệu cá nhân)
+        imageBase64: IS_LOCAL_HOST ? tryonState.userImageDataUrl : undefined,
         refProductId: run.refProductId,
-        outputImageDataUrl: tryonState.faceLockedImageUrl,
+        outputImageDataUrl: IS_LOCAL_HOST ? tryonState.faceLockedImageUrl : undefined,
         params: {
           source: "web-boiboi",
           seed: run.seed,
@@ -18014,9 +18089,10 @@ async function runTryOn({ regenerate = false } = {}) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         imageBase64: payloadImage,
-        userImageBase64: tryonState.userImageDataUrl,
+        // Trên Vercel giới hạn body 4,5 MB: chỉ gửi ảnh ghép, bỏ 2 ảnh phụ dành cho AI local
+        userImageBase64: IS_LOCAL_HOST ? tryonState.userImageDataUrl : undefined,
         refProductId,
-        refImageBase64,
+        refImageBase64: IS_LOCAL_HOST ? refImageBase64 : undefined,
         colorInstruction,
         localPrompt,
         enableFaceLock: tryonState.faceLockEnabled,
