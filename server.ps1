@@ -323,13 +323,14 @@ function Invoke-LocalTryOn {
     param(
         [string]$BaseUrl,
         [string]$PayloadJson,
-        [int]$TimeoutSeconds = 180
+        [int]$TimeoutSeconds = 180,
+        [string]$Path = "/api/try-on"
     )
     $client = New-Object System.Net.Http.HttpClient
     $client.Timeout = [TimeSpan]::FromSeconds($TimeoutSeconds)
     $content = New-Object System.Net.Http.StringContent($PayloadJson, [System.Text.Encoding]::UTF8, "application/json")
     try {
-        $resp = $client.PostAsync("$BaseUrl/api/try-on", $content).GetAwaiter().GetResult()
+        $resp = $client.PostAsync("$BaseUrl$Path", $content).GetAwaiter().GetResult()
         $text = $resp.Content.ReadAsStringAsync().GetAwaiter().GetResult()
         $parsed = $null
         if (-not [string]::IsNullOrWhiteSpace($text)) {
@@ -963,6 +964,170 @@ function Handle-VisitsRequest {
     Send-JsonResponse -Response $res -StatusCode 200 -Payload $stats
 }
 
+# ==========================================================================
+# BÁO ẢNH THỬ TÓC BỊ LỖI
+# Chuyển tiếp sang Local AI (hair-ai-model lưu vào data\feedback\<id>\).
+# Khi Local AI tắt, báo cáo được giữ ở data\feedback-pending\ và tự gửi lại
+# ở lần gửi thành công kế tiếp, nên không mất báo cáo của khách.
+# ==========================================================================
+
+function Get-FeedbackErrorText {
+    param([object]$Body, [string]$Default)
+    if ($null -eq $Body) { return $Default }
+    foreach ($key in @("detail", "error")) {
+        if (-not $Body.PSObject.Properties[$key] -or $null -eq $Body.$key) { continue }
+        $val = $Body.$key
+        # FastAPI trả lỗi kiểm tra dữ liệu (422) dạng mảng [{ loc, msg, ... }]
+        if ($val -is [System.Array]) {
+            $msgs = @($val | ForEach-Object { if ($_.PSObject.Properties["msg"]) { [string]$_.msg } else { [string]$_ } } | Where-Object { $_ })
+            if ($msgs.Count -gt 0) { return ($msgs -join "; ") }
+            continue
+        }
+        $text = [string]$val
+        if (-not [string]::IsNullOrWhiteSpace($text)) { return $text }
+    }
+    return $Default
+}
+
+function Get-FeedbackPendingDir {
+    param([hashtable]$Shared)
+    return (Join-Path $Shared.Root "data\feedback-pending")
+}
+
+function Save-PendingFeedback {
+    param([hashtable]$Shared, [string]$PayloadJson)
+    $dir = Get-FeedbackPendingDir -Shared $Shared
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    $id = "{0}_{1}" -f (Get-Date -Format "yyyyMMdd_HHmmss"), ([guid]::NewGuid().ToString("N").Substring(0, 6))
+    $file = Join-Path $dir "$id.json"
+    [System.IO.File]::WriteAllText($file, $PayloadJson, (New-Object System.Text.UTF8Encoding($false)))
+    return $id
+}
+
+function Send-PendingFeedback {
+    # Gửi lại các báo cáo còn chờ. Chỉ một luồng chạy cùng lúc để không gửi trùng.
+    param([hashtable]$Shared, [int]$MaxItems = 10)
+    if (-not [System.Threading.Monitor]::TryEnter($Shared.FeedbackLock)) { return }
+    try {
+        $dir = Get-FeedbackPendingDir -Shared $Shared
+        if (-not (Test-Path $dir)) { return }
+        $files = @(Get-ChildItem -Path $dir -Filter "*.json" -File | Sort-Object Name | Select-Object -First $MaxItems)
+        foreach ($f in $files) {
+            $payload = [System.IO.File]::ReadAllText($f.FullName, [System.Text.Encoding]::UTF8)
+            try {
+                $r = Invoke-LocalTryOn -BaseUrl $Shared.LocalAiUrl -PayloadJson $payload -TimeoutSeconds 30 -Path "/api/feedback"
+            } catch {
+                return  # Local AI lại tắt: để lần sau
+            }
+            if ($r.StatusCode -eq 200 -and $null -ne $r.Body -and $r.Body.ok -eq $true) {
+                Remove-Item -LiteralPath $f.FullName -Force
+                Write-ServerLog -Shared $Shared -Message "[Feedback] Da gui lai bao cao cho $($f.BaseName) -> $($r.Body.feedbackId)"
+            } elseif ($r.StatusCode -ge 400 -and $r.StatusCode -lt 500) {
+                # Local AI từ chối hẳn (dữ liệu sai): đổi đuôi để không gửi lại mãi
+                Move-Item -LiteralPath $f.FullName -Destination ($f.FullName + ".rejected") -Force
+                Write-ServerLog -Shared $Shared -Message "[Feedback] Bao cao cho $($f.BaseName) bi tu choi (HTTP $($r.StatusCode)): $(Get-FeedbackErrorText -Body $r.Body -Default '')"
+            } else {
+                return
+            }
+        }
+    } catch {
+        Write-ServerLog -Shared $Shared -Message "[Feedback] Loi khi gui lai bao cao cho: $($_.Exception.Message)"
+    } finally {
+        [System.Threading.Monitor]::Exit($Shared.FeedbackLock)
+    }
+}
+
+function Handle-FeedbackRequest {
+    param(
+        [System.Net.HttpListenerRequest]$Request,
+        [System.Net.HttpListenerResponse]$Response,
+        [hashtable]$Shared
+    )
+    if ($Request.HttpMethod -eq "OPTIONS") {
+        $Response.StatusCode = 204
+        $Response.Close()
+        return
+    }
+    if ($Request.HttpMethod -ne "POST") {
+        Send-JsonResponse -Response $Response -StatusCode 405 -Payload ([ordered]@{ ok = $false; error = "Chỉ hỗ trợ phương thức POST." })
+        return
+    }
+    if ($Request.ContentLength64 -gt 40MB) {
+        Send-JsonResponse -Response $Response -StatusCode 413 -Payload ([ordered]@{ ok = $false; error = "Dữ liệu báo lỗi quá lớn." })
+        return
+    }
+
+    $reader = New-Object System.IO.StreamReader($Request.InputStream, [System.Text.Encoding]::UTF8)
+    $raw = $reader.ReadToEnd()
+    $reader.Dispose()
+
+    if ([string]::IsNullOrWhiteSpace($raw)) {
+        Send-JsonResponse -Response $Response -StatusCode 400 -Payload ([ordered]@{ ok = $false; error = "Thiếu dữ liệu báo lỗi." })
+        return
+    }
+    if ($raw.Length -gt 40MB) {
+        Send-JsonResponse -Response $Response -StatusCode 413 -Payload ([ordered]@{ ok = $false; error = "Dữ liệu báo lỗi quá lớn." })
+        return
+    }
+
+    try { $body = $raw | ConvertFrom-Json } catch { $body = $null }
+    if ($null -eq $body -or $body -isnot [System.Management.Automation.PSCustomObject]) {
+        Send-JsonResponse -Response $Response -StatusCode 400 -Payload ([ordered]@{ ok = $false; error = "Dữ liệu báo lỗi không hợp lệ." })
+        return
+    }
+    if ($body.consent -ne $true) {
+        Send-JsonResponse -Response $Response -StatusCode 400 -Payload ([ordered]@{ ok = $false; error = "Bạn cần đồng ý gửi ảnh để chúng tôi xử lý lỗi." })
+        return
+    }
+    $category = [string]$body.category
+    if ([string]::IsNullOrWhiteSpace($category)) {
+        Send-JsonResponse -Response $Response -StatusCode 400 -Payload ([ordered]@{ ok = $false; error = "Vui lòng chọn loại lỗi." })
+        return
+    }
+    # Giữ khớp với CATEGORIES trong hair-ai-model/app/core/feedback.py (biến script không vào được runspace)
+    $allowed = @("face_changed", "wrong_style", "wrong_color", "bad_edges", "old_hair_left", "artifacts", "fake_look", "no_change", "other")
+    if ($allowed -notcontains $category) {
+        Send-JsonResponse -Response $Response -StatusCode 400 -Payload ([ordered]@{ ok = $false; error = "Loại lỗi không hợp lệ." })
+        return
+    }
+
+    $fbRes = $null
+    try {
+        $fbRes = Invoke-LocalTryOn -BaseUrl $Shared.LocalAiUrl -PayloadJson $raw -TimeoutSeconds 30 -Path "/api/feedback"
+    } catch {
+        Write-ServerLog -Shared $Shared -Message "[Feedback] Local AI offline: $($_.Exception.Message)"
+    }
+
+    if ($null -ne $fbRes -and $fbRes.StatusCode -eq 200 -and $null -ne $fbRes.Body -and $fbRes.Body.ok -eq $true) {
+        Write-ServerLog -Shared $Shared -Message "[Feedback] Da nhan bao cao $($fbRes.Body.feedbackId) ($category)"
+        Send-JsonResponse -Response $Response -StatusCode 200 -Payload ([ordered]@{ ok = $true; feedbackId = $fbRes.Body.feedbackId })
+        Send-PendingFeedback -Shared $Shared
+        return
+    }
+
+    # Local AI từ chối dữ liệu (4xx): báo lại cho khách sửa, không lưu chờ
+    if ($null -ne $fbRes -and $fbRes.StatusCode -ge 400 -and $fbRes.StatusCode -lt 500) {
+        $fbErr = Get-FeedbackErrorText -Body $fbRes.Body -Default "Không gửi được báo cáo."
+        Write-ServerLog -Shared $Shared -Message "[Feedback] Local AI tra ve HTTP $($fbRes.StatusCode): $fbErr"
+        Send-JsonResponse -Response $Response -StatusCode $fbRes.StatusCode -Payload ([ordered]@{ ok = $false; error = $fbErr })
+        return
+    }
+
+    # Local AI tắt hoặc lỗi máy chủ: giữ lại để gửi sau
+    if ($null -ne $fbRes) {
+        Write-ServerLog -Shared $Shared -Message "[Feedback] Local AI tra ve HTTP $($fbRes.StatusCode): $(Get-FeedbackErrorText -Body $fbRes.Body -Default '')"
+    }
+    try {
+        $pendingId = Save-PendingFeedback -Shared $Shared -PayloadJson $raw
+    } catch {
+        Write-ServerLog -Shared $Shared -Message "[Feedback] Khong luu duoc bao cao cho: $($_.Exception.Message)"
+        Send-JsonResponse -Response $Response -StatusCode 503 -Payload ([ordered]@{ ok = $false; error = "Máy chủ AI đang tắt nên chưa nhận được báo cáo. Bạn thử lại sau nhé." })
+        return
+    }
+    Write-ServerLog -Shared $Shared -Message "[Feedback] Local AI chua san sang, da luu cho gui lai: $pendingId ($category)"
+    Send-JsonResponse -Response $Response -StatusCode 200 -Payload ([ordered]@{ ok = $true; queued = $true; pendingId = $pendingId })
+}
+
 function Handle-HttpRequest {
     param(
         [System.Net.HttpListenerContext]$Ctx,
@@ -1007,6 +1172,12 @@ function Handle-HttpRequest {
                 hasToken = (-not [string]::IsNullOrWhiteSpace($tk))
                 models   = @("FLUX.1-Kontext-Dev-Local", "FLUX.1-Kontext-Dev", "Qwen-Image-Edit-2511", "Qwen-Image-Edit")
             })
+            return
+        }
+
+        # --- API: Báo ảnh thử tóc bị lỗi -> chuyển tiếp sang Local AI (D:\PROJECT\hair-ai-model) ---
+        if ($pathOnly -eq "/api/feedback") {
+            Handle-FeedbackRequest -Request $req -Response $res -Shared $Shared
             return
         }
 
@@ -1368,6 +1539,7 @@ $sharedState = [hashtable]::Synchronized(@{
     VisitLastHit        = @{}
     OrderLock           = (New-Object object)
     OrderRateMap        = @{}
+    FeedbackLock        = (New-Object object)
 })
 
 # Nạp trước knowledge.json để báo rõ lúc khởi động
@@ -1382,6 +1554,8 @@ $fnNames = @(
     "Resolve-ChatEnrichments", "Test-ChatRateLimit", "Get-OllamaStatus",
     "Handle-ChatRequest", "Get-VisitStore", "Save-VisitStore", "Get-VisitStats",
     "Handle-VisitsRequest", "Handle-HttpRequest",
+    "Get-FeedbackErrorText", "Get-FeedbackPendingDir", "Save-PendingFeedback",
+    "Send-PendingFeedback", "Handle-FeedbackRequest",
     "Open-OrderDb", "Get-SmtpConfig", "Build-OrderEmailHtml", "Send-OrderEmail",
     "New-OrderCode", "Test-OrderRateLimit", "Handle-OrderRequest"
 )
