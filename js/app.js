@@ -1932,8 +1932,24 @@ function initMenu3d() {
   const syncFree = () => {
     freeQueued = false;
     if (currentRoute !== "menu") return;
-    wrap.classList.toggle("is-free", Math.abs(wrap.getBoundingClientRect().top) > 3);
+    /* Cảm ứng: khung luôn nhận thao tác vuốt (đầu/cuối danh sách tự trả cuộn cho trang); chỉ cần tự khớp khung khi cuộn dừng */
+    wrap.classList.toggle("is-free", !touchMode.matches && Math.abs(wrap.getBoundingClientRect().top) > 3);
   };
+  const touchMode = window.matchMedia("(pointer: coarse)");
+  let lastY = window.scrollY, dir = 0, snapTimer = 0;
+  window.addEventListener("scroll", () => {
+    if (!touchMode.matches || currentRoute !== "menu") return;
+    const y = window.scrollY;
+    if (y !== lastY) dir = y > lastY ? 1 : -1;
+    lastY = y;
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(() => {
+      const r = wrap.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const entering = (dir > 0 && r.top > 0 && r.top < vh * 0.85) || (dir < 0 && r.top < 0 && r.top > -vh * 0.85);
+      if (entering && Math.abs(r.top) > 3) window.scrollTo({ top: Math.max(0, window.scrollY + r.top), behavior: "smooth" });
+    }, 140);
+  }, { passive: true });
   const queueFree = () => { if (!freeQueued) { freeQueued = true; requestAnimationFrame(syncFree); } };
   window.addEventListener("scroll", queueFree, { passive: true });
   window.addEventListener("resize", queueFree, { passive: true });

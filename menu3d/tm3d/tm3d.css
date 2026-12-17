@@ -176,3 +176,7 @@ html.tm-solo,html.tm-solo body{height:100%;overflow:hidden;overscroll-behavior:n
 .tm3d:not(.stack) .tm-card .tm-row{margin-top:10px}
 .tm3d:not(.stack) .tm-card .tm-cta{padding:11px 18px}
 }
+
+/* điện thoại: chừa chỗ cho thanh địa chỉ / header trang cha để nút trên cùng không bị cắt */
+@media (max-width:780px){.tm3d .tm-top{padding-top:calc(52px + env(safe-area-inset-top,0px))}
+.tm3d .tm-hero{padding-top:56px}}

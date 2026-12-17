@@ -21,7 +21,7 @@ root.innerHTML=`<div class="tm-loader" id="tm-loader"><div><img src="${A('assets
   <small>Sản phẩm</small>
   <h1>Mềm như mây, <b>tự tin</b> như bạn.</h1>
   <p>Một khu vườn anh đào, mười hai sản phẩm, từ bình minh tới khi đèn lồng thắp sáng. Cuộn để dạo bước.</p>
-  <div class="tm-hint"><i></i>Cuộn để bắt đầu</div>
+  <div class="tm-hint"><i></i><span class="tm-hint-t">Cuộn để bắt đầu</span></div>
 </div>
 
 
@@ -127,6 +127,7 @@ root.addEventListener('touchstart',e=>{lastInput=performance.now();if(ovOpen()||
 root.addEventListener('touchmove',e=>{if(!tOn||SOLO)return;const dy=e.touches[0].clientY-ty0;if(engaged()&&!atEdge(dy<0?1:-1))e.preventDefault();},{passive:false});
 root.addEventListener('touchend',e=>{if(!tOn)return;tOn=false;if(!engaged())return;const t=e.changedTouches[0],dx=t.clientX-tx0,dy=t.clientY-ty0;
   if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)*1.2){if(SOLO||!atEdge(dy<0?1:-1))step(dy<0?1:-1);}else if(Math.abs(dx)>45)nextImg(dx<0?1:-1);},{passive:true});
+if(matchMedia('(pointer:coarse)').matches){const ht=document.querySelector('.tm-hint-t');if(ht)ht.textContent='Vuốt lên để bắt đầu';}
 if(matchMedia('(pointer:coarse)').matches)$('note').textContent='Vuốt lên/xuống: đổi sản phẩm · trái/phải: xem ảnh khác';
 
 const chosen={};
