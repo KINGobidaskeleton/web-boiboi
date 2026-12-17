@@ -2,7 +2,7 @@
 
 Thư mục gốc: `D:\test\toc-may`
 
-Tất cả đường dẫn đang được khai báo ở object `IMAGE_CONFIG` / `PRODUCTS` / `AUDIO_TRACKS` **ở đầu file `index.html`**.
+Tất cả đường dẫn đang được khai báo ở object `IMAGE_CONFIG` / `PRODUCTS` / `AUDIO_TRACKS` **trong file `js/config.js`**.
 
 > Bố cục giao diện và quy chuẩn crop ảnh sản phẩm được ghi chi tiết trong `THIET-KE-VA-QUY-CHUAN-ANH.md`.
 
@@ -131,7 +131,7 @@ Nếu nhóm muốn thay bằng video ngắn:
 | `images/intro/intro.mp4` | 1920 × 1080 hoặc 1080 × 1920, 6–10 giây, không tiếng, lặp được |
 | `images/intro/intro-poster.jpg` | 1600 × 900, ảnh dự phòng khi video chưa tải xong |
 
-Sau khi thêm, mở đầu `index.html`, đổi `INTRO_MEDIA.enabled` thành `true`. Nếu video thiếu/hỏng, chân dung + hiệu ứng vẫn tự động chạy.
+Sau khi thêm, mở `js/config.js`, đổi `INTRO_MEDIA.enabled` thành `true`. Nếu video thiếu/hỏng, chân dung + hiệu ứng vẫn tự động chạy.
 
 ## 5. Nhạc nền
 
@@ -139,7 +139,7 @@ Sau khi thêm, mở đầu `index.html`, đổi `INTRO_MEDIA.enabled` thành `tr
 |---|---|
 | `audio/leberch-soft-piano-soft-piano-music-603947.mp3` | Piano nhẹ, playlist hiện đang phát file này |
 
-Có thể thêm file khác vào `AUDIO_TRACKS` ở đầu `index.html` để tạo playlist. Âm lượng mặc định 0.25; nút nhạc ở góc trái dưới dùng để bật/tắt.
+Có thể thêm file khác vào `AUDIO_TRACKS` trong `js/config.js` để tạo playlist. Âm lượng mặc định 0.25; nút nhạc ở góc trái dưới dùng để bật/tắt.
 
 ## 6. Ảnh dự phòng
 
@@ -147,4 +147,4 @@ Nếu ảnh chưa có, website hiển thị khung màu be và chính tên file c
 
 ## 7. Ghi chú thay thông tin liên hệ
 
-Mở đầu `index.html`, tìm object `CONTACT_INFO` để thay số điện thoại, email, địa chỉ, giờ làm việc và link mạng xã hội.
+Mở `js/config.js`, tìm object `CONTACT_INFO` để thay số điện thoại, email, địa chỉ, giờ làm việc và link mạng xã hội.
