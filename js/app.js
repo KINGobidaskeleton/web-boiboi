@@ -1965,6 +1965,8 @@ function initMenu3d() {
         smoothTarget = Math.min(y, smoothScrollMax());
         startSmoothScroll();
       } else { stopSmoothScroll(); scrollInstant(y); syncSmoothScroll(y); }
+    } else if (d.type === "tocmay:menu3d-open") {
+      if (PRODUCTS.some((item) => item.id === d.id)) openProductDialog(d.id);
     } else if (d.type === "tocmay:menu3d-add") {
       const product = PRODUCTS.find((item) => item.id === d.id);
       if (product) addToCart(product, d.color);

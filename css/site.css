@@ -8019,3 +8019,21 @@ html.intro-pending .to-top { display: none; }
 @media (max-width: 480px) {
   .policy-toc { grid-template-columns: 1fr; }
 }
+
+/* Thanh nút Quay lại / Tiếp theo trên điện thoại: không cho chữ nút bị bóp xuống nhiều dòng
+   khi kẹp giữa nút nhạc (trái) và nút chat (phải). */
+@media (max-width: 720px) {
+  .step-actions { flex-wrap: nowrap; margin-inline: 66px; gap: 8px; }
+  .step-actions .btn { flex: 0 1 auto; white-space: nowrap; padding: 8px 14px; }
+}
+@media (max-width: 380px) {
+  .step-actions .btn { padding: 8px 9px; font-size: 0.74rem; }
+  .step-actions .btn > span[aria-hidden="true"] { display: none; }
+}
+
+/* Trang Tự thiết kế trên điện thoại: ẩn nút nhạc và nút chat nổi để không che bản xem trước và nút bước. */
+@media (max-width: 720px) {
+  body[data-route="design"] #audioControl,
+  body[data-route="design"] #chatWidget { display: none !important; }
+  body[data-route="design"] .step-actions { margin-inline: 14px; }
+}

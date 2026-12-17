@@ -73,7 +73,7 @@ PRODUCTS.forEach((p,i)=>{
   const b=document.createElement('button');b.setAttribute('aria-label',p.name);b.onclick=()=>goTo(i);rail.appendChild(b);
   const g=document.createElement('button');g.className='tm-gc';
   g.innerHTML=`<img src="${p.src}" alt="${p.name}" loading="lazy"><div><b>${p.name}</b><span>${p.cat}</span><em>${money(p.price)}</em></div>`;
-  g.onclick=()=>{$('ov').classList.remove('open');goTo(i);};grid.appendChild(g);
+  g.onclick=()=>{if(parent!==window){parent.postMessage({type:'tocmay:menu3d-open',id:p.id},location.origin);return;}$('ov').classList.remove('open');goTo(i);};grid.appendChild(g);
 });
 [...new Set(PRODUCTS.map(p=>p.cat))].forEach(c=>{
   const first=PRODUCTS.findIndex(p=>p.cat===c),cnt=PRODUCTS.filter(p=>p.cat===c).length;
