@@ -25,7 +25,7 @@ Lưu ý: không có đánh giá riêng cho tiếng Việt trong các nguồn đ�
 - Dữ liệu shop nằm trong JS phía client: `PRODUCTS` (9 mẫu: wig-01 đến 05 và 07 đến 10, thiếu wig-06), `PRICES`, `COLORS`, `ACCESSORIES`, `DESIGN_SIZES`, ship 30.000đ (miễn phí từ 2.000.000đ), FAQ ở trang Thông tin.
 - Backend là `server.ps1` (PowerShell `HttpListener`). Đã có `/api/try-on`, `/api/try-on/status` và gọi AI local `LOCAL_AI_URL` (mặc định `http://127.0.0.1:8000`). Khóa đọc từ `.env`, và `.env` bị chặn truy cập qua HTTP.
 - **Vấn đề nền tảng:** vòng lặp `GetContext()` xử lý từng request một. Khi `/api/try-on` chạy (timeout tới 180 giây), cả web và chat đều đứng.
-- Thông tin liên hệ trên web là số giả (`0900 000 000`, `hello@tocmay.vn`).
+- Số điện thoại trên web là số giả (`0900 000 000`); email liên hệ là `tocmayanhdao@gmail.com`.
 
 ## 2. Mục tiêu và phạm vi
 

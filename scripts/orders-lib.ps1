@@ -192,7 +192,7 @@ function Build-OrderEmailHtml {
     param([object]$Order, [object[]]$Items, [object]$Contact)
     $h = { param($s) [System.Net.WebUtility]::HtmlEncode([string]$s) }
     $phone = if ($Contact -and $Contact.phone) { [string]$Contact.phone } else { "0900 000 000" }
-    $mail = if ($Contact -and $Contact.email) { [string]$Contact.email } else { "hello@tocmay.vn" }
+    $mail = if ($Contact -and $Contact.email) { [string]$Contact.email } else { "tocmayanhdao@gmail.com" }
     $hours = if ($Contact -and $Contact.hours) { [string]$Contact.hours } else { "" }
     $qty = 0
     foreach ($it in $Items) { $qty += [int]$it.qty }

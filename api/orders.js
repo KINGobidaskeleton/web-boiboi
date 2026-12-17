@@ -15,7 +15,7 @@ function newOrderCode() {
 
 function emailHtml(o, items, contact = {}) {
   const phone = contact.phone || "0900 000 000";
-  const mail = contact.email || "hello@tocmay.vn";
+  const mail = contact.email || "tocmayanhdao@gmail.com";
   const hours = contact.hours || "";
   const qty = items.reduce((s, it) => s + it.qty, 0);
   const rows = items.map((it) =>

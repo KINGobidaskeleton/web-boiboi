@@ -334,7 +334,7 @@ const INTRO_MEDIA = {
 /* LIÊN HỆ — nhóm thay thông tin thật vào đây. */
 const CONTACT_INFO = {
   phone: "0900 000 000",
-  email: "hello@tocmay.vn",
+  email: "tocmayanhdao@gmail.com",
   address: "Chỉ bán online · Giao hàng toàn quốc",
   hours: "Thứ 2 – Thứ 7 · 9:00 – 18:00",
   social: [
