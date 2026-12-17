@@ -4,14 +4,19 @@
 
 $ErrorActionPreference = "Stop"
 
-$indexPath = Join-Path $Root "index.html"
 $outPath = Join-Path $Root "knowledge.json"
 
-if (-not (Test-Path $indexPath -PathType Leaf)) {
-    throw "Không tìm thấy index.html tại: $indexPath"
+# Dữ liệu nằm ở nhiều tệp: HTML (FAQ), js/config.js (PRODUCTS, CONTACT_INFO, IMAGE_CONFIG),
+# js/app.js (PRICES, COLORS, ACCESSORIES, DESIGN_SIZES, phí ship). Ghép lại rồi trích như cũ.
+$sourceFiles = @("index.html", "js/config.js", "js/app.js")
+$html = ""
+foreach ($rel in $sourceFiles) {
+    $path = Join-Path $Root $rel
+    if (-not (Test-Path $path -PathType Leaf)) {
+        throw "Không tìm thấy $rel tại: $path"
+    }
+    $html += [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8) + "`n"
 }
-
-$html = [System.IO.File]::ReadAllText($indexPath, [System.Text.Encoding]::UTF8)
 
 function Extract-BalancedBlock {
     param(

@@ -944,7 +944,8 @@ NAV=navigate;SETCOLOR=setColor;
   };
   addEventListener('resize',guard);
   if(window.ResizeObserver&&card)new ResizeObserver(guard).observe(card);
-  setInterval(guard,350);guard();
+  /* chỉ kiểm tra khi cảnh đang hiện: getBoundingClientRect/getComputedStyle ép trình duyệt tính lại layout */
+  setInterval(()=>{if(visible&&!document.hidden)guard();},350);guard();
 })();
 
 }

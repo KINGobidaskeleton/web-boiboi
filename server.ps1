@@ -1374,6 +1374,22 @@ function Handle-HttpRequest {
         $res.AddHeader("Accept-Ranges", "bytes")
         $res.AddHeader("Cache-Control", "no-cache")
 
+        # Cho trình duyệt hỏi lại "tệp có đổi không" (If-Modified-Since) thay vì tải lại toàn bộ:
+        # tệp chưa đổi thì trả 304 rỗng, tải lại trang nhanh hơn nhiều (ảnh, three.js, css, js).
+        $lastWrite = $fileInfo.LastWriteTimeUtc
+        $lastWrite = $lastWrite.AddTicks(-($lastWrite.Ticks % [TimeSpan]::TicksPerSecond))
+        $res.AddHeader("Last-Modified", $lastWrite.ToString("R", [System.Globalization.CultureInfo]::InvariantCulture))
+        $ifModifiedSince = $req.Headers["If-Modified-Since"]
+        if ($ifModifiedSince -and -not $req.Headers["Range"]) {
+            $since = [DateTime]::MinValue
+            $styles = [System.Globalization.DateTimeStyles]::AdjustToUniversal -bor [System.Globalization.DateTimeStyles]::AssumeUniversal
+            if ([DateTime]::TryParse($ifModifiedSince, [System.Globalization.CultureInfo]::InvariantCulture, $styles, [ref]$since) -and $lastWrite -le $since) {
+                $res.StatusCode = 304
+                $res.Close()
+                return
+            }
+        }
+
         $rangeHeader = $req.Headers["Range"]
         if ($rangeHeader -and $rangeHeader -match "^bytes=(\d*)-(\d*)$") {
             $start = if ($Matches[1] -ne "") { [long]$Matches[1] } else { 0 }

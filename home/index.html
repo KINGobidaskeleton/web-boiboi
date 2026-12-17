@@ -1540,7 +1540,8 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=.94;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-let DPR=Math.min(devicePixelRatio||1,1.85);
+/* DPR_MAX: độ nét tối đa theo màn hình; DPR: mức đang dùng (bộ điều tốc ở vòng lặp có thể hạ/tăng lại) */
+let DPR_MAX=Math.min(devicePixelRatio||1,1.85),DPR=DPR_MAX;
 let VW=innerWidth,VH=innerHeight;
 let ZFIT=1;   /* camera pull-back for narrow viewports */
 
@@ -3115,8 +3116,12 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',
 
 function resize(){
   VW=innerWidth;VH=innerHeight;
-  DPR=Math.min(devicePixelRatio||1,VW<820?1.75:1.85);
-  renderer.setPixelRatio(DPR);renderer.setSize(VW,VH,false);
+  const maxBefore=DPR_MAX;
+  DPR_MAX=Math.min(devicePixelRatio||1,VW<820?1.75:1.85);
+  /* đổi màn hình/zoom thì cho bộ điều tốc học lại từ đầu, còn resize thường thì giữ mức đang chạy */
+  DPR=maxBefore!==DPR_MAX?DPR_MAX:Math.min(DPR,DPR_MAX);
+  if(!window.__stepLowRes)renderer.setPixelRatio(DPR);
+  renderer.setSize(VW,VH,false);
   const asp=VW/VH;
   ZFIT=1+clamp((1.42-asp)/1.42,0,1)*1.05;
   hero.cam.aspect=asp;hero.cam.updateProjectionMatrix();
@@ -3884,8 +3889,33 @@ function jInteract(t,s,P){
 }
 
 /* ---------- loop ---------- */
-let last=performance.now(),acc=0,frames=0,slow=0,DT=1/60;
+let last=performance.now(),DT=1/60;
 let homePaused=false;
+
+/* Bộ điều tốc độ nét: đo fps mỗi ~1.2s.
+   - Bỏ qua vài giây đầu và lúc vừa đổi cảnh (đang nạp texture/biên dịch shader nên fps tụt giả).
+   - Giật (<44fps) hai lần liền thì hạ 0.25; dưới 1x chỉ khi máy thật sự yếu (<30fps).
+   - Mượt (>58fps) liên tục ~5s thì tăng lại, nhưng không thử lại mức đã giật hai lần. */
+const GOV={acc:0,frames:0,slow:0,fast:0,grace:performance.now()+3000,fails:{},scene:''};
+function govGrace(ms){GOV.grace=Math.max(GOV.grace,performance.now()+ms);GOV.acc=GOV.frames=GOV.slow=GOV.fast=0}
+function govSet(v){DPR=Math.round(v*100)/100;if(!window.__stepLowRes)renderer.setPixelRatio(DPR);
+  cap.bubMat.uniforms.uPix.value=DPR;cap.splMat.uniforms.uPix.value=DPR;govGrace(1200)}
+function govern(dt,now){
+  if(active!==GOV.scene){GOV.scene=active;govGrace(1500);return}
+  if(now<GOV.grace||window.__stepLowRes||active==='off'){GOV.acc=GOV.frames=0;return}
+  GOV.acc+=dt;GOV.frames++;
+  if(GOV.acc<1.2)return;
+  const fps=GOV.frames/GOV.acc;GOV.acc=GOV.frames=0;
+  const floor=fps<30?.8:1;
+  if(fps<44&&DPR>floor){
+    GOV.fast=0;
+    if(++GOV.slow>1){GOV.fails[DPR]=(GOV.fails[DPR]||0)+1;govSet(Math.max(floor,DPR-.25))}
+  }else if(fps>58&&DPR<DPR_MAX){
+    GOV.slow=0;
+    const up=Math.min(DPR_MAX,DPR+.25);
+    if(++GOV.fast>3&&(GOV.fails[Math.round(up*100)/100]||0)<2)govSet(up);
+  }else{GOV.slow=0;if(fps<=58)GOV.fast=0}
+}
 function frame(now){
   if(homePaused)return;
   requestAnimationFrame(frame);
@@ -3909,14 +3939,7 @@ function frame(now){
       const ac=renderer.autoClear;renderer.autoClear=false;renderer.render(J.post,J.postCam);renderer.autoClear=ac}}
   driveOverlay(dt,t);
   if(weaveFX)weaveFX.frame(dt,now);
-  /* perf governor */
-  acc+=dt;frames++;
-  if(acc>1.2){
-    const fps=frames/acc;acc=0;frames=0;
-    if(window.__stepLowRes){slow=0}
-    else if(fps<44&&DPR>1){slow++;if(slow>1){DPR=Math.max(1,DPR-.25);renderer.setPixelRatio(DPR);slow=0}}
-    else if(fps>57)slow=0;
-  }
+  govern(dt,now);
 }
 
 /* ---------- overlay petals: scroll momentum ---------- */
@@ -4086,16 +4109,18 @@ const weaveFX=(function(){
     if(w===PW&&h===PH)return;
     PW=w;PH=h;A=target(w,h);B=target(w,h);
   }
+  let dirty=true;   /* cần vẽ lại lớp vải ở khung tới */
   function resizeFX(){
     const dpr=Math.min(devicePixelRatio||1,1.6);
     const w=Math.max(1,Math.round(cnv.clientWidth*dpr)), h=Math.max(1,Math.round(cnv.clientHeight*dpr));
     if(cnv.width!==w||cnv.height!==h){cnv.width=w;cnv.height=h}
     sizeTargets();
+    dirty=true;
   }
   resizeFX();
 
   const pt={x:.5,y:.5,tx:.5,ty:.5,on:0,want:0};
-  let prevX=.5,prevY=.5,lastScroll=0,until=0,t0=performance.now();
+  let prevX=.5,prevY=.5,lastScroll=0,until=0,t0=performance.now(),drawnSY=NaN;
   addEventListener('pointermove',e=>{
     pt.tx=e.clientX/Math.max(innerWidth,1);
     pt.ty=1-e.clientY/Math.max(innerHeight,1);
@@ -4103,13 +4128,15 @@ const weaveFX=(function(){
   },{passive:true});
   addEventListener('pointerleave',()=>{pt.want=0},{passive:true});
 
+  /* lớp sơn còn sống tới `until`: sau ~3 lần thời gian khô thì độ dày đã về ~0 */
   function step(dt,now){
-    if(!A||!B)return;
+    if(!A||!B)return false;
     const dry=Math.max(CFG.dry,.05);
     const travel=Math.hypot(pt.x-prevX,pt.y-prevY);
     const stroke=Math.min(travel/Math.max(CFG.radius*.6,1e-4),1.5);
     const dep=(pt.on>.02&&!REDUCED)?Math.min(stroke*.32,.45):0;
-    if(dep>1e-4)until=now+dry*1000+400;
+    if(dep>1e-4)until=now+dry*3000+400;
+    if(now>until){lastScroll=SY;prevX=pt.x;prevY=pt.y;return false}
     gl.useProgram(pprog);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,A.t);
     gl.uniform1i(puni.uState,0);
@@ -4129,6 +4156,7 @@ const weaveFX=(function(){
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     const s2=A;A=B;B=s2;
     lastScroll=SY;prevX=pt.x;prevY=pt.y;
+    return true;
   }
   function draw(now){
     gl.useProgram(prog);
@@ -4157,7 +4185,9 @@ const weaveFX=(function(){
     frame(dt,now){
       const ease=REDUCED?1:1-Math.exp(-dt*CFG.followSpeed);
       pt.x+=(pt.tx-pt.x)*ease;pt.y+=(pt.ty-pt.y)*ease;pt.on+=(pt.want-pt.on)*ease;
-      step(dt,now);draw(now);
+      const painted=step(dt,now);
+      const intro=now-t0<2200;
+      if(painted||intro||dirty||SY!==drawnSY){draw(now);drawnSY=SY;dirty=false}
     }
   };
 })();
@@ -4191,7 +4221,7 @@ const weaveFX=(function(){
     }
     if(e.data.type!=='tocmay:home-visible')return;
     const v=!!e.data.visible;
-    if(v&&homePaused){homePaused=false;last=performance.now();lenis.start();resize();requestAnimationFrame(frame);emitScroll(SY)}
+    if(v&&homePaused){homePaused=false;last=performance.now();govGrace(2000);lenis.start();resize();requestAnimationFrame(frame);emitScroll(SY)}
     else if(!v&&!homePaused){homePaused=true;lenis.stop()}
   });
   function homeScroll(target,opts){
