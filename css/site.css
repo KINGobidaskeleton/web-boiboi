@@ -8069,3 +8069,15 @@ html.intro-pending .to-top { display: none; }
   body[data-route="design"] #chatWidget { display: none !important; }
   body[data-route="design"] .step-actions { margin-inline: 14px; }
 }
+
+/* Chế độ nhẹ: bật tự động (js/perf.js) khi máy chạy chậm — bỏ các hiệu ứng tốn GPU nhất */
+html.perf-lite *,
+html.perf-lite *::before,
+html.perf-lite *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+  will-change: auto !important;
+}
+html.perf-lite .site-header { background: var(--bg, #f5f0ec); }
+html.perf-lite .step-actions .btn { box-shadow: none; }
