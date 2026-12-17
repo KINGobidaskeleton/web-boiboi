@@ -3570,6 +3570,34 @@ body.dialog-open { overflow: hidden; }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
+
+/* --- Chuyển cảnh 3D giữa các mục trên header: mây từ bốn phía chụm lại phủ kín, đổi trang, rồi tản ra (Three.js).
+   Mỗi mục một tông mây riêng (đặt trong ROUTE_SKIES). --- */
+.route-curtain { position: fixed; inset: 0; z-index: 80; pointer-events: none; visibility: hidden; overflow: hidden; }
+.route-curtain.is-on { visibility: visible; }
+.route-curtain.is-blocking { pointer-events: auto; }
+.route-curtain__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.route-curtain__stage {
+  position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+  display: grid; place-items: center; align-content: center; gap: 12px;
+  pointer-events: none; opacity: 0; text-align: center;
+  color: var(--route-ink, var(--accent-ink));
+}
+.route-curtain__kicker {
+  font-family: var(--font-sans); font-size: 0.68rem; font-weight: 600;
+  letter-spacing: 0.42em; text-transform: uppercase; opacity: 0.6; padding-left: 0.42em;
+}
+.route-curtain__label {
+  font-family: var(--font-serif); font-weight: 500;
+  font-size: clamp(1.9rem, 5.2vw, 3.6rem); letter-spacing: 0.02em; line-height: 1.1;
+  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.75);
+}
+.route-curtain__label::after {
+  content: ""; display: block; height: 2px; width: 64px; margin: 14px auto 0;
+  background: currentColor; opacity: 0.45; border-radius: 2px;
+}
+@media (prefers-reduced-motion: reduce) { .route-curtain { display: none; } }
+
 /* --- Ảnh thật + fallback be --- */
 .media {
   position: relative;
@@ -10301,6 +10329,9 @@ html.intro-pending .to-top { display: none; }
 <!-- ============================================================
      THANH ĐIỀU HƯỚNG — 4 MỤC, KHÔNG HAMBURGER
      ============================================================ -->
+<div class="route-curtain" id="routeCurtain" aria-hidden="true">
+  <div class="route-curtain__stage" id="routeCurtainStage"><span class="route-curtain__kicker">Tóc Mây</span><span class="route-curtain__label" id="routeCurtainLabel"></span></div>
+</div>
 <div class="site-top" id="siteTop">
   <div class="promo-bar" id="promoBar">
     <a class="promo-bar__inner" href="#/menu-toc" data-menu-filter="all">
@@ -10309,6 +10340,7 @@ html.intro-pending .to-top { display: none; }
       <span class="promo-bar__spark" aria-hidden="true">✦</span>
     </a>
   </div>
+
 
   <header class="site-header" id="siteHeader">
     <div class="shell nav-inner">
@@ -13776,16 +13808,371 @@ function initHomeFrame() {
   });
 }
 
-function navigateTo(route) {
-  const nextRoute = ROUTE_HASHES[route] ? route : "about";
-  if (location.hash !== ROUTE_HASHES[nextRoute]) {
-    try {
-      history.pushState(null, "", ROUTE_HASHES[nextRoute]);
-    } catch (error) {
-      location.hash = ROUTE_HASHES[nextRoute];
+/* Chuyển cảnh 3D (Three.js, dùng chung bản trong home/assets):
+   lưới ô vuông 3D lật vào theo làn sóng toả ra từ chỗ vừa bấm, phủ kín màn hình, hiện tên mục;
+   đổi trang lúc phủ kín, rồi các ô đổ ập về phía người xem để lộ trang mới. */
+let routeTransitioning = false;
+let route3d = null;
+let route3dLoading = null;
+let routeLastPointer = null;
+document.addEventListener("pointerdown", (event) => {
+  routeLastPointer = { x: event.clientX, y: event.clientY };
+}, true);
+function loadRoute3d() {
+  if (!route3dLoading) {
+    route3dLoading = import("./home/assets/three.module.js").catch(() => null);
+  }
+  return route3dLoading;
+}
+/* Tải sẵn khi trang rảnh, để lần bấm đầu tiên không phải chờ */
+window.addEventListener("load", () => {
+  const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 1200));
+  idle(() => { if (canAnimate()) loadRoute3d(); });
+});
+
+/* Tông mây riêng cho từng mục: light = mặt mây hứng nắng, shadow = bụng mây, sky = nền trời khi mây phủ kín, ink = màu chữ */
+const ROUTE_SKIES = {
+  about:  { light: "#fffaf5", shadow: "#e8bfa9", sky: "#fde8db", glow: "#fff4ea", ink: "#8E542C" }, /* bình minh màu đào */
+  menu:   { light: "#fff8fa", shadow: "#e6aebf", sky: "#fbe2ea", glow: "#fff3f6", ink: "#A54E62" }, /* hồng anh đào */
+  design: { light: "#fbf9ff", shadow: "#c5badf", sky: "#ebe6f8", glow: "#f7f4ff", ink: "#5C4F8A" }, /* tím oải hương */
+  tryon:  { light: "#f8fbff", shadow: "#b3c9de", sky: "#e2edf7", glow: "#f3f8ff", ink: "#355A70" }, /* trời xanh nhạt */
+  info:   { light: "#fffbf3", shadow: "#e3c99c", sky: "#fbefd9", glow: "#fff8ea", ink: "#8A6A2C" }, /* nắng vàng chiều */
+  policy: { light: "#fbfaf8", shadow: "#cbc2ba", sky: "#f2ede8", glow: "#fbf8f5", ink: "#5E4F47" }
+};
+
+const ROUTE_NOISE_GLSL = `
+float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=vnoise(p)*a;p*=2.03;a*=.52;}return s;}
+`;
+
+/* Bộ 4 cụm mây (2x2) vẽ một lần trên canvas: nhiều khối tròn mềm chồng nhau, sáng phía trên-trái.
+   Kênh màu = độ hứng sáng, kênh alpha = độ dày của mây. */
+function buildCloudAtlas(THREE) {
+  const S = 256, canvas = document.createElement("canvas");
+  canvas.width = canvas.height = S * 2;
+  const g = canvas.getContext("2d");
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let k = 0; k < 4; k++) {
+    const ox = (k % 2) * S, oy = (k >> 1) * S;
+    g.save();
+    g.beginPath(); g.rect(ox, oy, S, S); g.clip();
+    /* lớp bụng mây xám nhạt trước, khối sáng phủ lên sau, cuối cùng là vài sợi mỏng ở rìa */
+    for (let pass = 0; pass < 3; pass++) {
+      const count = pass === 0 ? 12 : pass === 1 ? 34 : 18;
+      for (let i = 0; i < count; i++) {
+        const a = rnd() * Math.PI * 2;
+        const rr = Math.pow(rnd(), 0.65) * S * (pass === 2 ? 0.28 : 0.22);
+        const x = ox + S / 2 + Math.cos(a) * rr * 1.2;
+        const y = oy + S / 2 + Math.sin(a) * rr * 0.75 + (pass === 0 ? 14 : pass === 1 ? -4 : 0);
+        const r = S * (pass === 2 ? 0.05 + rnd() * 0.06 : 0.09 + rnd() * 0.12);
+        const grd = g.createRadialGradient(x - r * 0.32, y - r * 0.42, r * 0.04, x, y, r);
+        if (pass === 0) {
+          grd.addColorStop(0, "rgba(150,150,150,0.85)"); grd.addColorStop(1, "rgba(140,140,140,0)");
+        } else if (pass === 1) {
+          grd.addColorStop(0, "rgba(255,255,255,0.8)"); grd.addColorStop(0.45, "rgba(236,236,236,0.55)"); grd.addColorStop(1, "rgba(210,210,210,0)");
+        } else {
+          grd.addColorStop(0, "rgba(245,245,245,0.35)"); grd.addColorStop(1, "rgba(230,230,230,0)");
+        }
+        g.fillStyle = grd;
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+    }
+    g.restore();
+  }
+  /* làm mịn: các khối tròn hoà vào nhau thành mây bông, không còn lổn nhổn như bọt */
+  const soft = document.createElement("canvas");
+  soft.width = soft.height = S * 2;
+  const sg = soft.getContext("2d");
+  sg.filter = "blur(6px)";
+  sg.drawImage(canvas, 0, 0);
+  const tex = new THREE.CanvasTexture(soft);
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  return tex;
+}
+
+function setupRoute3d(THREE, curtain) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "route-curtain__canvas";
+  curtain.insertBefore(canvas, curtain.firstChild);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "high-performance" });
+  /* mây vốn mềm: giữ độ phân giải 1x để nhẹ máy */
+  renderer.setPixelRatio(1);
+  renderer.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 1, 12000);
+
+  /* Nền trời phía sau mây: đặc dần khi mây chụm kín, có quầng sáng ở giữa như nắng xuyên mây */
+  const skyMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: {
+      uA: { value: 0 }, uT: { value: 0 },
+      uSky: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uShadow: { value: new THREE.Color() }
+    },
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: ROUTE_NOISE_GLSL + `
+      uniform float uA, uT; uniform vec3 uSky, uGlow, uShadow; varying vec2 vUv;
+      void main(){
+        vec2 q = vUv * vec2(3.0, 2.0);
+        float mist = fbm(q + vec2(uT * 0.05, 0.0));
+        vec3 col = mix(uShadow, uSky, smoothstep(0.0, 0.85, vUv.y * 0.6 + mist * 0.7));
+        float d = distance(vUv, vec2(0.5, 0.52));
+        col = mix(col, uGlow, 0.85 * exp(-d * d * 7.0));
+        gl_FragColor = vec4(col, uA);
+        #include <colorspace_fragment>
+      }`
+  });
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), skyMat);
+  sky.frustumCulled = false;
+  sky.renderOrder = 0;
+  scene.add(sky);
+
+  /* Các khối mây: mỗi khối là một tấm phẳng hướng về camera, lấy 1 trong 4 cụm mây của atlas */
+  const MAX = 720;
+  const geo = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1));
+  const info = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4);
+  geo.setAttribute("aInfo", info);
+  const puffMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: {
+      uTex: { value: buildCloudAtlas(THREE) }, uFade: { value: 1 },
+      uLight: { value: new THREE.Color() }, uShadow: { value: new THREE.Color() }
+    },
+    vertexShader: `
+      attribute vec4 aInfo; /* x: cụm mây trong atlas, y: độ cao trong đám mây (0 đáy, 1 đỉnh), z: góc xoay, w: độ đậm */
+      varying vec2 vUv; varying float vH; varying float vDen;
+      void main(){
+        float c = cos(aInfo.z), s = sin(aInfo.z);
+        vec2 pr = mat2(c, -s, s, c) * position.xy;
+        vUv = (uv + vec2(mod(aInfo.x, 2.0), floor(aInfo.x / 2.0))) * 0.5;
+        vH = aInfo.y + position.y * 0.3;
+        vDen = aInfo.w;
+        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(pr, 0.0, 1.0);
+      }`,
+    fragmentShader: `
+      uniform sampler2D uTex; uniform vec3 uLight, uShadow; uniform float uFade;
+      varying vec2 vUv; varying float vH; varying float vDen;
+      void main(){
+        vec4 t = texture2D(uTex, vUv);
+        float a = t.a * vDen * uFade;
+        if (a < 0.004) discard;
+        float lit = clamp(t.r * (0.62 + 0.55 * vH), 0.0, 1.0);
+        vec3 col = mix(uShadow, uLight, smoothstep(0.25, 0.95, lit));
+        gl_FragColor = vec4(col, a);
+        #include <colorspace_fragment>
+      }`
+  });
+  const puffs = new THREE.InstancedMesh(geo, puffMat, MAX);
+  puffs.frustumCulled = false;
+  puffs.renderOrder = 1;
+  puffs.count = 0;
+  scene.add(puffs);
+
+  return { THREE, renderer, scene, camera, sky, skyMat, puffs, puffMat, info, MAX, dummy: new THREE.Object3D(), clouds: [], w: 0, h: 0 };
+}
+
+/* Dựng lại bầy mây theo kích thước màn hình: lưới đám mây phủ kín, xếp từ xa đến gần để hoà màu đúng */
+function layoutRoute3d(st) {
+  const { THREE } = st;
+  const w = window.innerWidth, h = window.innerHeight;
+  st.renderer.setSize(w, h, false);
+  st.camera.aspect = w / h;
+  const camZ = (h / 2) / Math.tan(THREE.MathUtils.degToRad(20));
+  st.camera.position.set(0, 0, camZ);
+  st.camera.updateProjectionMatrix();
+  st.camZ = camZ;
+  /* nền trời đặt sâu phía sau, phóng to cho vừa khung nhìn */
+  const skyZ = -700, k = (camZ - skyZ) / camZ;
+  st.sky.position.set(0, 0, skyZ);
+  st.sky.scale.set(w * k * 1.05, h * k * 1.05, 1);
+  if (w === st.w && h === st.h && st.clouds.length) return;
+  st.w = w; st.h = h;
+
+  let seed = 5;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const cell = w < 700 ? 210 : 300;
+  const cols = Math.ceil(w / cell) + 1, rows = Math.ceil(h / (cell * 0.72)) + 1;
+  const clouds = [];
+  const diag = Math.hypot(w, h);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const tx = (c / (cols - 1) - 0.5) * w * 1.05 + (rnd() - 0.5) * cell * 0.5;
+      const ty = (0.5 - r / (rows - 1)) * h * 1.05 + (rnd() - 0.5) * cell * 0.4;
+      clouds.push({ tx, ty, tz: -260 + rnd() * 330, size: cell * (1.0 + rnd() * 0.5) });
     }
   }
-  applyRoute(nextRoute);
+  /* vài đám mây lớn ở tiền cảnh lướt qua sát camera cho có chiều sâu */
+  for (let i = 0; i < (w < 700 ? 3 : 5); i++) {
+    clouds.push({ tx: (rnd() - 0.5) * w, ty: (rnd() - 0.5) * h, tz: 220 + rnd() * 260, size: cell * (1.2 + rnd() * 0.6), fore: true });
+  }
+  clouds.forEach((cl) => {
+    /* hướng bay vào: từ ngoài rìa, chụm về giữa màn hình */
+    let ang = Math.atan2(cl.ty, cl.tx);
+    if (Math.hypot(cl.tx, cl.ty) < 40) ang = rnd() * Math.PI * 2;
+    ang += (rnd() - 0.5) * 0.5;
+    cl.dx = Math.cos(ang); cl.dy = Math.sin(ang);
+    cl.dist = diag * 0.62 + rnd() * diag * 0.25;
+    cl.delay = rnd() * 220 + (cl.fore ? 160 : 0);
+    cl.dur = 720 + rnd() * 260;
+    cl.outDelay = rnd() * 160;
+    cl.drift = (rnd() - 0.5) * 30;
+    /* các khối trong một đám mây tích: đáy dẹt rộng, đỉnh bồng lên */
+    const puffs = [];
+    const nBase = 4 + Math.floor(rnd() * 2), nTop = 2 + Math.floor(rnd() * 3);
+    for (let i = 0; i < nBase; i++) {
+      puffs.push({ x: (i / (nBase - 1) - 0.5) * 0.95 + (rnd() - 0.5) * 0.12, y: -0.12 + (rnd() - 0.5) * 0.06, s: 0.55 + rnd() * 0.25, h: 0.15, z: rnd() * 6 });
+    }
+    for (let i = 0; i < nTop; i++) {
+      puffs.push({ x: (rnd() - 0.5) * 0.6, y: 0.1 + rnd() * 0.18, s: 0.6 + rnd() * 0.3, h: 0.7 + rnd() * 0.3, z: 8 + rnd() * 6 });
+    }
+    cl.puffs = puffs.map((p) => ({ ...p, cell: Math.floor(rnd() * 4), rot: (rnd() - 0.5) * 0.5, den: 0.85 + rnd() * 0.15 }));
+  });
+  /* xa vẽ trước, gần vẽ sau */
+  clouds.sort((a, b) => a.tz - b.tz);
+  st.clouds = clouds;
+  let n = 0;
+  const arr = st.info.array;
+  clouds.forEach((cl) => cl.puffs.forEach((p) => {
+    if (n >= st.MAX) return;
+    p.index = n;
+    arr[n * 4] = p.cell; arr[n * 4 + 1] = p.h; arr[n * 4 + 2] = p.rot; arr[n * 4 + 3] = p.den;
+    n++;
+  }));
+  st.info.needsUpdate = true;
+  st.puffCount = n;
+}
+
+function playRouteTransition(nextRoute, swap) {
+  const curtain = document.getElementById("routeCurtain");
+  const label = document.getElementById("routeCurtainLabel");
+  if (!curtain || !label || !canAnimate() || routeTransitioning) { swap(); return; }
+  routeTransitioning = true;
+  let swapped = false;
+  const doSwap = () => { if (!swapped) { swapped = true; swap(); } };
+  const bail = () => { doSwap(); curtain.classList.remove("is-on", "is-blocking"); routeTransitioning = false; };
+
+  /* Chưa tải xong Three.js thì chờ tối đa 700ms, quá thì đổi trang ngay */
+  Promise.race([loadRoute3d(), new Promise((res) => window.setTimeout(() => res("timeout"), 700))]).then((THREE) => {
+    if (!THREE || THREE === "timeout") { bail(); return; }
+    try {
+      if (!route3d) route3d = setupRoute3d(THREE, curtain);
+      runRoute3d(route3d, curtain, label, nextRoute, doSwap);
+    } catch (error) {
+      bail();
+    }
+  });
+}
+
+function runRoute3d(st, curtain, label, nextRoute, doSwap) {
+  const { THREE } = st;
+  layoutRoute3d(st);
+  const w = st.w, h = st.h;
+  const tone = ROUTE_SKIES[nextRoute] || ROUTE_SKIES.about;
+  st.puffMat.uniforms.uLight.value.set(tone.light);
+  st.puffMat.uniforms.uShadow.value.set(tone.shadow);
+  st.skyMat.uniforms.uSky.value.set(tone.sky);
+  st.skyMat.uniforms.uGlow.value.set(tone.glow);
+  st.skyMat.uniforms.uShadow.value.set(tone.shadow).lerp(new THREE.Color(tone.sky), 0.55);
+
+  const stage = document.getElementById("routeCurtainStage");
+  const top = document.getElementById("siteTop");
+  stage.style.top = `${top ? Math.max(0, top.getBoundingClientRect().bottom) : 0}px`;
+  stage.style.setProperty("--route-ink", tone.ink);
+  const link = document.querySelector(`.nav-link[data-route="${nextRoute}"]`);
+  label.textContent = link ? link.textContent.trim() : (ROUTE_TITLES[nextRoute] || "").split(" — ")[0];
+
+  const IN_END = 1150, HOLD = 380, OUT_DUR = 1000;
+  const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+  const easeIn = (x) => x * x * x;
+  const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  let outStart = Infinity, done = false;
+  const start = performance.now();
+  st.puffs.count = st.puffCount;
+  curtain.classList.add("is-on", "is-blocking");
+
+  const stageIn = stage.animate(
+    [{ opacity: 0, transform: "translate3d(0,12px,0) scale(0.98)" }, { opacity: 1, transform: "translate3d(0,0,0) scale(1)" }],
+    { duration: 560, delay: IN_END - 320, fill: "forwards", easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+  );
+
+  const frame = (now) => {
+    const t = now - start;
+    const secs = t / 1000;
+    const out = t >= outStart;
+    const po = out ? clamp((t - outStart) / OUT_DUR) : 0;
+
+    /* nền trời đặc dần khi mây gần chụm kín, tan nhanh lúc mây bắt đầu tản */
+    st.skyMat.uniforms.uA.value = out ? 1 - clamp(po / 0.42) : clamp((t - 430) / 560);
+    st.skyMat.uniforms.uT.value = secs;
+
+    const d = st.dummy;
+    st.clouds.forEach((cl) => {
+      let x, y, z;
+      if (!out) {
+        const e = easeOut(clamp((t - cl.delay) / cl.dur));
+        const k = 1 - e;
+        x = cl.tx + cl.dx * cl.dist * k;
+        y = cl.ty + cl.dy * cl.dist * k;
+        z = cl.tz - k * 140;
+      } else {
+        /* tản ra bốn phía và lao về phía người xem như đang bay xuyên qua mây */
+        const e = easeIn(clamp((t - outStart - cl.outDelay) / (OUT_DUR - 160)));
+        x = cl.tx + cl.dx * cl.dist * 1.1 * e;
+        y = cl.ty + cl.dy * cl.dist * 1.1 * e;
+        z = cl.tz + e * 420;
+      }
+      x += cl.drift * secs;
+      cl.puffs.forEach((p) => {
+        if (p.index === undefined) return;
+        d.position.set(x + p.x * cl.size, y + p.y * cl.size, z + p.z);
+        d.rotation.set(0, 0, 0);
+        d.scale.setScalar(p.s * cl.size);
+        d.updateMatrix();
+        st.puffs.setMatrixAt(p.index, d.matrix);
+      });
+    });
+    st.puffs.instanceMatrix.needsUpdate = true;
+    st.renderer.render(st.scene, st.camera);
+
+    if (t >= IN_END && outStart === Infinity) {
+      doSwap();
+      outStart = t + HOLD;
+      stage.animate([{ opacity: 1 }, { opacity: 0, transform: "translate3d(0,-8px,0) scale(1.02)" }], { duration: 320, delay: HOLD - 80, fill: "forwards", easing: "ease-in" })
+        .finished.then(() => stageIn.cancel(), () => {});
+    }
+    if (out && po > 0.55) curtain.classList.remove("is-blocking");
+    if (out && po >= 1) done = true;
+    if (done) {
+      st.puffs.count = 0;
+      st.skyMat.uniforms.uA.value = 0;
+      st.renderer.render(st.scene, st.camera);
+      stage.getAnimations().forEach((a) => a.cancel());
+      curtain.classList.remove("is-on", "is-blocking");
+      routeTransitioning = false;
+      return;
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+function navigateTo(route) {
+  const nextRoute = ROUTE_HASHES[route] ? route : "about";
+  const swap = () => {
+    if (location.hash !== ROUTE_HASHES[nextRoute]) {
+      try {
+        history.pushState(null, "", ROUTE_HASHES[nextRoute]);
+      } catch (error) {
+        location.hash = ROUTE_HASHES[nextRoute];
+      }
+    }
+    applyRoute(nextRoute);
+  };
+  if (nextRoute === currentRoute || introActive) swap();
+  else playRouteTransition(nextRoute, swap);
 }
 
 function initRouting() {
