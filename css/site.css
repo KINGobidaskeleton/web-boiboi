@@ -8019,3 +8019,35 @@ html.intro-pending .to-top { display: none; }
 @media (max-width: 480px) {
   .policy-toc { grid-template-columns: 1fr; }
 }
+
+/* 8. Nhận tin từ Tóc Mây (cuối trang Mây đồng hành) */
+.subscribe {
+  margin-top: clamp(56px, 8vw, 96px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(22px, 4vw, 56px);
+  align-items: center;
+  padding: clamp(26px, 4vw, 44px);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--surface, rgba(255, 255, 255, 0.6));
+}
+.subscribe__copy .page-kicker { margin-bottom: 10px; }
+.subscribe__copy h2 { margin: 0 0 10px; }
+.subscribe__copy p:last-child { margin: 0; color: var(--muted); line-height: 1.65; }
+.subscribe__form { display: flex; flex-wrap: wrap; gap: 10px; }
+.subscribe__form input[type="email"] {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+}
+.subscribe__form input[type="email"]:focus-visible { outline: 2px solid var(--accent, #b04a5a); outline-offset: 2px; }
+.subscribe__msg { flex: 1 0 100%; margin: 2px 4px 0; min-height: 1.4em; font-size: 0.85rem; color: var(--muted); }
+.subscribe__msg.is-ok { color: #3d7a4f; }
+.subscribe__msg.is-error { color: #b0343f; }
+@media (max-width: 760px) { .subscribe { grid-template-columns: 1fr; } }

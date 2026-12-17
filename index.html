@@ -1168,6 +1168,23 @@
           </div>
         </div>
       </section>
+
+      <!-- 7. Nhận thông báo từ Tóc Mây -->
+      <section class="subscribe" aria-labelledby="subscribeTitle">
+        <div class="subscribe__copy">
+          <p class="page-kicker">Giữ liên lạc</p>
+          <h2 id="subscribeTitle">Nhận tin từ Tóc Mây</h2>
+          <p>Để lại email, tụi mình sẽ báo khi có mẫu tóc mới, ưu đãi và những chuyến trao tặng tiếp theo. Không gửi dồn dập, bạn hủy lúc nào cũng được.</p>
+        </div>
+        <form class="subscribe__form" id="subscribeForm" novalidate>
+          <label class="sr-only" for="subscribeEmail">Email của bạn</label>
+          <input id="subscribeEmail" name="email" type="email" inputmode="email" autocomplete="email"
+                 placeholder="ban@email.com" maxlength="120" required>
+          <input class="sr-only" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn btn--primary" type="submit">Đăng ký</button>
+          <p class="subscribe__msg" id="subscribeMsg" role="status" aria-live="polite"></p>
+        </form>
+      </section>
     </div>
   </section>
 

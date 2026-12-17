@@ -1175,6 +1175,36 @@ function Handle-HttpRequest {
             return
         }
 
+        # --- API: Đăng ký nhận tin (lưu data\subscribers.txt, mỗi dòng một email) ---
+        if ($pathOnly -eq "/api/subscribe") {
+            if ($req.HttpMethod -ne "POST") {
+                Send-JsonResponse -Response $res -StatusCode 405 -Payload ([ordered]@{ ok = $false; error = "Chỉ hỗ trợ phương thức POST." })
+                return
+            }
+            $reader = New-Object System.IO.StreamReader($req.InputStream, [System.Text.Encoding]::UTF8)
+            $raw = $reader.ReadToEnd()
+            $reader.Dispose()
+            $b = $null
+            try { $b = $raw | ConvertFrom-Json } catch { }
+            $email = if ($b) { ([string]$b.email).Trim().ToLowerInvariant() } else { "" }
+            if ($b -and -not [string]::IsNullOrWhiteSpace([string]$b.website)) {
+                Send-JsonResponse -Response $res -StatusCode 200 -Payload ([ordered]@{ ok = $true })
+                return
+            }
+            if ($email.Length -gt 120 -or $email -notmatch '^[^\s@]+@[^\s@]+\.[^\s@]{2,}$') {
+                Send-JsonResponse -Response $res -StatusCode 400 -Payload ([ordered]@{ ok = $false; error = "Email chưa đúng, bạn kiểm tra lại nhé." })
+                return
+            }
+            $dir = Join-Path $Shared.Root "data"
+            if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
+            $file = Join-Path $dir "subscribers.txt"
+            $existing = if (Test-Path $file) { @(Get-Content -LiteralPath $file -Encoding UTF8) } else { @() }
+            $already = $existing -contains $email
+            if (-not $already) { Add-Content -LiteralPath $file -Value $email -Encoding UTF8 }
+            Send-JsonResponse -Response $res -StatusCode 200 -Payload ([ordered]@{ ok = $true; already = $already })
+            return
+        }
+
         # --- API: Báo ảnh thử tóc bị lỗi -> chuyển tiếp sang Local AI (D:\PROJECT\hair-ai-model) ---
         if ($pathOnly -eq "/api/feedback") {
             Handle-FeedbackRequest -Request $req -Response $res -Shared $Shared
