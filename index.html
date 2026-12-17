@@ -2561,10 +2561,13 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
   border-radius: 18px;
 }
 /* Màn hình hẹp: thu gọn để không che ảnh lựa chọn; chữ gợi ý gói trong một dòng. */
+/* Bỏ dòng mô tả phụ dưới tiêu đề mỗi bước (giữ thông báo trống do JS chèn, có style riêng) */
+.step p.step-sub:not([style]) { display: none; }
 /* Máy tính: hai nút dạt hai mép cột nội dung, giữa để trống cho thấy các thẻ phía sau. */
 @media (min-width: 901px) {
-  .step-actions { margin-inline: 0 !important; justify-content: space-between; }
-  .step-actions .btn { flex: 0 0 auto !important; padding-inline: 30px; }
+  .step-actions { margin-inline: 0 !important; justify-content: space-between !important; }
+  .step-actions .js-back { margin-left: 64px; } /* tránh nút nhạc ở góc trái */
+  .step-actions .btn { padding: 10px 24px; font-size: 0.9rem; }
 }
 @media (min-width: 0px) {
   /* Chỉ còn hai nút nổi sát đáy, không có tấm nền → không che ảnh/lựa chọn phía sau.
@@ -2585,10 +2588,13 @@ main, .site-header, .site-footer, .designer, .music-toggle { position: relative;
   }
   .step-actions .btn {
     pointer-events: auto;
-    flex: 1 1 auto;
-    padding-block: 12px;
-    box-shadow: 0 8px 22px rgba(36, 46, 56, 0.22);
+    flex: 0 0 auto;
+    padding: 8px 18px;
+    font-size: 0.82rem;
+    min-height: 0;
+    box-shadow: 0 6px 16px rgba(36, 46, 56, 0.2);
   }
+  .step-actions { justify-content: center; }
   .step-actions .btn--ghost {
     flex: 0 0 auto;
     background: var(--bg, #f5f0ec);
