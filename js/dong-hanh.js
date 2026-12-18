@@ -25,3 +25,30 @@
   window.addEventListener("hashchange", function () { setTimeout(update, 80); });
   update();
 })();
+
+/* Ô nhận tin: gửi email lên /api/subscribe */
+(function () {
+  var form = document.getElementById("subscribeForm");
+  if (!form) return;
+  var input = document.getElementById("subscribeEmail");
+  var msg = document.getElementById("subscribeMsg");
+  var btn = form.querySelector("button[type=submit]");
+  function say(text, kind) { msg.textContent = text; msg.className = "subscribe__msg" + (kind ? " is-" + kind : ""); }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = input.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say("Email chưa đúng, bạn kiểm tra lại nhé.", "error"); input.focus(); return; }
+    btn.disabled = true; say("Đang gửi…");
+    fetch("/api/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, website: form.elements.website.value })
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok && d.ok, d: d }; }); })
+      .then(function (x) {
+        if (x.ok) { say(x.d.already ? "Email này đã đăng ký rồi, cảm ơn bạn!" : "Cảm ơn bạn! Tóc Mây sẽ gửi tin cho bạn sớm.", "ok"); form.reset(); }
+        else say((x.d && x.d.error) || "Chưa gửi được, bạn thử lại sau nhé.", "error");
+      })
+      .catch(function () { say("Chưa kết nối được máy chủ, bạn thử lại sau nhé.", "error"); })
+      .then(function () { btn.disabled = false; });
+  });
+})();
