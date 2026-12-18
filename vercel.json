@@ -3,6 +3,7 @@
     "api/try-on.js": { "maxDuration": 120 },
     "api/chat.js": { "maxDuration": 30, "includeFiles": "knowledge.json" },
     "api/chat/status.js": { "includeFiles": "knowledge.json" },
+    "api/newsletter.js": { "maxDuration": 30 },
     "api/orders.js": { "maxDuration": 30, "includeFiles": "knowledge.json" }
   }
 }

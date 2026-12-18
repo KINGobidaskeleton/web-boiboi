@@ -7400,7 +7400,9 @@ function initNewsletter() {
     if (form.classList.contains("is-error")) setState("", "");
   });
 
-  form.addEventListener("submit", (event) => {
+  const submitBtn = $(".newsletter__submit", form);
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const email = input.value.trim().toLowerCase();
 
@@ -7426,6 +7428,25 @@ function initNewsletter() {
     if (list.some((item) => item && item.email === email)) {
       setState("success", "Email này đã đăng ký rồi, cảm ơn bạn!");
       return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        setState("error", data.error || "Chưa gửi được, bạn thử lại sau nhé.");
+        return;
+      }
+    } catch (error) {
+      setState("error", "Không kết nối được máy chủ, bạn thử lại sau nhé.");
+      return;
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
 
     list.push({ email, at: new Date().toISOString() });
