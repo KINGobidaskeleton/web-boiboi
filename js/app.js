@@ -8017,8 +8017,46 @@ function initCart() {
   });
 }
 
+/* Chỉnh sửa sản phẩm từ trang admin (giá, tên, mô tả, ẩn) lưu ở Redis, lấy qua /api/products.
+   Áp ngay từ bản lưu cache để không chậm trang; tải bản mới ở nền rồi vẽ lại menu nếu có thay đổi. */
+const PRODUCT_BASE = new Map(PRODUCTS.map((p) => [p.id, { ...p }]));
+const PRODUCT_OVERRIDE_KEY = "tm_product_overrides";
+function applyProductOverrides(overrides) {
+  const list = [];
+  PRODUCT_BASE.forEach((base, id) => {
+    const o = overrides?.[id];
+    if (o?.hidden) return;
+    const live = PRODUCTS.find((p) => p.id === id) || { ...base };
+    Object.assign(live, base);
+    if (o) {
+      if (Number.isFinite(o.price)) live.price = o.price;
+      if (o.name) live.name = o.name;
+      if (o.description) live.description = o.description;
+    }
+    list.push(live);
+  });
+  PRODUCTS.splice(0, PRODUCTS.length, ...list);
+}
+try {
+  const cached = JSON.parse(localStorage.getItem(PRODUCT_OVERRIDE_KEY) || "null");
+  if (cached) applyProductOverrides(cached);
+} catch { /* bỏ qua cache hỏng */ }
+async function refreshProductOverrides() {
+  try {
+    const res = await fetch("/api/products", { signal: AbortSignal.timeout(6000) });
+    if (!res.ok) return;
+    const { overrides } = await res.json();
+    const next = JSON.stringify(overrides || {});
+    if (next === (localStorage.getItem(PRODUCT_OVERRIDE_KEY) || "{}")) return;
+    localStorage.setItem(PRODUCT_OVERRIDE_KEY, next);
+    applyProductOverrides(overrides);
+    if (typeof renderProducts === "function") renderProducts();
+  } catch { /* chạy local hoặc mất mạng: dùng danh mục gốc */ }
+}
+
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", init);
+  document.addEventListener("DOMContentLoaded", () => { init(); refreshProductOverrides(); });
 } else {
   init();
+  refreshProductOverrides();
 }

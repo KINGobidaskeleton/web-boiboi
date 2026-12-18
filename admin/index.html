@@ -40,11 +40,11 @@ a{color:#8E542C}
 <script>
 const LABEL={moi:"Mới",da_xac_nhan:"Đã xác nhận",dang_giao:"Đang giao",hoan_thanh:"Hoàn thành",huy:"Đã huỷ"};
 const app=document.getElementById("app");
-let key=sessionStorage.getItem("tm_admin")||"",orders=[],filter="all";
+let key=sessionStorage.getItem("tm_admin")||"",orders=[],filter="all",view="orders",prod={products:[],overrides:{}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const vnd=n=>String(Math.round(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,".")+"đ";
-async function api(method,body){
-  const r=await fetch("/api/admin-orders",{method,headers:{"x-admin-key":key,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+async function api(method,body,ep="admin-orders"){
+  const r=await fetch("/api/"+ep,{method,headers:{"x-admin-key":key,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
   const j=await r.json().catch(()=>({ok:false,error:"Phản hồi không hợp lệ."}));
   if(!j.ok){const e=new Error(j.error||"Lỗi");e.status=r.status;throw e}
   return j;
@@ -58,17 +58,17 @@ function login(msg=""){
     try{await load();sessionStorage.setItem("tm_admin",key)}catch(x){key="";login(x.message)}
   };
 }
-async function load(){orders=(await api("GET")).orders;render()}
+async function load(){orders=(await api("GET")).orders;if(view==="products")await loadProducts();else render()}
+async function loadProducts(){prod=await api("GET",null,"admin-products");renderProducts()}
 function render(){
   const counts={all:orders.length};for(const o of orders)counts[o.status||"moi"]=(counts[o.status||"moi"]||0)+1;
   const list=orders.filter(o=>filter==="all"||(o.status||"moi")===filter);
   const revenue=orders.filter(o=>o.status==="hoan_thanh").reduce((s,o)=>s+o.total,0);
-  app.innerHTML=`<div class="top"><h1>Đơn hàng</h1><span class="muted">Doanh thu hoàn thành: <b>${vnd(revenue)}</b></span><span class="sp"></span>
+  app.innerHTML=`<div class="top"><h1>Quản lý</h1>${navTabs()}<span class="muted">Doanh thu HT: <b>${vnd(revenue)}</b></span><span class="sp"></span>
   <button class="ghost" id="rf">Làm mới</button><button class="ghost" id="lo">Đăng xuất</button></div>
   <div class="tabs">${["all",...Object.keys(LABEL)].map(k=>`<button data-f="${k}" class="${filter===k?"on":""}">${k==="all"?"Tất cả":LABEL[k]} (${counts[k]||0})</button>`).join("")}</div>
   ${list.map(card).join("")||'<p class="muted">Chưa có đơn nào.</p>'}`;
-  document.getElementById("rf").onclick=()=>load().catch(alert);
-  document.getElementById("lo").onclick=()=>{sessionStorage.removeItem("tm_admin");key="";login()};
+  bindTop();
   app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
   app.querySelectorAll("select[data-c]").forEach(s=>s.onchange=()=>act({action:"status",code:s.dataset.c,status:s.value}));
   app.querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{
@@ -85,6 +85,25 @@ function card(o){
   <div class="acts"><select data-c="${esc(o.code)}">${Object.entries(LABEL).map(([k,v])=>`<option value="${k}" ${k===st?"selected":""}>${v}</option>`).join("")}</select>
   <button class="danger" data-d="${esc(o.code)}">Xoá</button><span class="muted">COD · mail: ${esc(o.emailStatus||"—")}</span></div></div>`;
 }
+function navTabs(){return `<span class="tabs" style="margin:0"><button data-v="orders" class="${view==="orders"?"on":""}">Đơn hàng</button><button data-v="products" class="${view==="products"?"on":""}">Sản phẩm</button></span>`}
+function bindTop(){
+  document.getElementById("rf").onclick=()=>load().catch(alert);
+  document.getElementById("lo").onclick=()=>{sessionStorage.removeItem("tm_admin");key="";login()};
+  app.querySelectorAll("[data-v]").forEach(b=>b.onclick=async()=>{view=b.dataset.v;try{view==="products"?await loadProducts():render()}catch(e){alert(e.message)}});
+}
+function renderProducts(){
+  app.innerHTML=`<div class="top"><h1>Quản lý</h1>${navTabs()}<span class="sp"></span><button class="ghost" id="rf">Làm mới</button><button class="ghost" id="lo">Đăng xuất</button></div>
+  <p class="muted">Sửa giá, tên, mô tả hoặc ẩn sản phẩm. Thay đổi áp dụng cho web và đơn hàng sau vài chục giây. Ảnh và menu 3D vẫn là bản gốc.</p>
+  ${prod.products.map(p=>{const o=prod.overrides[p.id]||{},v={...p,...o};return `<div class="card" data-id="${esc(p.id)}"><div class="row"><div style="display:flex;gap:12px"><img src="/${esc(p.image)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px"><div><span class="code">${esc(p.id)}</span> ${o.price!=null||o.hidden?'<span class="badge">Đã chỉnh sửa</span>':""}${o.hidden?' <span class="badge huy">Đang ẩn</span>':""}<div class="muted">${esc(p.category)} · giá gốc ${vnd(p.price)}</div></div></div></div>
+  <div style="display:grid;gap:8px;margin-top:10px"><input data-k="name" value="${esc(v.name)}" maxlength="80" placeholder="Tên"><input data-k="price" type="number" min="0" step="1000" value="${+v.price}" placeholder="Giá (đ)"><textarea data-k="description" maxlength="400" rows="2" style="font:inherit;border:1px solid #E4D3C2;border-radius:10px;padding:8px 12px">${esc(v.description)}</textarea>
+  <label class="muted"><input type="checkbox" data-k="hidden" ${o.hidden?"checked":""}> Ẩn khỏi web (khách không thấy, không đặt được)</label></div>
+  <div class="acts"><button data-s="${esc(p.id)}">Lưu</button><button class="ghost" data-r="${esc(p.id)}">Khôi phục gốc</button></div></div>`}).join("")}`;
+  bindTop();
+  app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const c=b.closest(".card"),g=k=>c.querySelector(`[data-k=${k}]`);
+    saveProd({action:"save",id:b.dataset.s,name:g("name").value,price:Number(g("price").value),description:g("description").value,hidden:g("hidden").checked})});
+  app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(confirm("Khôi phục sản phẩm "+b.dataset.r+" về bản gốc?"))saveProd({action:"reset",id:b.dataset.r})});
+}
+async function saveProd(body){try{await api("POST",body,"admin-products");await loadProducts()}catch(e){alert(e.message);if(e.status===401)login(e.message)}}
 async function act(body){
   try{await api("POST",body);await load()}catch(e){alert(e.message);if(e.status===401)login(e.message)}
 }

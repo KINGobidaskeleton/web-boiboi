@@ -1,29 +1,18 @@
 // Quản lý đơn hàng cho shop. Cần biến môi trường ADMIN_PASSWORD (Vercel → Settings → Environment Variables)
 // và Upstash Redis (đơn do api/orders.js lưu). Mật khẩu gửi qua header x-admin-key.
-import crypto from "node:crypto";
-import { redis, redisConfigured } from "./_lib/redis.js";
-import { parseBody, clientIp, rateLimit } from "./_lib/util.js";
+import { redis } from "./_lib/redis.js";
+import { parseBody } from "./_lib/util.js";
+import { requireAdmin } from "./_lib/adminAuth.js";
 
 const STATUSES = ["moi", "da_xac_nhan", "dang_giao", "hoan_thanh", "huy"];
 const CODE_RE = /^TM\d{6}-[A-Z2-9]{5}$/;
-const sha = (s) => crypto.createHash("sha256").update(String(s)).digest();
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const fail = (code, error) => res.status(code).json({ ok: false, error });
 
-  const pw = process.env.ADMIN_PASSWORD || "";
-  if (pw.length < 8) return fail(503, "Chưa cấu hình ADMIN_PASSWORD (tối thiểu 8 ký tự).");
-  if (!redisConfigured()) return fail(503, "Chưa cấu hình Redis.");
   if (req.method !== "GET" && req.method !== "POST") return fail(405, "Method not allowed");
-
-  const ip = clientIp(req);
-  const rl = await rateLimit(`admin:${ip}`, 30, 600);
-  if (!rl.allowed) return fail(429, "Thử quá nhiều lần. Đợi vài phút nhé.");
-  const given = String(req.headers["x-admin-key"] || "");
-  if (!crypto.timingSafeEqual(sha(given), sha(pw))) {
-    return fail(401, "Sai mật khẩu.");
-  }
+  if (!(await requireAdmin(req, res))) return;
 
   try {
     if (req.method === "GET") {

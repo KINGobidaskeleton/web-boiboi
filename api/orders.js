@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import { getKnowledge } from "./_lib/knowledge.js";
 import { redis, redisConfigured } from "./_lib/redis.js";
 import { parseBody, clientIp, rateLimit, vnd } from "./_lib/util.js";
+import { loadOverrides, mergeProducts } from "./_lib/products.js";
 
 const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -131,7 +132,8 @@ export default async function handler(req, res) {
     console.error("[orders] không đọc được knowledge.json:", e);
     return fail(500, "Máy chủ chưa có danh mục sản phẩm (knowledge.json).");
   }
-  const catalog = new Map(kb.data.products.map((p) => [String(p.id), p]));
+  const overrides = await loadOverrides();
+  const catalog = new Map(mergeProducts(kb.data.products, overrides).filter((p) => !p.hidden).map((p) => [String(p.id), p]));
 
   const rawItems = Array.isArray(body.items) ? body.items : [];
   if (rawItems.length < 1) return fail(400, "Giỏ hàng đang trống.");
