@@ -23,6 +23,29 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FXAAShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Water.js"></script>
 <script src="tm3d/tm3d-data.js"></script>
+<script>
+/* Áp chỉnh sửa sản phẩm từ admin (cùng khóa cache với js/app.js). Có thay đổi mới thì nạp lại khung một lần. */
+(function(){
+  var KEY="tm_product_overrides",applied="{}";
+  function apply(o){
+    var P=window.TM3D_PRODUCTS||[];
+    for(var i=P.length-1;i>=0;i--){
+      var x=o[P[i].id];if(!x)continue;
+      if(x.hidden){P.splice(i,1);continue;}
+      if(isFinite(x.price))P[i].price=x.price;
+      if(x.name)P[i].name=x.name;
+      if(x.description)P[i].desc=x.description;
+    }
+  }
+  try{applied=localStorage.getItem(KEY)||"{}";apply(JSON.parse(applied));}catch(e){}
+  try{
+    fetch("/api/products").then(function(r){return r.ok?r.json():null}).then(function(j){
+      if(!j)return;var next=JSON.stringify(j.overrides||{});
+      if(next!==applied){try{localStorage.setItem(KEY,next)}catch(e){}location.reload();}
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
 <script src="tm3d/tm3d.js"></script>
 </body>
 </html>
