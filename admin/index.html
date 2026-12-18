@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quản lý đơn hàng · Tóc Mây</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FFF8F0;color:#4A3B35;font-family:Arial,Helvetica,sans-serif;font-size:15px}
+h1{font-family:Georgia,serif;color:#8E542C;margin:0;font-size:24px}
+.wrap{max-width:980px;margin:0 auto;padding:20px 14px 60px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.top .sp{flex:1}
+button,select,input{font:inherit;border:1px solid #E4D3C2;border-radius:10px;padding:8px 12px;background:#fff;color:inherit}
+button{cursor:pointer;background:#C57D4E;color:#fff;border-color:#C57D4E}
+button.ghost{background:#fff;color:#8E542C}
+button.danger{background:#fff;color:#B3402E;border-color:#E8B7AE}
+.login{max-width:340px;margin:12vh auto;background:#fffcf8;border:1px solid #EFE4D8;border-radius:18px;padding:26px;text-align:center}
+.login input{width:100%;margin:14px 0 10px}
+.err{color:#B3402E;font-size:13px;min-height:18px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:#fff;color:#8E542C;border-color:#E4D3C2;padding:6px 12px;font-size:13px}
+.tabs button.on{background:#F8E3D2;border-color:#C57D4E}
+.card{background:#fffcf8;border:1px solid #EFE4D8;border-radius:16px;padding:16px;margin-bottom:12px}
+.row{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;align-items:flex-start}
+.code{font-weight:bold;letter-spacing:.05em;color:#8E542C}
+.muted{color:#8A7468;font-size:13px}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;background:#F8E3D2;color:#8E542C}
+.badge.huy{background:#f3d9d4;color:#B3402E}.badge.hoan_thanh{background:#dcefd9;color:#2f6b2a}
+.items{margin:10px 0;border-top:1px solid #F1E6DA}
+.items div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #F1E6DA;font-size:14px}
+.tot{font-size:18px;color:#8E542C;font-weight:bold}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+a{color:#8E542C}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const LABEL={moi:"Mới",da_xac_nhan:"Đã xác nhận",dang_giao:"Đang giao",hoan_thanh:"Hoàn thành",huy:"Đã huỷ"};
+const app=document.getElementById("app");
+let key=sessionStorage.getItem("tm_admin")||"",orders=[],filter="all";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const vnd=n=>String(Math.round(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,".")+"đ";
+async function api(method,body){
+  const r=await fetch("/api/admin-orders",{method,headers:{"x-admin-key":key,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({ok:false,error:"Phản hồi không hợp lệ."}));
+  if(!j.ok){const e=new Error(j.error||"Lỗi");e.status=r.status;throw e}
+  return j;
+}
+function login(msg=""){
+  app.innerHTML=`<div class="login"><h1>Tóc Mây</h1><div class="muted">Quản lý đơn hàng</div>
+  <form id="f"><input type="password" id="pw" placeholder="Mật khẩu quản trị" autocomplete="current-password" autofocus>
+  <div class="err">${esc(msg)}</div><button style="width:100%">Đăng nhập</button></form></div>`;
+  document.getElementById("f").onsubmit=async e=>{
+    e.preventDefault();key=document.getElementById("pw").value;
+    try{await load();sessionStorage.setItem("tm_admin",key)}catch(x){key="";login(x.message)}
+  };
+}
+async function load(){orders=(await api("GET")).orders;render()}
+function render(){
+  const counts={all:orders.length};for(const o of orders)counts[o.status||"moi"]=(counts[o.status||"moi"]||0)+1;
+  const list=orders.filter(o=>filter==="all"||(o.status||"moi")===filter);
+  const revenue=orders.filter(o=>o.status==="hoan_thanh").reduce((s,o)=>s+o.total,0);
+  app.innerHTML=`<div class="top"><h1>Đơn hàng</h1><span class="muted">Doanh thu hoàn thành: <b>${vnd(revenue)}</b></span><span class="sp"></span>
+  <button class="ghost" id="rf">Làm mới</button><button class="ghost" id="lo">Đăng xuất</button></div>
+  <div class="tabs">${["all",...Object.keys(LABEL)].map(k=>`<button data-f="${k}" class="${filter===k?"on":""}">${k==="all"?"Tất cả":LABEL[k]} (${counts[k]||0})</button>`).join("")}</div>
+  ${list.map(card).join("")||'<p class="muted">Chưa có đơn nào.</p>'}`;
+  document.getElementById("rf").onclick=()=>load().catch(alert);
+  document.getElementById("lo").onclick=()=>{sessionStorage.removeItem("tm_admin");key="";login()};
+  app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
+  app.querySelectorAll("select[data-c]").forEach(s=>s.onchange=()=>act({action:"status",code:s.dataset.c,status:s.value}));
+  app.querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{
+    if(confirm("Xoá vĩnh viễn đơn "+b.dataset.d+"? Không thể khôi phục."))act({action:"delete",code:b.dataset.d});
+  });
+}
+function card(o){
+  const st=o.status||"moi";
+  return `<div class="card"><div class="row"><div><span class="code">${esc(o.code)}</span> <span class="badge ${st}">${LABEL[st]}</span>
+  <div class="muted">${new Date(o.createdAt).toLocaleString("vi-VN")}</div></div><div class="tot">${vnd(o.total)}</div></div>
+  <p style="margin:10px 0 0"><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · <a href="mailto:${esc(o.email)}">${esc(o.email)}</a><br>${esc(o.address)}${o.note?`<br><span class="muted">Ghi chú: ${esc(o.note)}</span>`:""}</p>
+  <div class="items">${(o.items||[]).map(i=>`<div><span>${esc(i.name)}${i.color?` · ${esc(i.color)}`:""} × ${i.qty}</span><span>${vnd(i.lineTotal)}</span></div>`).join("")}
+  <div><span class="muted">Giao hàng</span><span>${o.shipping?vnd(o.shipping):"Miễn phí"}</span></div></div>
+  <div class="acts"><select data-c="${esc(o.code)}">${Object.entries(LABEL).map(([k,v])=>`<option value="${k}" ${k===st?"selected":""}>${v}</option>`).join("")}</select>
+  <button class="danger" data-d="${esc(o.code)}">Xoá</button><span class="muted">COD · mail: ${esc(o.emailStatus||"—")}</span></div></div>`;
+}
+async function act(body){
+  try{await api("POST",body);await load()}catch(e){alert(e.message);if(e.status===401)login(e.message)}
+}
+key?load().catch(e=>{key="";login(e.status===401?"Phiên hết hạn.":e.message)}):login();
+</script>
+</body>
+</html>
